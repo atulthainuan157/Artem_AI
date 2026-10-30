@@ -17,7 +17,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       secondary: 'bg-surface border border-border text-text-primary hover:bg-surface-soft hover:border-border-strong active:scale-[0.98]',
       ghost: 'text-text-secondary hover:text-text-primary hover:bg-surface-soft active:scale-[0.98]',
       danger: 'bg-error text-white hover:opacity-90 hover:shadow-lg active:scale-[0.98]',
-      gradient: 'artem-gradient text-white shadow-soft hover:shadow-glow-purple btn-ripple',
+      gradient: 'bg-primary text-white hover:bg-primary-hover shadow-soft',
     };
 
     const sizes = {

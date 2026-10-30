@@ -83,14 +83,22 @@ const Dashboard: React.FC = () => {
     fullMark: 100,
   }));
 
-  // Build recent activity from interview data
-  const recentActivity = (interviewsData?.data || []).slice(0, 5).map((interview: any) => ({
-    id: interview._id,
-    type: 'interview' as const,
-    title: `${interview.type} Interview — ${interview.difficulty || 'Standard'}`,
-    score: typeof interview.score === 'number' ? interview.score : 0,
-    date: interview.createdAt,
-  }));
+  // Build recent activity from interview data with session status validation
+  const recentActivity = (interviewsData?.data || []).slice(0, 5).map((interview: any) => {
+    const isExplicitlyIncomplete = interview.status === 'incomplete' || interview.status === 'abandoned';
+    const isCorruptedScore = typeof interview.score !== 'number' || interview.score <= 1;
+    const isIncomplete = isExplicitlyIncomplete || (interview.status !== 'completed') || (interview.status === 'completed' && isCorruptedScore);
+    const scoreVal = typeof interview.score === 'number' ? interview.score : 0;
+
+    return {
+      id: interview._id,
+      type: 'interview' as const,
+      title: `${interview.type} Interview: ${interview.difficulty || 'Standard'}`,
+      score: isIncomplete ? 0 : scoreVal,
+      status: isIncomplete ? ('incomplete' as const) : ('completed' as const),
+      date: interview.createdAt,
+    };
+  });
 
   // Chronological interviews for performance trend
   const chronologicalInterviews = useMemo(() => {
@@ -135,7 +143,7 @@ const Dashboard: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Top Section — Greeting, Readiness, CTA */}
+      {/* Top Section: Greeting, Readiness, CTA */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Greeting + CTA */}
         <div className="lg:col-span-2">
@@ -205,7 +213,7 @@ const Dashboard: React.FC = () => {
                   : readinessScore >= 50
                     ? 'Moderate'
                     : 'Action Needed'
-              : 'Not enough data yet'}
+              : 'No scored interviews yet'}
           </p>
 
           <button
@@ -240,13 +248,13 @@ const Dashboard: React.FC = () => {
         />
         <ScoreCard
           label="Interview Avg Score"
-          value={hasInterviews ? `${analytics.averageInterviewScore}/100` : '—'}
-          subtitle="Conversational AI score"
+          value={hasInterviews ? `${analytics.averageInterviewScore}/100` : '-'}
+          subtitle={hasInterviews ? 'Conversational AI score' : 'No scored interviews yet'}
           icon={<Target className="h-4 w-4" />}
         />
       </div>
 
-      {/* Middle Section — Performance Trend + Skills */}
+      {/* Middle Section: Performance Trend + Skills */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Performance Trend with Real Dates */}
         <Card className="flex flex-col">
@@ -393,7 +401,7 @@ const Dashboard: React.FC = () => {
         </div>
       </Card>
 
-      {/* Bottom Section — Activity + Topic Progress */}
+      {/* Bottom Section: Activity + Topic Progress */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Recent Activity */}
         <Card>
@@ -411,9 +419,17 @@ const Dashboard: React.FC = () => {
                     <p className="text-body-sm font-medium text-text-primary truncate">{activity.title}</p>
                     <p className="text-caption text-text-muted">{formatTimeAgo(activity.date)}</p>
                   </div>
-                  {activity.score > 0 && (
+                  {activity.status === 'incomplete' ? (
+                    <span className="text-caption font-medium px-2 py-0.5 rounded-md bg-surface-soft text-text-muted border border-border">
+                      Incomplete
+                    </span>
+                  ) : activity.score > 0 ? (
                     <span className={cn('text-body-sm font-semibold', getReadinessClass(activity.score))}>
                       {activity.score}%
+                    </span>
+                  ) : (
+                    <span className="text-caption font-medium px-2 py-0.5 rounded-md bg-surface-soft text-text-muted border border-border">
+                      Incomplete
                     </span>
                   )}
                 </div>
@@ -469,27 +485,37 @@ const Dashboard: React.FC = () => {
       <Modal
         isOpen={showReadinessModal}
         onClose={() => setShowReadinessModal(false)}
-        title="Job Readiness Score Breakdown"
+        title="Job Readiness & Scoring Methodology"
         size="lg"
       >
         <div className="space-y-4">
           <div className="p-3.5 rounded-xl bg-surface-soft border border-border flex items-center justify-between">
             <div>
               <p className="text-body-sm font-semibold text-text-primary">
-                Current Readiness: <span className={cn('font-bold', getReadinessClass(readinessScore))}>{readinessScore}%</span>
+                Current Readiness: <span className={cn('font-bold', getReadinessClass(readinessScore))}>{hasInterviews ? `${readinessScore}%` : 'Not scored'}</span>
               </p>
               <p className="text-caption text-text-secondary mt-0.5">
                 Composite employability index estimating overall interview readiness
               </p>
             </div>
-            <Badge variant={readinessScore >= 80 ? 'success' : readinessScore >= 65 ? 'info' : 'warning'} size="md">
-              {readinessScore >= 80 ? 'Strong' : readinessScore >= 65 ? 'Competitive' : 'Developing'}
+            <Badge variant={hasInterviews ? (readinessScore >= 80 ? 'success' : readinessScore >= 65 ? 'info' : 'warning') : 'default'} size="md">
+              {hasInterviews ? (readinessScore >= 80 ? 'Strong' : readinessScore >= 65 ? 'Competitive' : 'Developing') : 'No Scored Interviews'}
             </Badge>
+          </div>
+
+          {/* Session Inclusion Criteria */}
+          <div className="p-3.5 rounded-xl bg-surface-soft border border-border space-y-1.5">
+            <p className="text-caption font-semibold text-text-primary uppercase tracking-wider">
+              Which Sessions Count
+            </p>
+            <p className="text-caption text-text-secondary leading-relaxed">
+              Only completed interviews with 2 or more answered questions are included in your Interview Avg Score and Job Readiness metrics. Sessions ended early (fewer than 2 questions answered) or left without responses are categorized as Incomplete or Abandoned and are excluded from score calculations to prevent skewed averages.
+            </p>
           </div>
 
           <div className="space-y-3">
             <p className="text-caption font-semibold text-text-secondary uppercase tracking-wider">
-              Contributing Factors & Weights
+              Readiness Components & Weights
             </p>
 
             {/* Factor 1 */}
@@ -499,15 +525,15 @@ const Dashboard: React.FC = () => {
                   <span className="text-body-sm font-semibold text-text-primary">1. Mock Interview Performance</span>
                   <span className="text-caption text-text-muted ml-2">(Weight: 50%)</span>
                 </div>
-                <span className={cn('text-body-sm font-bold', getReadinessClass(analytics.averageInterviewScore))}>
-                  {hasInterviews ? `${analytics.averageInterviewScore}/100` : 'No data'}
+                <span className={cn('text-body-sm font-bold', hasInterviews ? getReadinessClass(analytics.averageInterviewScore) : 'text-text-muted')}>
+                  {hasInterviews ? `${analytics.averageInterviewScore}/100` : 'No scored interviews yet'}
                 </span>
               </div>
               <ProgressBar value={analytics.averageInterviewScore} size="sm" />
               <p className="text-caption text-text-secondary">
                 {hasInterviews
-                  ? `Based on ${analytics.interviewsCompleted} completed interview${analytics.interviewsCompleted > 1 ? 's' : ''}. Measures answer accuracy, technical depth, communication, and completeness.`
-                  : 'Complete an AI mock interview to establish your interview score.'}
+                  ? `Based on ${analytics.interviewsCompleted} completed interview${analytics.interviewsCompleted > 1 ? 's' : ''}. Dimension weights: Technical Accuracy (25%), Problem Solving (25%), Completeness (20%), Relevance & Structure (15%), Communication (10%), and Experience (5%).`
+                  : 'Complete an AI mock interview with at least 2 answered questions to establish your evaluated interview score.'}
               </p>
             </div>
 
@@ -564,8 +590,8 @@ const Dashboard: React.FC = () => {
             <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5" />
             <p className="text-caption text-text-primary leading-relaxed">
               {analytics.codingProblemsSolved === 0
-                ? '💡 Tip: You have completed mock interviews, but haven\'t solved any coding problems. Solving algorithmic challenges in the Coding arena will give your readiness score a direct boost.'
-                : '💡 Tip: Keep practicing questions in your weaker topics and complete at least 5 mock interviews to maximize your readiness index.'}
+                ? 'Tip: You have completed mock interviews, but have not solved any coding problems yet. Solving algorithmic challenges in the Coding arena will give your readiness score a direct boost.'
+                : 'Tip: Keep practicing questions in your weaker topics and complete at least 5 mock interviews to maximize your readiness index.'}
             </p>
           </div>
 

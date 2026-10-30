@@ -254,7 +254,7 @@ export interface IInterview extends Document {
   feedback?: Record<string, any>;
   evaluation?: IVoiceInterviewEvaluation;
   duration?: number;
-  status: 'active' | 'completed' | 'abandoned';
+  status: 'active' | 'completed' | 'incomplete' | 'abandoned';
   startedAt?: Date;
   completedAt?: Date;
   createdAt: Date;
@@ -287,7 +287,7 @@ const interviewSchema = new Schema<IInterview>(
     feedback: Schema.Types.Mixed,
     evaluation: Schema.Types.Mixed,
     duration: Number,
-    status: { type: String, enum: ['active', 'completed', 'abandoned'], default: 'active' },
+    status: { type: String, enum: ['active', 'completed', 'incomplete', 'abandoned'], default: 'active' },
     startedAt: { type: Date, default: Date.now },
     completedAt: Date,
   },

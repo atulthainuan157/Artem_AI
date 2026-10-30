@@ -38,7 +38,7 @@ router.get('/analytics', authenticate, async (req: AuthRequest, res: Response) =
     const [progress, interviewStats, submissionStats, latestResume, recentInterviews] = await Promise.all([
       Progress.find({ userId: req.userId }),
       Interview.aggregate([
-        { $match: { userId, status: 'completed' } },
+        { $match: { userId, status: 'completed', score: { $gt: 1 } } },
         { 
           $group: { 
             _id: null, 
@@ -53,7 +53,7 @@ router.get('/analytics', authenticate, async (req: AuthRequest, res: Response) =
         { $count: "solved" }
       ]),
       Resume.findOne({ userId: req.userId }).sort({ createdAt: -1 }).select('resumeScore atsScore'),
-      Interview.find({ userId: req.userId, status: 'completed' })
+      Interview.find({ userId: req.userId, status: 'completed', score: { $gt: 1 } })
         .sort({ createdAt: -1 })
         .limit(10)
         .select('type difficulty score createdAt questions'),
@@ -129,6 +129,8 @@ router.get('/analytics', authenticate, async (req: AuthRequest, res: Response) =
         // Backwards compatibility
         questionsAttempted: practiceQuestionsAttempted,
         interviewsCompleted: interviewCount,
+        hasCompletedInterviews: interviewCount > 0,
+        completedInterviewsCount: interviewCount,
         codingProblemsSolved: codingSolved,
         averageInterviewScore: avgInterviewScore,
 

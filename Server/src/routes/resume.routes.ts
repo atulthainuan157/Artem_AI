@@ -11,11 +11,8 @@ const router = Router();
 /* ------------------------------------------------------------------ */
 /*  Text extraction from uploaded files                               */
 /* ------------------------------------------------------------------ */
-/* ------------------------------------------------------------------ */
-/*  Text extraction from uploaded files                               */
-/* ------------------------------------------------------------------ */
-async function extractTextFromFile(filePath: string, _originalName: string): Promise<string> {
-  const ext = path.extname(filePath).toLowerCase();
+async function extractTextFromFile(filePath: string, originalName?: string): Promise<string> {
+  const ext = (path.extname(filePath) || path.extname(originalName || '')).toLowerCase();
 
   if (ext === '.pdf') {
     // Dynamic import for pdf-parse (handles both v1 and v2)
@@ -28,33 +25,31 @@ async function extractTextFromFile(filePath: string, _originalName: string): Pro
     if (PDFClass && typeof PDFClass === 'function') {
       const parser = new PDFClass(uint8Data);
       const res = await parser.getText();
-      return res.text || '';
+      return (res.text || '').trim();
     }
 
     // Support pdf-parse v1 (function)
     const parseFn = (pdfModule as any).default || pdfModule;
     if (typeof parseFn === 'function') {
       const data = await parseFn(dataBuffer);
-      return data.text || '';
+      return (data.text || '').trim();
     }
 
     throw new Error('Unable to initialize PDF parser.');
   }
 
+  if (ext === '.docx') {
+    const mammothModule = await import('mammoth');
+    const mammoth = (mammothModule as any).default || mammothModule;
+    const result = await mammoth.extractRawText({ path: filePath });
+    return (result.value || '').trim();
+  }
+
   if (ext === '.txt') {
-    return fs.readFileSync(filePath, 'utf-8');
+    return fs.readFileSync(filePath, 'utf-8').trim();
   }
 
-  // For other text files
-  try {
-    const raw = fs.readFileSync(filePath, 'utf-8');
-    const printableRatio = raw.replace(/[^\x20-\x7E\n\r\t]/g, '').length / raw.length;
-    if (printableRatio > 0.7) return raw;
-  } catch {
-    // Binary file — cannot extract
-  }
-
-  throw new Error('Unable to extract text from this file format. Please upload a PDF or text file.');
+  throw new Error("We couldn't read text from this file. Try a text-based PDF or DOCX.");
 }
 
 /* ------------------------------------------------------------------ */
@@ -75,7 +70,7 @@ router.post(
         }
         res.status(400).json({
           success: false,
-          error: { code: 'UPLOAD_ERROR', message: err.message || 'File upload failed' },
+          error: { code: 'INVALID_FILE_TYPE', message: err.message || 'File upload failed' },
         });
         return;
       }
@@ -84,10 +79,13 @@ router.post(
   },
   async (req: AuthRequest, res: Response) => {
     try {
-      if (!req.file) {
+      if (!req.file || req.file.size === 0) {
+        if (req.file?.path && fs.existsSync(req.file.path)) {
+          try { fs.unlinkSync(req.file.path); } catch {}
+        }
         res.status(400).json({
           success: false,
-          error: { code: 'VALIDATION_ERROR', message: 'No resume file provided' },
+          error: { code: 'EMPTY_FILE', message: 'The uploaded file is empty. Please upload a valid resume.' },
         });
         return;
       }
@@ -98,18 +96,21 @@ router.post(
       try {
         resumeText = await extractTextFromFile(filePath, req.file.originalname);
       } catch (extractErr: any) {
-        console.error('[Resume] Extraction failed:', extractErr);
+        try { fs.unlinkSync(filePath); } catch {}
+        console.error('[Resume] Extraction failed:', extractErr?.message || 'Parser error');
         res.status(400).json({
           success: false,
-          error: { code: 'EXTRACTION_ERROR', message: extractErr.message || 'Failed to extract text from resume file' },
+          error: { code: 'UNREADABLE_FILE', message: "We couldn't read text from this file. Try a text-based PDF or DOCX." },
         });
         return;
       }
 
-      if (!resumeText || resumeText.trim().length < 50) {
+      // Check for unreadable/scanned PDF or corrupt text (under 100 characters)
+      if (!resumeText || resumeText.trim().length < 100) {
+        try { fs.unlinkSync(filePath); } catch {}
         res.status(400).json({
           success: false,
-          error: { code: 'EXTRACTION_ERROR', message: 'Could not extract enough readable text from the file. Please upload a text-based PDF.' },
+          error: { code: 'UNREADABLE_FILE', message: "We couldn't read text from this file. Try a text-based PDF or DOCX." },
         });
         return;
       }
@@ -122,7 +123,7 @@ router.post(
       try {
         analysis = await aiService.analyzeResume({ resumeText, targetRole });
       } catch (aiErr: any) {
-        console.error('[Resume] AI analysis failed:', aiErr);
+        console.error('[Resume] AI analysis failed:', aiErr?.message || 'Unknown error');
         res.status(503).json({
           success: false,
           error: {
@@ -228,11 +229,22 @@ router.post('/:id/reanalyze', authenticate, async (req: AuthRequest, res: Respon
       return;
     }
 
-    const resumeText = await extractTextFromFile(absolutePath, resume.fileName);
-    if (!resumeText || resumeText.trim().length < 50) {
+    let resumeText = '';
+    try {
+      resumeText = await extractTextFromFile(absolutePath, resume.fileName);
+    } catch (extractErr: any) {
+      console.error('[Resume] Re-analyze extraction failed:', extractErr?.message || 'Parser error');
       res.status(400).json({
         success: false,
-        error: { code: 'EXTRACTION_ERROR', message: 'Could not extract enough readable text from the file.' },
+        error: { code: 'UNREADABLE_FILE', message: "We couldn't read text from this file. Try a text-based PDF or DOCX." },
+      });
+      return;
+    }
+
+    if (!resumeText || resumeText.trim().length < 100) {
+      res.status(400).json({
+        success: false,
+        error: { code: 'UNREADABLE_FILE', message: "We couldn't read text from this file. Try a text-based PDF or DOCX." },
       });
       return;
     }
@@ -342,10 +354,10 @@ router.post('/:id/match-jd', authenticate, async (req: AuthRequest, res: Respons
   try {
     const { jobDescription, targetRole } = req.body;
 
-    if (!jobDescription || !jobDescription.trim()) {
+    if (!jobDescription || jobDescription.trim().length < 50) {
       res.status(400).json({
         success: false,
-        error: { code: 'VALIDATION_ERROR', message: 'Target job description is required' },
+        error: { code: 'VALIDATION_ERROR', message: 'Target job description must be at least 50 characters long.' },
       });
       return;
     }
@@ -406,10 +418,10 @@ router.post('/match-jd', authenticate, async (req: AuthRequest, res: Response) =
   try {
     const { jobDescription, targetRole } = req.body;
 
-    if (!jobDescription || !jobDescription.trim()) {
+    if (!jobDescription || jobDescription.trim().length < 50) {
       res.status(400).json({
         success: false,
-        error: { code: 'VALIDATION_ERROR', message: 'Target job description is required' },
+        error: { code: 'VALIDATION_ERROR', message: 'Target job description must be at least 50 characters long.' },
       });
       return;
     }

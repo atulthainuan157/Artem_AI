@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import AppLayout from '@/components/layout/AppLayout';
 import artemLogo from '@/public/Artem_Cosmic_Archer_Logo.png';
+import { Analytics } from "@vercel/analytics/react";
 
 // Pages (Lazy loaded for optimization)
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
@@ -24,6 +25,10 @@ const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'));
 const VerifyEmail = lazy(() => import('@/pages/auth/VerifyEmail'));
 
+// Legal
+const PrivacyPolicy = lazy(() => import('@/pages/PrivacyPolicy'));
+const TermsConditions = lazy(() => import('@/pages/TermsConditions'));
+
 // 404
 const NotFound: React.FC = () => (
   <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
@@ -35,7 +40,7 @@ const NotFound: React.FC = () => (
   </div>
 );
 
-// Polished full-screen loading — shown while restoring session
+// Full-screen loading: shown while restoring session
 const FullScreenLoader: React.FC = () => (
   <div className="min-h-screen flex flex-col items-center justify-center bg-background">
     <div className="flex items-center gap-3 mb-6">
@@ -53,7 +58,7 @@ const PageLoader: React.FC = () => (
   </div>
 );
 
-// Protected route wrapper — redirects to /login if not authenticated, or guides onboarding
+// Protected route wrapper: redirects to /login if not authenticated, or guides onboarding
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -81,7 +86,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   return <>{children}</>;
 };
 
-// Guest-only route — redirects authenticated users to their next appropriate stage
+// Guest-only route: redirects authenticated users to their next appropriate stage
 const GuestRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -137,10 +142,14 @@ const App: React.FC = () => {
   return (
     <Suspense fallback={<FullScreenLoader />}>
       <Routes>
-        {/* Public home — landing page or redirect to dashboard */}
+        {/* Public home: landing page or redirect to dashboard */}
         <Route path="/" element={<HomeRoute />} />
 
-        {/* Auth routes — only for guests */}
+        {/* Legal pages */}
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsConditions />} />
+
+        {/* Auth routes: only for guests */}
         <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
         <Route path="/register" element={<GuestRoute><Register /></GuestRoute>} />
         <Route path="/forgot-password" element={<GuestRoute><ForgotPassword /></GuestRoute>} />
@@ -150,7 +159,7 @@ const App: React.FC = () => {
         {/* Dedicated Live Real-Time Voice Interview Experience */}
         <Route path="/ai-interview/live" element={<ProtectedRoute><LiveVoiceInterview /></ProtectedRoute>} />
 
-        {/* App routes — protected */}
+        {/* App routes: protected */}
         <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/practice" element={<Practice />} />

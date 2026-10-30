@@ -306,7 +306,7 @@ const Profile: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       {isOnboarding && (
-        <div className="p-4 rounded-xl border border-primary/40 bg-gradient-to-r from-primary/15 via-violet-500/10 to-transparent flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-fade-in">
+        <div className="p-4 rounded-xl border border-primary/40 bg-primary/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-fade-in">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center text-primary font-bold shrink-0">
               1/2
@@ -318,7 +318,7 @@ const Profile: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="text-caption font-semibold text-primary px-3 py-1 bg-primary/10 rounded-full border border-primary/30 shrink-0">
+          <div className="text-caption font-semibold text-primary px-3 py-1 bg-primary/10 rounded-md border border-primary/30 shrink-0">
             Next: Resume Upload
           </div>
         </div>
@@ -445,7 +445,7 @@ const Profile: React.FC = () => {
                     {profile.preferredTechnologies.map((tech) => (
                       <span
                         key={tech}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-caption font-medium bg-primary/10 text-primary border border-primary/20"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-caption font-medium bg-primary/10 text-primary border border-primary/20"
                       >
                         {tech}
                         <button

@@ -349,7 +349,7 @@ const Coding: React.FC = () => {
   if (isLoading) return <LoadingState text="Loading problems..." />;
 
   /* ================================================================ */
-  /*  VIEW 1 — PROBLEM LIST (LeetCode-style table)                    */
+  /*  VIEW 1: PROBLEM LIST (LeetCode-style table)                     */
   /* ================================================================ */
   if (!selectedProblem) {
     return (
@@ -506,7 +506,7 @@ const Coding: React.FC = () => {
                       {problem.category}
                     </span>
                     <span className="text-text-muted sm:text-text-secondary sm:text-right tabular-nums">
-                      {problem.acceptanceRate ?? '—'}% <span className="sm:hidden">acc.</span>
+                      {problem.acceptanceRate ?? '-'}% <span className="sm:hidden">acc.</span>
                     </span>
                   </div>
                 </button>
@@ -526,7 +526,7 @@ const Coding: React.FC = () => {
   }
 
   /* ================================================================ */
-  /*  VIEW 2 — PROBLEM DETAIL + EDITOR (LeetCode split-pane)         */
+  /*  VIEW 2: PROBLEM DETAIL + EDITOR (LeetCode split-pane)          */
   /* ================================================================ */
   return (
     <div className="h-[calc(100vh-4rem)] flex flex-col -mx-4 lg:-mx-6 -my-6 animate-fade-in">
@@ -592,7 +592,7 @@ const Coding: React.FC = () => {
         className="flex-1 flex min-h-0 relative"
         style={{ '--split-width': `${splitPercent}%` } as React.CSSProperties}
       >
-        {/* LEFT — Description panel */}
+        {/* LEFT: Description panel */}
         {!isEditorFullscreen && (
           <div
             className={cn(
@@ -624,7 +624,7 @@ const Coding: React.FC = () => {
               ))}
             </div>
 
-            {/* Left content — scrollable */}
+            {/* Left content: scrollable */}
             <div className="flex-1 overflow-y-auto p-5">
               {activeTab === 'description' && (
                 <div className="animate-fade-in">
@@ -972,11 +972,11 @@ const Coding: React.FC = () => {
                               <div className="flex items-center gap-4 font-mono">
                                 <span className="flex items-center gap-1">
                                   <Clock className="h-3 w-3 text-text-muted" />
-                                  {sub.runtime != null ? `${sub.runtime}ms` : '—'}
+                                  {sub.runtime != null ? `${sub.runtime}ms` : '-'}
                                 </span>
                                 <span className="flex items-center gap-1">
                                   <Cpu className="h-3 w-3 text-text-muted" />
-                                  {sub.memory != null ? `${sub.memory} MB` : '—'}
+                                  {sub.memory != null ? `${sub.memory} MB` : '-'}
                                 </span>
                               </div>
                               <button
@@ -1015,7 +1015,7 @@ const Coding: React.FC = () => {
           </div>
         )}
 
-        {/* RIGHT — Editor panel (always dark) */}
+        {/* RIGHT: Editor panel (always dark) */}
         <div
           className={cn(
             'flex-col min-w-0',
@@ -1121,7 +1121,7 @@ const Coding: React.FC = () => {
             />
           </div>
 
-          {/* Bottom panel — Test Cases / Results */}
+          {/* Bottom panel: Test Cases / Results */}
           <div
             className="border-t shrink-0"
             style={{

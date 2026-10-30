@@ -1,5 +1,5 @@
 /* ============================================================
-   ARTEM — Mock Data for UI Development
+   ARTEM : Mock Data for UI Development
    Comprehensive dataset for all pages
    ============================================================ */
 
@@ -48,7 +48,7 @@ export const mockRecommendations = [
   {
     id: '1',
     title: 'Practice System Design',
-    reason: 'Your system design score is 52% — below your target role requirements.',
+    reason: 'Your system design score is 52%, below your target role requirements.',
     priority: 1,
     type: 'practice',
     completed: false,
@@ -75,14 +75,14 @@ export const mockRecentActivity = [
   {
     id: '1',
     type: 'interview',
-    title: 'Technical Interview — React & Node.js',
+    title: 'Technical Interview : React & Node.js',
     score: 78,
     date: new Date(Date.now() - 2 * 3600000).toISOString(),
   },
   {
     id: '2',
     type: 'coding',
-    title: 'Two Sum — Easy',
+    title: 'Two Sum : Easy',
     score: 100,
     date: new Date(Date.now() - 5 * 3600000).toISOString(),
   },
@@ -96,14 +96,14 @@ export const mockRecentActivity = [
   {
     id: '4',
     type: 'interview',
-    title: 'System Design — URL Shortener',
+    title: 'System Design : URL Shortener',
     score: 62,
     date: new Date(Date.now() - 48 * 3600000).toISOString(),
   },
   {
     id: '5',
     type: 'coding',
-    title: 'Merge K Sorted Lists — Hard',
+    title: 'Merge K Sorted Lists : Hard',
     score: 0,
     date: new Date(Date.now() - 72 * 3600000).toISOString(),
   },
@@ -368,7 +368,7 @@ export const mockRoadmap = [
   {
     id: '1',
     title: 'Master Dynamic Programming Basics',
-    reason: 'DP score is at 45% — significantly below your target role needs.',
+    reason: 'DP score is at 45%, significantly below your target role needs.',
     priority: 1,
     category: 'DSA',
     status: 'in-progress',
@@ -409,7 +409,7 @@ export const mockRoadmap = [
   {
     id: '4',
     title: 'Strengthen Graph Algorithms',
-    reason: 'Graph problem accuracy is 60% — below your 75% target.',
+    reason: 'Graph problem accuracy is 60%, below your 75% target.',
     priority: 4,
     category: 'DSA',
     status: 'completed',
@@ -432,7 +432,7 @@ export const mockNotifications = [
 export const mockPracticeCategories = [
   { id: '1', name: 'DSA & Core CS', icon: 'code', topics: ['Arrays', 'Trees', 'Graphs', 'DP', 'Stacks', 'Linked Lists'], totalQuestions: 120, completed: 48, color: 'primary' },
   { id: '2', name: 'Web Development', icon: 'globe', topics: ['React', 'Node.js', 'HTML/CSS', 'JavaScript', 'TypeScript'], totalQuestions: 85, completed: 52, color: 'cyan' },
-  { id: '3', name: 'System Design', icon: 'layers', topics: ['Scalability', 'Databases', 'Caching', 'Load Balancing'], totalQuestions: 45, completed: 12, color: 'purple' },
+  { id: '3', name: 'System Design', icon: 'layers', topics: ['Scalability', 'Databases', 'Caching', 'Load Balancing'], totalQuestions: 45, completed: 12, color: 'sky' },
   { id: '4', name: 'DBMS', icon: 'database', topics: ['SQL', 'Normalization', 'Transactions', 'Indexing'], totalQuestions: 40, completed: 28, color: 'success' },
   { id: '5', name: 'Operating Systems', icon: 'cpu', topics: ['Processes', 'Memory', 'Scheduling', 'Deadlocks'], totalQuestions: 35, completed: 18, color: 'warning' },
   { id: '6', name: 'HR & Behavioral', icon: 'users', topics: ['STAR Method', 'Conflict', 'Leadership', 'Teamwork'], totalQuestions: 30, completed: 8, color: 'info' },

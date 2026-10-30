@@ -1,11 +1,14 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Mic, Volume2, Pause, WifiOff, AlertCircle } from 'lucide-react';
+import { Sparkles, Mic, Volume2, Pause, WifiOff, AlertCircle, MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { InterviewState } from '@/hooks/useGeminiLiveInterview';
+import type { InterviewState, ConnectionStatus, AudioMode } from '@/hooks/useGeminiLiveInterview';
 
 interface InterviewerAvatarProps {
   state: InterviewState;
+  connectionStatus?: ConnectionStatus;
+  connectionAttempt?: number;
+  audioMode?: AudioMode;
   interviewerVolume: number;
   interviewerName?: string;
   role?: string;
@@ -14,6 +17,9 @@ interface InterviewerAvatarProps {
 
 export const InterviewerAvatar: React.FC<InterviewerAvatarProps> = ({
   state,
+  connectionStatus,
+  connectionAttempt,
+  audioMode,
   interviewerVolume,
   interviewerName = 'Artem AI Interviewer',
   role = 'Senior Technical Interviewer',
@@ -23,6 +29,38 @@ export const InterviewerAvatar: React.FC<InterviewerAvatarProps> = ({
   const speechScale = 1 + Math.min(0.12, interviewerVolume * 0.15);
 
   const getStatusBadge = () => {
+    if (connectionStatus === 'reconnecting') {
+      return {
+        icon: <div className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />,
+        label: `Reconnecting (Attempt ${connectionAttempt || 2}/3)...`,
+        color: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+      };
+    }
+
+    if (connectionStatus === 'connecting') {
+      return {
+        icon: <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />,
+        label: 'Connecting audio channel...',
+        color: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
+      };
+    }
+
+    if (connectionStatus === 'failed' || state === 'error') {
+      return {
+        icon: <WifiOff className="w-3.5 h-3.5 text-rose-400" />,
+        label: 'Connection Failed',
+        color: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+      };
+    }
+
+    if (audioMode === 'text-fallback' && state === 'listening') {
+      return {
+        icon: <MessageSquare className="w-3.5 h-3.5 text-primary" />,
+        label: 'Awaiting your typed response...',
+        color: 'bg-primary/20 text-primary border-primary/30',
+      };
+    }
+
     switch (state) {
       case 'speaking':
         return {
@@ -53,12 +91,6 @@ export const InterviewerAvatar: React.FC<InterviewerAvatarProps> = ({
           icon: <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />,
           label: 'Connecting audio channel...',
           color: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        };
-      case 'error':
-        return {
-          icon: <WifiOff className="w-3.5 h-3.5 text-rose-400" />,
-          label: 'Disconnected',
-          color: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
         };
       case 'completed':
         return {

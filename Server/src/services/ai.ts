@@ -175,7 +175,7 @@ function parseJsonSafely<T = Record<string, any>>(raw: string): T {
       }
     }
 
-    throw new Error(`AI returned invalid JSON: ${raw.slice(0, 200)}`);
+    throw new Error('AI returned an invalid JSON response structure.');
   }
 }
 
@@ -309,6 +309,18 @@ export async function generateInterviewReport(params: {
   }>;
 }): Promise<InterviewReport> {
   const { type, difficulty, targetRole, questionsAndAnswers } = params;
+
+  // Safe guard: zero questions answered must return a 0 score
+  if (!questionsAndAnswers || questionsAndAnswers.length === 0) {
+    return {
+      overallScore: 0,
+      dimensions: { Technical: 0, Communication: 0, 'Problem Solving': 0, Confidence: 0, Completeness: 0 },
+      strengths: [],
+      weaknesses: ['Session ended before answering questions'],
+      recommendations: ['Complete interview questions to receive feedback and an overall score'],
+      performanceLevel: 'Needs Improvement',
+    };
+  }
 
   const qaText = questionsAndAnswers.map((qa, i) =>
     `Q${i + 1}: ${qa.question}\nA${i + 1}: ${qa.answer}\nScore: ${qa.score}/100`
@@ -1081,10 +1093,11 @@ export async function evaluateVoiceInterview(params: {
 }): Promise<VoiceEvaluationResult> {
   const { type, difficulty, targetRole, transcript } = params;
 
-  const candidateTurns = transcript.filter((t) => t.speaker === 'candidate');
-  const interviewerTurns = transcript.filter((t) => t.speaker === 'interviewer');
+  const candidateTurns = transcript.filter((t) => t.speaker === 'candidate' && t.text && t.text.trim().length > 0);
+  const interviewerTurns = transcript.filter((t) => (t.speaker === 'interviewer' || t.speaker === 'system') && t.text && t.text.trim().length > 0);
+  const candidateWordCount = candidateTurns.reduce((sum, t) => sum + t.text.trim().split(/\s+/).length, 0);
 
-  if (candidateTurns.length === 0) {
+  if (candidateTurns.length === 0 || candidateWordCount < 5) {
     return {
       overallScore: 0,
       technicalCorrectness: { score: 0, feedback: 'No candidate spoken answers were recorded.' },
@@ -1093,9 +1106,9 @@ export async function evaluateVoiceInterview(params: {
       communicationClarity: { score: 0, feedback: 'No candidate voice recording detected.' },
       completeness: { score: 0, feedback: 'Session was ended before any questions were answered.' },
       examplesAndExperience: { score: 0, feedback: 'No practical examples provided.' },
-      strengths: ['Started voice interview session'],
+      strengths: [],
       weaknesses: ['Interview ended before answering questions'],
-      actionableSuggestions: ['Complete at least 3 questions in a live voice session for a full assessment'],
+      actionableSuggestions: ['Complete at least 2 questions in a live voice session for a scored assessment'],
       questionFeedback: [],
       recommendedPracticeTopics: [targetRole, 'Voice Communication', 'Interview Fundamentals'],
       evaluatedAt: new Date(),
@@ -1155,13 +1168,36 @@ Return JSON in this exact structure:
       { role: 'user', content: `Interview Transcript:\n${formattedTranscript}` },
     ], { temperature: 0.3 });
 
+    const hasEnoughAnswers = candidateTurns.length >= 2;
+    const resolvedScore = hasEnoughAnswers
+      ? Math.max(0, Math.min(100, Math.round(report.overallScore || 0)))
+      : 0;
+
     return {
       ...report,
-      overallScore: Math.max(0, Math.min(100, Math.round(report.overallScore || 70))),
+      overallScore: resolvedScore,
       evaluatedAt: new Date(),
     };
   } catch (error) {
     console.error('[AI] Voice interview evaluation fallback:', error);
+    const hasEnoughAnswers = candidateTurns.length >= 2;
+    if (!hasEnoughAnswers) {
+      return {
+        overallScore: 0,
+        technicalCorrectness: { score: 0, feedback: 'Interview ended with fewer than 2 answered questions.' },
+        relevance: { score: 0, feedback: 'Insufficient data for relevance evaluation.' },
+        explanationAndReasoning: { score: 0, feedback: 'No substantive explanation provided.' },
+        communicationClarity: { score: 0, feedback: 'Incomplete voice interview.' },
+        completeness: { score: 0, feedback: 'Session ended early.' },
+        examplesAndExperience: { score: 0, feedback: 'No practical examples provided.' },
+        strengths: [],
+        weaknesses: ['Interview ended before answering at least 2 questions'],
+        actionableSuggestions: ['Complete at least 2 questions for a scored assessment'],
+        questionFeedback: [],
+        recommendedPracticeTopics: [targetRole],
+        evaluatedAt: new Date(),
+      };
+    }
     const candidateWordCount = candidateTurns.reduce((sum, t) => sum + t.text.split(/\s+/).length, 0);
     const estimatedScore = Math.min(85, Math.max(50, Math.round(50 + candidateWordCount / 10)));
     return {

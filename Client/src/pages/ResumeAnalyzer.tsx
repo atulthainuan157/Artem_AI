@@ -16,7 +16,7 @@ import {
   Upload, FileText, AlertTriangle, Sparkles, MessageSquare,
   ChevronDown, ChevronUp, Trash2, Download, File, X, CheckCircle2,
   ShieldAlert, ShieldCheck, Check, Copy, Sliders, Info, HelpCircle,
-  Target, Briefcase, FileCheck, ArrowRight,
+  Target, Briefcase, FileCheck, ArrowRight, RotateCcw,
 } from 'lucide-react';
 
 /* ------------------------------------------------------------------ */
@@ -105,57 +105,55 @@ function formatFileSize(bytes: number): string {
 }
 
 function getResumeBreakdown(r: ResumeData): ResumeScoreBreakdown {
-  if (r.resumeScoreBreakdown?.impactAndMetrics?.score !== undefined) {
-    return r.resumeScoreBreakdown;
-  }
+  const base = typeof r.resumeScore === 'number' ? r.resumeScore : 70;
+  const bd = r.resumeScoreBreakdown;
   return {
     impactAndMetrics: {
-      score: Math.max(25, r.resumeScore - 8),
+      score: typeof bd?.impactAndMetrics?.score === 'number' ? bd.impactAndMetrics.score : Math.max(25, base - 8),
       weight: 35,
-      feedback: 'Evaluates quantified outcomes, active verbs, and demonstrated metric improvements.',
+      feedback: bd?.impactAndMetrics?.feedback || 'Evaluates quantified outcomes, active verbs, and demonstrated metric improvements.',
     },
     contentRelevance: {
-      score: Math.min(100, r.resumeScore + 4),
+      score: typeof bd?.contentRelevance?.score === 'number' ? bd.contentRelevance.score : Math.min(100, base + 4),
       weight: 25,
-      feedback: 'Evaluates depth of relevant technical skills and project domain depth.',
+      feedback: bd?.contentRelevance?.feedback || 'Evaluates depth of relevant technical skills and project domain depth.',
     },
     structureAndFormatting: {
-      score: Math.min(100, r.resumeScore + 6),
+      score: typeof bd?.structureAndFormatting?.score === 'number' ? bd.structureAndFormatting.score : Math.min(100, base + 6),
       weight: 20,
-      feedback: 'Evaluates standard chronological flow, section hierarchy, and human readability.',
+      feedback: bd?.structureAndFormatting?.feedback || 'Evaluates standard chronological flow, section hierarchy, and human readability.',
     },
     languageAndClarity: {
-      score: Math.min(100, r.resumeScore + 3),
+      score: typeof bd?.languageAndClarity?.score === 'number' ? bd.languageAndClarity.score : Math.min(100, base + 3),
       weight: 20,
-      feedback: 'Evaluates grammatical precision, active voice, and professional tone.',
+      feedback: bd?.languageAndClarity?.feedback || 'Evaluates grammatical precision, active voice, and professional tone.',
     },
   };
 }
 
 function getAtsBreakdown(r: ResumeData): AtsScoreBreakdown {
-  if (r.atsScoreBreakdown?.keywordMatch?.score !== undefined) {
-    return r.atsScoreBreakdown;
-  }
+  const base = typeof r.atsScore === 'number' ? r.atsScore : 70;
+  const bd = r.atsScoreBreakdown;
   return {
     keywordMatch: {
-      score: Math.max(25, r.atsScore - 6),
+      score: typeof bd?.keywordMatch?.score === 'number' ? bd.keywordMatch.score : Math.max(25, base - 6),
       weight: 40,
-      feedback: 'Core role competencies and technical tool keyword density.',
+      feedback: bd?.keywordMatch?.feedback || 'Core role competencies and technical tool keyword density.',
     },
     sectionStructure: {
-      score: Math.min(100, r.atsScore + 8),
+      score: typeof bd?.sectionStructure?.score === 'number' ? bd.sectionStructure.score : Math.min(100, base + 8),
       weight: 25,
-      feedback: 'Standard industry section headings recognized by automated ATS parsers.',
+      feedback: bd?.sectionStructure?.feedback || 'Standard industry section headings recognized by automated ATS parsers.',
     },
     formattingParsability: {
-      score: Math.min(100, r.atsScore + 4),
+      score: typeof bd?.formattingParsability?.score === 'number' ? bd.formattingParsability.score : Math.min(100, base + 4),
       weight: 20,
-      feedback: 'Clean text structure without tables, columns, or non-standard fonts that obstruct parsers.',
+      feedback: bd?.formattingParsability?.feedback || 'Clean text structure without tables, columns, or non-standard fonts that obstruct parsers.',
     },
     contactAndEssentials: {
-      score: Math.min(100, r.atsScore + 10),
+      score: typeof bd?.contactAndEssentials?.score === 'number' ? bd.contactAndEssentials.score : Math.min(100, base + 10),
       weight: 15,
-      feedback: 'Presence and extractability of name, email, phone, location, and profiles.',
+      feedback: bd?.contactAndEssentials?.feedback || 'Presence and extractability of name, email, phone, location, and profiles.',
     },
   };
 }
@@ -232,9 +230,12 @@ const ResumeAnalyzer: React.FC = () => {
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [fileValidationError, setFileValidationError] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Breakdown & Modal state
+  const [showScoreExplanation, setShowScoreExplanation] = useState(true);
   const [showBreakdown, setShowBreakdown] = useState(true);
   const [breakdownTab, setBreakdownTab] = useState<'resume' | 'ats' | 'methodology'>('resume');
   const [customizingState, setCustomizingState] = useState<CustomizingState | null>(null);
@@ -258,8 +259,8 @@ const ResumeAnalyzer: React.FC = () => {
       await navigator.clipboard.writeText(text);
       setCopyNotice(noticeMsg);
       setTimeout(() => setCopyNotice(null), 3500);
-    } catch (err) {
-      console.error('Failed to copy', err);
+    } catch {
+      // Clipboard write failed
     }
   };
 
@@ -291,6 +292,7 @@ const ResumeAnalyzer: React.FC = () => {
   /* ── Upload mutation ────────────────────────────────────────────── */
   const uploadMutation = useMutation({
     mutationFn: async (file: File) => {
+      setUploadError(null);
       const formData = new FormData();
       formData.append('resume', file);
 
@@ -310,6 +312,8 @@ const ResumeAnalyzer: React.FC = () => {
       setShowUploader(false);
       setSelectedFile(null);
       setUploadProgress(0);
+      setUploadError(null);
+      setFileValidationError(null);
       toast.success('Resume Uploaded & Analyzed!', 'AI evaluation complete. All platform features are now unlocked.');
       if (isOnboarding) {
         setTimeout(() => {
@@ -317,9 +321,13 @@ const ResumeAnalyzer: React.FC = () => {
         }, 800);
       }
     },
-    onError: () => {
+    onError: (err: any) => {
       setUploadProgress(0);
-      toast.error('Upload Failed', 'Could not upload or analyze resume file. Please verify file format.');
+      const msg =
+        err?.response?.data?.error?.message ||
+        'Could not upload or analyze resume file. Please verify file format and try again.';
+      setUploadError(msg);
+      toast.error('Upload Failed', msg);
     },
   });
 
@@ -416,19 +424,31 @@ const ResumeAnalyzer: React.FC = () => {
   };
 
   const validateAndSetFile = (file: File) => {
-    const allowedTypes = [
-      'application/pdf',
-      'application/msword',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    ];
-    if (!allowedTypes.includes(file.type)) {
-      alert('Please select a PDF, DOC, or DOCX file.');
+    setFileValidationError(null);
+    setUploadError(null);
+    if (!file) return;
+
+    if (file.size === 0) {
+      setFileValidationError('The selected file is empty (0 bytes). Please choose a valid resume document.');
       return;
     }
+
     if (file.size > 5 * 1024 * 1024) {
-      alert('File must be under 5 MB.');
+      setFileValidationError('File exceeds the 5 MB limit. Please choose a file under 5 MB.');
       return;
     }
+
+    const ext = file.name.split('.').pop()?.toLowerCase();
+    const isPdf = ext === 'pdf' || file.type === 'application/pdf';
+    const isDocx =
+      ext === 'docx' ||
+      file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
+    if (!isPdf && !isDocx) {
+      setFileValidationError('Invalid file type. Only PDF and DOCX files are accepted.');
+      return;
+    }
+
     setSelectedFile(file);
   };
 
@@ -437,13 +457,13 @@ const ResumeAnalyzer: React.FC = () => {
   if (isError) return <ErrorState message="Failed to load resume data." onRetry={() => refetch()} />;
 
   /* ================================================================ */
-  /*  UPLOAD VIEW — shown when no resume exists or user clicks Upload */
+  /*  UPLOAD VIEW: shown when no resume exists or user clicks Upload  */
   /* ================================================================ */
   if (!latestResume || showUploader) {
     return (
       <div className="max-w-xl mx-auto animate-fade-in">
         {isOnboarding && (
-          <div className="mb-6 p-4 rounded-xl border border-primary/40 bg-gradient-to-r from-primary/15 via-violet-500/10 to-transparent flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-fade-in text-left">
+          <div className="mb-6 p-4 rounded-xl border border-primary/40 bg-primary/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-fade-in text-left">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center text-primary font-bold shrink-0">
                 2/2
@@ -455,7 +475,7 @@ const ResumeAnalyzer: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className="text-caption font-semibold text-success px-3 py-1 bg-success/10 rounded-full border border-success/30 shrink-0">
+            <div className="text-caption font-semibold text-success px-3 py-1 bg-success/10 rounded-md border border-success/30 shrink-0">
               Final Step
             </div>
           </div>
@@ -471,10 +491,16 @@ const ResumeAnalyzer: React.FC = () => {
         {latestResume && (
           <div className="mb-4">
             <button
-              onClick={() => { setShowUploader(false); setSelectedFile(null); }}
-              className="text-body-sm text-primary hover:text-primary-hover font-medium transition-colors"
+              onClick={() => {
+                setShowUploader(false);
+                setSelectedFile(null);
+                setUploadError(null);
+                setFileValidationError(null);
+                setUploadProgress(0);
+              }}
+              className="text-body-sm text-primary hover:text-primary-hover font-medium transition-colors flex items-center gap-1.5"
             >
-              ← Back to analysis
+              ← Back to current analysis
             </button>
           </div>
         )}
@@ -485,20 +511,22 @@ const ResumeAnalyzer: React.FC = () => {
             onDragLeave={handleDrag}
             onDragOver={handleDrag}
             onDrop={handleDrop}
-            onClick={() => !selectedFile && fileInputRef.current?.click()}
+            onClick={() => !selectedFile && !uploadMutation.isPending && fileInputRef.current?.click()}
             className={cn(
-              'border-2 border-dashed rounded-xl p-12 text-center transition-all duration-200 m-5',
+              'border-2 border-dashed rounded-xl p-10 text-center transition-all duration-200 m-5',
               dragActive
                 ? 'border-primary bg-primary/5'
                 : selectedFile
-                  ? 'border-success/50 bg-success/5'
+                  ? uploadError
+                    ? 'border-error/40 bg-error/5'
+                    : 'border-success/50 bg-success/5'
                   : 'border-border hover:border-primary/50 cursor-pointer',
             )}
           >
             <input
               ref={fileInputRef}
               type="file"
-              accept=".pdf,.doc,.docx"
+              accept=".pdf,.docx"
               onChange={handleFileSelect}
               className="hidden"
             />
@@ -511,10 +539,17 @@ const ResumeAnalyzer: React.FC = () => {
                 <h3 className="text-heading-3 text-text-primary mb-1">
                   {dragActive ? 'Drop your resume here' : 'Upload Resume'}
                 </h3>
-                <p className="text-body-sm text-text-secondary mb-4">
+                <p className="text-body-sm text-text-secondary mb-3">
                   Drag and drop or click to select
                 </p>
-                <p className="text-caption text-text-muted">PDF, DOC, DOCX — Max 5 MB</p>
+                <p className="text-caption text-text-muted">PDF or DOCX : Max 5 MB</p>
+
+                {fileValidationError && (
+                  <div className="mt-4 p-3 rounded-xl bg-error/10 border border-error/25 flex items-center justify-center gap-2 text-body-sm text-error animate-fade-in text-left">
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-error" />
+                    <span>{fileValidationError}</span>
+                  </div>
+                )}
               </>
             )}
 
@@ -533,44 +568,114 @@ const ResumeAnalyzer: React.FC = () => {
                       {formatFileSize(selectedFile.size)}
                     </p>
                   </div>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); setSelectedFile(null); }}
-                    className="p-1 rounded-md hover:bg-surface-soft text-text-muted hover:text-text-primary transition-colors"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+                  {!uploadMutation.isPending && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedFile(null);
+                        setUploadError(null);
+                        setFileValidationError(null);
+                        setUploadProgress(0);
+                      }}
+                      className="p-1 rounded-md hover:bg-surface-soft text-text-muted hover:text-text-primary transition-colors"
+                      title="Remove selected file"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
 
                 {uploadMutation.isPending && (
-                  <div className="w-full max-w-xs mx-auto">
-                    <div className="h-1.5 bg-surface-soft rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-primary rounded-full transition-all duration-300"
-                        style={{ width: `${uploadProgress}%` }}
-                      />
+                  <div className="space-y-3 py-2 animate-fade-in">
+                    <div className="space-y-1">
+                      <p className="text-body-sm font-semibold text-text-primary">
+                        {uploadProgress < 100
+                          ? `Uploading resume document (${uploadProgress}%)`
+                          : 'Analyzing resume with AI...'}
+                      </p>
+                      <p className="text-caption text-text-secondary">
+                        {uploadProgress < 100
+                          ? 'Transferring document securely to server...'
+                          : 'Evaluating skills, role alignment, impact metrics, and ATS compatibility...'}
+                      </p>
                     </div>
-                    <p className="text-caption text-text-muted mt-1.5">
-                      Uploading… {uploadProgress}%
-                    </p>
+                    <div className="w-full max-w-xs mx-auto">
+                      <div className="h-1.5 bg-surface-soft rounded-full overflow-hidden">
+                        <div
+                          className={cn(
+                            'h-full bg-primary rounded-full transition-all duration-300',
+                            uploadProgress >= 100 && 'w-full animate-pulse',
+                          )}
+                          style={{ width: `${uploadProgress < 100 ? uploadProgress : 100}%` }}
+                        />
+                      </div>
+                    </div>
                   </div>
                 )}
 
-                {uploadMutation.isError && (
-                  <p className="text-body-sm text-error">
-                    {(uploadMutation.error as any)?.response?.data?.error?.message || 'Upload failed. Please try again.'}
-                  </p>
+                {uploadError && (
+                  <div className="p-4 rounded-xl bg-error/10 border border-error/25 text-left space-y-3 animate-fade-in">
+                    <div className="flex items-start gap-2.5">
+                      <AlertTriangle className="h-5 w-5 text-error shrink-0 mt-0.5" />
+                      <div>
+                        <p className="text-body-sm font-semibold text-text-primary">Analysis Failed</p>
+                        <p className="text-caption text-text-secondary mt-0.5 leading-relaxed">{uploadError}</p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => selectedFile && uploadMutation.mutate(selectedFile)}
+                        isLoading={uploadMutation.isPending}
+                        leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
+                      >
+                        Retry Analysis
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedFile(null);
+                          setUploadError(null);
+                          setFileValidationError(null);
+                          setUploadProgress(0);
+                        }}
+                      >
+                        Choose Another File
+                      </Button>
+                      {latestResume && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setShowUploader(false);
+                            setSelectedFile(null);
+                            setUploadError(null);
+                            setFileValidationError(null);
+                            setUploadProgress(0);
+                          }}
+                        >
+                          Keep Previous Analysis
+                        </Button>
+                      )}
+                    </div>
+                  </div>
                 )}
               </div>
             )}
           </div>
 
-          {selectedFile && (
+          {selectedFile && !uploadMutation.isPending && !uploadError && (
             <div className="px-5 pb-5 flex gap-3 justify-center">
               <Button
                 variant="secondary"
                 size="md"
-                onClick={() => setSelectedFile(null)}
-                disabled={uploadMutation.isPending}
+                onClick={() => {
+                  setSelectedFile(null);
+                  setUploadError(null);
+                  setFileValidationError(null);
+                }}
               >
                 Cancel
               </Button>
@@ -581,7 +686,7 @@ const ResumeAnalyzer: React.FC = () => {
                 isLoading={uploadMutation.isPending}
                 leftIcon={<Upload className="h-4 w-4" />}
               >
-                {uploadMutation.isPending ? 'Analyzing…' : 'Upload & Analyze'}
+                Upload & Analyze
               </Button>
             </div>
           )}
@@ -591,7 +696,7 @@ const ResumeAnalyzer: React.FC = () => {
   }
 
   /* ================================================================ */
-  /*  ANALYSIS VIEW — display results from the database               */
+  /*  ANALYSIS VIEW: display results from the database                */
   /* ================================================================ */
   const r = latestResume;
   const resumeBreakdown = getResumeBreakdown(r);
@@ -624,34 +729,61 @@ const ResumeAnalyzer: React.FC = () => {
             isLoading={isDownloadingReport}
             disabled={isDownloadingReport}
           >
-            {isDownloadingReport ? 'Downloading…' : 'Download Audit Report'}
+            {isDownloadingReport ? 'Downloading...' : 'Download Audit Report'}
           </Button>
           <Button
-            variant="gradient"
+            variant="primary"
             size="md"
             leftIcon={<Sparkles className="h-4 w-4" />}
             onClick={() => reanalyzeMutation.mutate(r._id)}
             isLoading={reanalyzeMutation.isPending}
             disabled={reanalyzeMutation.isPending}
           >
-            {reanalyzeMutation.isPending ? 'Analyzing with AI…' : 'Re-analyze with AI'}
+            {reanalyzeMutation.isPending ? 'Analyzing with AI...' : 'Re-analyze with AI'}
           </Button>
           <Button
             variant="secondary"
             size="md"
             leftIcon={<Upload className="h-4 w-4" />}
-            onClick={() => setShowUploader(true)}
+            onClick={() => {
+              setUploadError(null);
+              setFileValidationError(null);
+              setSelectedFile(null);
+              setShowUploader(true);
+            }}
           >
-            Upload New
+            Upload a different resume
           </Button>
         </div>
       </div>
 
-      {/* Re-analyze Error Banner */}
+      {/* Re-analyze Error Banner with Retry */}
       {reanalyzeMutation.isError && (
-        <div className="p-4 rounded-xl bg-error/10 border border-error/20 flex items-center justify-between text-body-sm text-error animate-fade-in">
-          <span>{(reanalyzeMutation.error as any)?.response?.data?.error?.message || 'Failed to re-analyze resume. Please check your AI API key.'}</span>
-          <button onClick={() => reanalyzeMutation.reset()} className="text-caption underline ml-2 font-medium">Dismiss</button>
+        <div className="p-4 rounded-xl bg-error/10 border border-error/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-body-sm text-error animate-fade-in">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-error" />
+            <span>
+              {(reanalyzeMutation.error as any)?.response?.data?.error?.message ||
+                'Failed to re-analyze resume with AI. Please check your AI API key and retry.'}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => reanalyzeMutation.mutate(r._id)}
+              isLoading={reanalyzeMutation.isPending}
+              leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
+            >
+              Retry
+            </Button>
+            <button
+              onClick={() => reanalyzeMutation.reset()}
+              className="text-caption text-text-muted hover:text-text-primary underline px-2 py-1 font-medium"
+            >
+              Dismiss
+            </button>
+          </div>
         </div>
       )}
 
@@ -663,7 +795,7 @@ const ResumeAnalyzer: React.FC = () => {
             <p className="text-caption text-text-secondary">Click re-analyze to extract your skills, ATS score, weak points, and tailored interview questions using AI.</p>
           </div>
           <Button
-            variant="gradient"
+            variant="primary"
             size="sm"
             leftIcon={<Sparkles className="h-4 w-4" />}
             onClick={() => reanalyzeMutation.mutate(r._id)}
@@ -781,6 +913,101 @@ const ResumeAnalyzer: React.FC = () => {
           </button>
         </Card>
       </div>
+
+      {/* Short Collapsible Section: How Resume Score is Calculated */}
+      <Card padding="md" className="border-primary/20">
+        <button
+          onClick={() => setShowScoreExplanation(!showScoreExplanation)}
+          className="w-full flex items-center justify-between text-left group"
+        >
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
+              <Sliders className="h-4 w-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-body-sm font-semibold text-text-primary group-hover:text-primary transition-colors">
+                  How the Resume Score (out of 100) is Calculated
+                </span>
+                <Badge variant="info" size="sm">Scoring Formula</Badge>
+              </div>
+              <p className="text-caption text-text-secondary mt-0.5">
+                Objective 4-dimension weighted formula measuring candidate hiring appeal and impact.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1 text-caption text-text-muted group-hover:text-text-primary px-2 py-1 rounded-md transition-colors shrink-0">
+            <span>{showScoreExplanation ? 'Hide' : 'Explain score'}</span>
+            {showScoreExplanation ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )}
+          </div>
+        </button>
+
+        {showScoreExplanation && (
+          <div className="mt-4 pt-4 border-t border-border space-y-4 animate-fade-in text-body-sm">
+            <p className="text-caption text-text-secondary leading-relaxed">
+              Your composite Resume Score is an evidence-based assessment of your document strength. Rather than arbitrary grading, our AI auditor evaluates four key dimensions using an objective, weighted mathematical formula:
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="p-3 rounded-lg bg-surface-soft border border-border space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-text-primary text-caption">1. Impact & Metrics</span>
+                  <span className="text-caption font-bold text-primary">35%</span>
+                </div>
+                <p className="text-caption text-text-secondary leading-relaxed">
+                  Evaluates whether achievements include verified quantitative metrics, scale indicators, and active outcome verbs instead of passive task lists.
+                </p>
+              </div>
+
+              <div className="p-3 rounded-lg bg-surface-soft border border-border space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-text-primary text-caption">2. Role Relevance</span>
+                  <span className="text-caption font-bold text-primary">25%</span>
+                </div>
+                <p className="text-caption text-text-secondary leading-relaxed">
+                  Evaluates technical domain depth, modern stack proficiencies, and alignment with modern industry engineering expectations.
+                </p>
+              </div>
+
+              <div className="p-3 rounded-lg bg-surface-soft border border-border space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-text-primary text-caption">3. Structure & Flow</span>
+                  <span className="text-caption font-bold text-primary">20%</span>
+                </div>
+                <p className="text-caption text-text-secondary leading-relaxed">
+                  Evaluates clear section hierarchy, chronological consistency, readability, and scannability for human hiring managers.
+                </p>
+              </div>
+
+              <div className="p-3 rounded-lg bg-surface-soft border border-border space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-text-primary text-caption">4. Clarity & Language</span>
+                  <span className="text-caption font-bold text-primary">20%</span>
+                </div>
+                <p className="text-caption text-text-secondary leading-relaxed">
+                  Evaluates grammatical accuracy, professional tone, active voice, conciseness, and elimination of filler phrases.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-lg bg-surface border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-caption">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-text-primary">Calculation Formula:</span>
+                <code className="font-mono text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">
+                  Score = (Impact × 0.35) + (Relevance × 0.25) + (Structure × 0.20) + (Clarity × 0.20)
+                </code>
+              </div>
+              <span className="text-text-muted">
+                Each dimension is scored 0–100, yielding a composite score out of 100.
+              </span>
+            </div>
+          </div>
+        )}
+      </Card>
 
       {/* Transparent Score Breakdown & Methodology Section */}
       <Card padding="lg" className="border-primary/20">
@@ -1104,9 +1331,19 @@ const ResumeAnalyzer: React.FC = () => {
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-caption font-semibold text-text-secondary uppercase tracking-wider mb-1.5">
-                Target Job Description or Requirements
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-caption font-semibold text-text-secondary uppercase tracking-wider">
+                  Target Job Description or Requirements
+                </label>
+                <span
+                  className={cn(
+                    'text-caption font-mono transition-colors',
+                    jdText.trim().length >= 50 ? 'text-success font-medium' : 'text-text-muted',
+                  )}
+                >
+                  {jdText.trim().length} / 50 characters minimum
+                </span>
+              </div>
               <textarea
                 rows={4}
                 placeholder="Paste the full job description, required qualifications, and responsibilities here..."
@@ -1117,26 +1354,48 @@ const ResumeAnalyzer: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex justify-end">
+          {/* Action Row with Character Counter Feedback & Visibly Disabled Button */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+            <div className="text-caption">
+              {!r?._id ? (
+                <span className="text-warning flex items-center gap-1.5 font-medium">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                  Please upload and analyze a resume first.
+                </span>
+              ) : jdText.trim().length < 50 ? (
+                <span className="text-text-muted flex items-center gap-1.5">
+                  <Info className="h-3.5 w-3.5 shrink-0" />
+                  Enter at least 50 characters to evaluate job alignment ({Math.max(0, 50 - jdText.trim().length)} more needed).
+                </span>
+              ) : (
+                <span className="text-success flex items-center gap-1.5 font-medium">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  Ready to match against your analyzed resume.
+                </span>
+              )}
+            </div>
+
             <Button
-              variant="gradient"
+              variant="primary"
               size="md"
               leftIcon={<Sparkles className="h-4 w-4" />}
               onClick={() => {
-                if (!jdText.trim()) {
-                  toast.error('Job Description Required', 'Please paste the job description text.');
-                  return;
-                }
+                const jdTrimmed = jdText.trim();
+                if (!r?._id || jdTrimmed.length < 50) return;
                 matchJdMutation.mutate({
                   resumeId: r._id,
-                  jobDescription: jdText.trim(),
+                  jobDescription: jdTrimmed,
                   targetRole: jdRole.trim() || undefined,
                 });
               }}
               isLoading={matchJdMutation.isPending}
-              disabled={matchJdMutation.isPending || !jdText.trim()}
+              disabled={!r?._id || jdText.trim().length < 50 || matchJdMutation.isPending}
+              className={cn(
+                (!r?._id || jdText.trim().length < 50) &&
+                  'opacity-50 cursor-not-allowed pointer-events-none shadow-none',
+              )}
             >
-              {matchJdMutation.isPending ? 'Analyzing JD Alignment with AI…' : 'Match Resume Against JD'}
+              {matchJdMutation.isPending ? 'Analyzing JD Alignment with AI...' : 'Match Resume Against JD'}
             </Button>
           </div>
         </div>
@@ -1407,8 +1666,9 @@ const ResumeAnalyzer: React.FC = () => {
                   <PlaceholderText text={wd.suggestion} />
                 </div>
 
-                <div className="pt-1 text-[0.75rem] text-text-muted flex items-center gap-1">
-                  <span>💡 Note: Verify your actual performance data before adding to your resume.</span>
+                <div className="pt-1 text-[0.75rem] text-text-muted flex items-center gap-1.5">
+                  <Info className="h-3.5 w-3.5 text-text-muted shrink-0" />
+                  <span>Note: Verify your actual performance data before adding to your resume.</span>
                 </div>
               </div>
             </div>

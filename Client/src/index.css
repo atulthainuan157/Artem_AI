@@ -26,7 +26,7 @@
   --primary: #3B82F6;
   --primary-hover: #60A5FA;
   --cyan: #22D3EE;
-  --purple: #8B5CF6;
+  --purple: #3B82F6;
 
   /* Semantic */
   --success: #34D399;
@@ -83,7 +83,7 @@
   --primary: #2563EB;
   --primary-hover: #1D4ED8;
   --cyan: #06B6D4;
-  --purple: #7C3AED;
+  --purple: #2563EB;
 
   /* Semantic */
   --success: #10B981;
@@ -186,27 +186,31 @@
 
 @layer components {
 
-  /* Brand gradient utility */
+  /* Brand color utility — clean, professional, non-purple */
   .artem-gradient {
-    background: linear-gradient(135deg, #2563EB 0%, #06B6D4 45%, #7C3AED 100%);
+    background: #2563EB;
   }
 
   .artem-gradient-text {
-    background: linear-gradient(135deg, #2563EB 0%, #06B6D4 45%, #7C3AED 100%);
+    background: linear-gradient(135deg, #60A5FA 0%, #38BDF8 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
-  /* Animated gradient text */
-  .artem-gradient-text-animated {
-    background: linear-gradient(270deg,
-        #2563EB, #06B6D4, #7C3AED, #06B6D4, #2563EB);
-    background-size: 400% 100%;
+  [data-theme="light"] .artem-gradient-text {
+    background: linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    animation: gradientShift 6s ease infinite;
+  }
+
+  /* Static high-contrast brand text */
+  .artem-gradient-text-animated {
+    background: linear-gradient(135deg, #60A5FA 0%, #38BDF8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
   @keyframes gradientShift {
@@ -306,7 +310,7 @@
     background: linear-gradient(135deg,
         var(--ai-border),
         transparent,
-        var(--purple),
+        var(--primary),
         transparent,
         var(--ai-border));
     background-size: 300% 300%;
@@ -595,7 +599,7 @@
     inset: 0;
     padding: 1px;
     border-radius: inherit;
-    background: linear-gradient(135deg, var(--primary), var(--cyan), var(--purple));
+    background: linear-gradient(135deg, var(--primary), var(--cyan));
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
@@ -699,59 +703,7 @@
 }
 
 /* ============================================================
-   CURSOR SPOTLIGHT & TRAIL
-   ============================================================ */
-
-.cursor-spotlight {
-  position: fixed;
-  top: -150px;
-  left: -150px;
-  width: 300px;
-  height: 300px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9999;
-  background: radial-gradient(circle,
-      rgba(124, 58, 237, 0.06) 0%,
-      rgba(59, 130, 246, 0.03) 30%,
-      transparent 70%);
-  transition: opacity 400ms ease;
-  will-change: transform;
-  mix-blend-mode: screen;
-}
-
-[data-theme="dark"] .cursor-spotlight {
-  background: radial-gradient(circle,
-      rgba(124, 58, 237, 0.1) 0%,
-      rgba(59, 130, 246, 0.06) 30%,
-      transparent 70%);
-}
-
-.cursor-trail {
-  position: fixed;
-  top: -250px;
-  left: -250px;
-  width: 500px;
-  height: 500px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9998;
-  background: radial-gradient(circle,
-      rgba(6, 182, 212, 0.03) 0%,
-      transparent 60%);
-  transition: opacity 600ms ease;
-  will-change: transform;
-  filter: blur(40px);
-}
-
-[data-theme="dark"] .cursor-trail {
-  background: radial-gradient(circle,
-      rgba(6, 182, 212, 0.06) 0%,
-      transparent 60%);
-}
-
-/* ============================================================
-   ENHANCED CARD HOVER — MOUSE-FOLLOWING GLOW
+   ENHANCED CARD HOVER: MOUSE-FOLLOWING GLOW
    ============================================================ */
 
 .card-glow-hover {
@@ -764,7 +716,7 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-      rgba(124, 58, 237, 0.08),
+      rgba(37, 99, 235, 0.08),
       transparent 50%);
   opacity: 0;
   transition: opacity 400ms ease;
@@ -778,12 +730,12 @@
 
 [data-theme="dark"] .card-glow-hover::before {
   background: radial-gradient(400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-      rgba(124, 58, 237, 0.12),
+      rgba(37, 99, 235, 0.1),
       transparent 50%);
 }
 
 /* ============================================================
-   AURORA GRADIENT BACKGROUND (for auth pages / special sections)
+   AURORA GRADIENT BACKGROUND (Subtle blue/cyan, non-purple)
    ============================================================ */
 
 .aurora-bg {
@@ -800,7 +752,7 @@
   position: absolute;
   border-radius: 50%;
   filter: blur(100px);
-  opacity: 0.4;
+  opacity: 0.3;
   animation: auroraFloat 15s ease-in-out infinite alternate;
 }
 
@@ -810,8 +762,8 @@
   top: -20%;
   left: -15%;
   background: radial-gradient(circle,
-      rgba(124, 58, 237, 0.25) 0%,
-      rgba(37, 99, 235, 0.15) 40%,
+      rgba(37, 99, 235, 0.15) 0%,
+      rgba(59, 130, 246, 0.08) 40%,
       transparent 70%);
 }
 
@@ -821,8 +773,8 @@
   bottom: -15%;
   right: -10%;
   background: radial-gradient(circle,
-      rgba(6, 182, 212, 0.2) 0%,
-      rgba(124, 58, 237, 0.1) 40%,
+      rgba(6, 182, 212, 0.15) 0%,
+      rgba(37, 99, 235, 0.08) 40%,
       transparent 70%);
   animation-delay: -5s;
   animation-direction: alternate-reverse;
@@ -1029,7 +981,7 @@
   padding: 1.5px;
   border-radius: inherit;
   background: linear-gradient(var(--gradient-angle, 135deg),
-      var(--primary), var(--cyan), var(--purple), var(--primary));
+      var(--primary), var(--cyan), var(--primary));
   background-size: 300% 300%;
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -1349,76 +1301,61 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.625rem 1.5rem;
+  padding: 0.625rem 1.25rem;
   font-weight: 600;
   font-size: 0.9375rem;
   color: #fff;
-  background: linear-gradient(135deg, #7c3aed 0%, #2563eb 50%, #06b6d4 100%);
-  background-size: 200% 200%;
-  border-radius: 0.75rem;
-  transition: all 300ms cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 20px -4px rgba(124, 58, 237, 0.35);
+  background: #2563eb;
+  border-radius: 0.5rem;
+  transition: background-color 150ms ease, border-color 150ms ease;
+  border: 1px solid #1d4ed8;
   position: relative;
-  overflow: hidden;
-}
-
-.landing-btn-primary::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), transparent 60%);
-  opacity: 0;
-  transition: opacity 200ms ease;
-}
-
-.landing-btn-primary:hover::before {
-  opacity: 1;
 }
 
 .landing-btn-primary:hover {
-  box-shadow: 0 6px 32px -4px rgba(124, 58, 237, 0.5);
-  transform: translateY(-2px);
+  background: #1d4ed8;
+  box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.3);
 }
 
 .landing-btn-primary:active {
-  transform: translateY(0) scale(0.98);
+  transform: translateY(1px);
 }
 
 .landing-btn-primary:focus-visible {
-  outline: 2px solid #a78bfa;
-  outline-offset: 3px;
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
 }
 
 .landing-btn-secondary {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.625rem 1.5rem;
+  padding: 0.625rem 1.25rem;
   font-weight: 600;
   font-size: 0.9375rem;
   color: #cbd5e1;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 0.75rem;
-  transition: all 200ms ease;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 0.5rem;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .landing-btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.18);
+  background: #1e293b;
+  border-color: #475569;
   color: #f1f5f9;
-  transform: translateY(-1px);
 }
 
 .landing-btn-secondary:focus-visible {
-  outline: 2px solid #a78bfa;
-  outline-offset: 3px;
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
 }
 
-/* Badge pill */
+/* Badge: standard radius, clean neutral/blue */
 .landing-badge {
-  background: rgba(124, 58, 237, 0.12);
-  border: 1px solid rgba(124, 58, 237, 0.25);
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: 0.375rem;
 }
 
 /* Cards */
@@ -1437,7 +1374,7 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(300px circle at var(--mouse-x, 50%) var(--mouse-y, 0%),
-      rgba(124, 58, 237, 0.06),
+      rgba(37, 99, 235, 0.06),
       transparent 60%);
   opacity: 0;
   transition: opacity 300ms ease;
@@ -1450,25 +1387,24 @@
 
 .landing-card:hover {
   background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(124, 58, 237, 0.25);
-  box-shadow: 0 8px 40px -12px rgba(124, 58, 237, 0.15),
-    0 0 0 1px rgba(124, 58, 237, 0.05);
-  transform: translateY(-3px);
+  border-color: rgba(59, 130, 246, 0.3);
+  box-shadow: 0 8px 30px -12px rgba(37, 99, 235, 0.2);
+  transform: translateY(-2px);
 }
 
 /* Highlight cards */
 .landing-highlight-card {
   padding: 1.5rem;
-  border-radius: 1rem;
+  border-radius: 0.75rem;
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.05);
-  transition: all 300ms ease;
+  transition: all 200ms ease;
 }
 
 .landing-highlight-card:hover {
   background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(139, 92, 246, 0.2);
-  transform: translateY(-2px);
+  border-color: rgba(59, 130, 246, 0.25);
+  transform: translateY(-1px);
 }
 
 /* Alternate section background */
@@ -1482,14 +1418,15 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse 60% 40% at 50% 50%,
-      rgba(124, 58, 237, 0.03),
+      rgba(37, 99, 235, 0.02),
       transparent 70%);
   pointer-events: none;
 }
 
 /* Mockup frame */
 .landing-mockup-frame {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(37, 99, 235, 0.25), rgba(6, 182, 212, 0.35));
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 /* 3D perspective for mockup */
@@ -1514,110 +1451,22 @@
 
 /* Step icon hover */
 .landing-step-icon {
-  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 300ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .landing-step-icon:hover {
-  transform: scale(1.08);
-  box-shadow: 0 8px 30px -6px rgba(124, 58, 237, 0.35);
-}
-
-/* Floating orbs */
-.landing-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.35;
-}
-
-.landing-orb-1 {
-  width: 500px;
-  height: 500px;
-  top: -10%;
-  left: -8%;
-  background: radial-gradient(circle, rgba(124, 58, 237, 0.5), transparent 70%);
-  animation: floatOrb1 20s ease-in-out infinite;
-}
-
-.landing-orb-2 {
-  width: 400px;
-  height: 400px;
-  top: 30%;
-  right: -5%;
-  background: radial-gradient(circle, rgba(6, 182, 212, 0.4), transparent 70%);
-  animation: floatOrb2 25s ease-in-out infinite;
-}
-
-.landing-orb-3 {
-  width: 350px;
-  height: 350px;
-  bottom: 10%;
-  left: 15%;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.35), transparent 70%);
-  animation: floatOrb3 22s ease-in-out infinite;
-}
-
-@keyframes floatOrb1 {
-
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-
-  33% {
-    transform: translate(30px, 50px);
-  }
-
-  66% {
-    transform: translate(-20px, 30px);
-  }
-}
-
-@keyframes floatOrb2 {
-
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-
-  33% {
-    transform: translate(-40px, -30px);
-  }
-
-  66% {
-    transform: translate(20px, -50px);
-  }
-}
-
-@keyframes floatOrb3 {
-
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-
-  33% {
-    transform: translate(25px, -40px);
-  }
-
-  66% {
-    transform: translate(-30px, 20px);
-  }
+  border-color: #3b82f6;
+  box-shadow: 0 4px 16px -4px rgba(37, 99, 235, 0.25);
 }
 
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .landing-orb {
-    animation: none !important;
   }
 
   .landing-card:hover,

@@ -114,7 +114,7 @@ const ChatBubble: React.FC<{ type: 'ai' | 'user' | 'system'; children: React.Rea
   if (type === 'system') {
     return (
       <div className={cn('flex justify-center my-3 transition-all duration-500', visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2')}>
-        <div className="px-4 py-1.5 rounded-full bg-surface/40 border border-border/30 backdrop-blur-sm text-caption text-text-muted inline-flex items-center gap-1.5">
+        <div className="px-3.5 py-1 rounded-md bg-surface border border-border/40 text-caption text-text-muted inline-flex items-center gap-1.5">
           <Sparkles className="w-3 h-3 text-primary/50" />
           {children}
         </div>
@@ -241,7 +241,7 @@ const AIInterview: React.FC = () => {
     setChatMessages((prev) => [...prev, { id: `msg-${Date.now()}-${Math.random()}`, type, content, timestamp: new Date() }]);
   };
 
-  // — Mutations —
+  // Mutations
   const createInterviewMutation = useMutation({
     mutationFn: async () => { const res = await api.post('/interviews', { type: config.type, difficulty: config.difficulty, targetRole: config.targetRole, duration: parseInt(config.duration) }); return res.data; },
     onSuccess: (data) => {
@@ -324,7 +324,7 @@ const AIInterview: React.FC = () => {
     onError: () => { setPhase('complete'); },
   });
 
-  // — Handlers —
+  // Handlers
   const startInterview = () => { setPhase('loading'); setError(null); setChatMessages([]); createInterviewMutation.mutate(); };
 
   const submitAnswer = () => {
@@ -411,16 +411,16 @@ const AIInterview: React.FC = () => {
           </p>
 
           {/* Real-Time Voice Interviewer Banner */}
-          <div className="w-full max-w-xl p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-primary/20 via-cyan-500/15 to-purple-500/20 border border-primary/40 backdrop-blur-md shadow-[0_0_35px_rgba(37,99,235,0.15)] flex flex-col sm:flex-row items-center justify-between gap-4 transition-transform hover:scale-[1.01]">
+          <div className="w-full max-w-xl p-4 sm:p-5 rounded-xl bg-surface border border-primary/40 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors hover:border-primary">
             <div className="flex items-center gap-3.5">
-              <div className="relative p-3 rounded-2xl bg-primary text-white shadow-[0_0_20px_rgba(37,99,235,0.4)]">
-                <Mic className="w-6 h-6 animate-pulse" />
-                <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-background animate-ping" />
+              <div className="relative p-3 rounded-lg bg-primary text-white">
+                <Mic className="w-6 h-6" />
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-background" />
               </div>
               <div className="text-left">
                 <div className="flex items-center gap-2">
                   <span className="text-body-sm font-bold text-text-primary">Real-Time Voice AI Interviewer</span>
-                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">NEW</span>
+                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">NEW</span>
                 </div>
                 <p className="text-caption text-text-secondary mt-0.5">
                   Natural spoken conversation, human-like animated avatar, audio interruption & live transcripts.

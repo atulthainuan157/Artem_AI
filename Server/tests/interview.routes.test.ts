@@ -110,9 +110,11 @@ describe('Interview Routes', () => {
       status: 'active',
       questions: [
         { question: 'What is React?', topic: 'React', expectedPoints: ['Component-based'] },
+        { question: 'What is virtual DOM?', topic: 'React', expectedPoints: ['In-memory representation'] },
       ],
       answers: [
-        { questionIndex: 0, answer: 'React is a JS library.', evaluation: { overallScore: 78 } },
+        { questionIndex: 0, answer: 'React is a JS library for UI.', evaluation: { overallScore: 78 } },
+        { questionIndex: 1, answer: 'Virtual DOM is an in-memory tree representation.', evaluation: { overallScore: 74 } },
       ],
     });
 

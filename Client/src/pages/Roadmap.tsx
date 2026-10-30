@@ -94,7 +94,7 @@ const proficiencyStyles: Record<string, string> = {
 
 const categoryStyles: Record<string, string> = {
   DSA: 'bg-cyan/10 text-cyan border-cyan/20',
-  'System Design': 'bg-purple/10 text-purple border-purple/20',
+  'System Design': 'bg-sky-500/10 text-sky-400 border-sky-500/20',
   Backend: 'bg-primary/10 text-primary border-primary/20',
   Frontend: 'bg-info/10 text-info border-info/20',
   Database: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
@@ -120,7 +120,7 @@ const arenaConfig: Record<string, { label: string; icon: React.ReactNode; link: 
     label: 'Launch AI Mock Interview',
     icon: <Sparkles className="h-3.5 w-3.5 text-ai-text" />,
     link: '/ai-interview',
-    color: 'text-purple border-purple/30 hover:bg-purple/10',
+    color: 'text-primary border-primary/30 hover:bg-primary/10',
   },
   resume: {
     label: 'Review in Resume Analyzer',
@@ -353,7 +353,7 @@ const Roadmap: React.FC = () => {
 
       {/* Dynamic Performance Update Banner */}
       {hasNewPerformanceData && (
-        <div className="bg-gradient-to-r from-primary/20 via-cyan/15 to-purple/20 border border-primary/30 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in shadow-sm">
+        <div className="bg-surface border border-primary/30 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in shadow-sm">
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-lg bg-primary/20 text-primary shrink-0 mt-0.5">
               <Sparkles className="h-4 w-4" />
@@ -534,7 +534,7 @@ const Roadmap: React.FC = () => {
       <div className="space-y-4">
         <div>
           <h2 className="text-heading-3 text-text-primary flex items-center gap-2">
-            <Layers className="h-5 w-5 text-purple" />
+            <Layers className="h-5 w-5 text-primary" />
             4-Week Milestone Action Plan
           </h2>
           <p className="text-caption text-text-secondary mt-0.5">

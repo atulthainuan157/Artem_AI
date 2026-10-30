@@ -16,6 +16,8 @@ import {
   Layers,
   HelpCircle,
   RefreshCw,
+  MessageSquare,
+  Keyboard,
 } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
@@ -71,6 +73,11 @@ export const LiveVoiceInterview: React.FC = () => {
 
   const {
     state,
+    connectionStatus,
+    connectionAttempt,
+    audioMode,
+    isMicAvailable,
+    errorDetails,
     isMuted,
     isPaused,
     errorMessage,
@@ -84,6 +91,8 @@ export const LiveVoiceInterview: React.FC = () => {
     evaluationReport,
     startInterview,
     endInterview,
+    retryConnection,
+    continueWithTextMode,
     toggleMute,
     togglePause,
     repeatQuestion,
@@ -181,7 +190,7 @@ export const LiveVoiceInterview: React.FC = () => {
               <h1 className="text-body-md font-bold text-text-primary tracking-tight">
                 Live AI Technical Interview
               </h1>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/30">
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-primary/20 text-primary border border-primary/30">
                 {selectedDifficulty}
               </span>
             </div>
@@ -211,18 +220,34 @@ export const LiveVoiceInterview: React.FC = () => {
         {/* Right Status Pill & Fast Actions */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface/80 border border-border/50 text-[12px] text-text-muted">
-            {state === 'error' ? (
-              <WifiOff className="w-3.5 h-3.5 text-rose-400" />
+            {connectionStatus === 'connecting' ? (
+              <>
+                <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
+                <span className="hidden sm:inline text-cyan-300 font-medium">Connecting... (Attempt 1/3)</span>
+              </>
+            ) : connectionStatus === 'reconnecting' ? (
+              <>
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
+                <span className="hidden sm:inline text-amber-300 font-medium">Reconnecting... (Attempt {connectionAttempt}/3)</span>
+              </>
+            ) : connectionStatus === 'connected' ? (
+              <>
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+                <span className="hidden sm:inline text-emerald-300 font-medium">
+                  {audioMode === 'text-fallback' ? 'Connected (Text Mode)' : 'Connected'}
+                </span>
+              </>
+            ) : connectionStatus === 'failed' || state === 'error' ? (
+              <>
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
+                <span className="hidden sm:inline text-rose-300 font-medium">Connection Failed</span>
+              </>
             ) : (
-              <Wifi className="w-3.5 h-3.5 text-cyan-400" />
+              <>
+                <Wifi className="w-3.5 h-3.5 text-text-muted" />
+                <span className="hidden sm:inline">Ready</span>
+              </>
             )}
-            <span className="hidden sm:inline">
-              {state === 'connecting'
-                ? 'Connecting...'
-                : state === 'error'
-                ? 'Disconnected'
-                : 'Low-Latency Live Audio'}
-            </span>
           </div>
 
           {state !== 'idle' && state !== 'completed' && (
@@ -255,41 +280,93 @@ export const LiveVoiceInterview: React.FC = () => {
           />
         )}
 
-        {/* Device Notice or Error Banner */}
-        {errorMessage && (
-          <div className={cn(
-            'mb-6 p-4 rounded-2xl flex items-start gap-3 transition-all',
-            state === 'error'
-              ? 'bg-rose-500/15 border border-rose-500/30 text-rose-300'
-              : 'bg-amber-500/15 border border-amber-500/30 text-amber-200'
-          )}>
-            <AlertCircle className={cn('w-5 h-5 mt-0.5 shrink-0', state === 'error' ? 'text-rose-400' : 'text-amber-400')} />
-            <div className="flex-1 text-body-sm">
-              <span className="font-semibold block">{state === 'error' ? 'Connection or Device Issue' : 'Microphone Notice'}</span>
-              <p className="mt-0.5 leading-relaxed">{errorMessage}</p>
-              {state === 'error' && (
-                <div className="mt-3 flex items-center gap-3">
+        {/* Informational banner when connecting or reconnecting with instant skip to text option */}
+        {(connectionStatus === 'connecting' || connectionStatus === 'reconnecting') && (
+          <div className="mb-4 px-4 py-2.5 rounded-2xl bg-surface-dark/90 border border-border/70 flex items-center justify-between gap-3 text-caption animate-fade-in">
+            <div className="flex items-center gap-2.5 text-text-secondary">
+              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+              <span>
+                {connectionStatus === 'connecting'
+                  ? 'Connecting audio channel (10s timeout)...'
+                  : `Reconnecting audio channel (Attempt ${connectionAttempt}/3)...`}
+              </span>
+            </div>
+            <button
+              onClick={continueWithTextMode}
+              className="text-primary hover:text-primary-hover font-semibold hover:underline flex items-center gap-1"
+            >
+              <span>Skip audio and continue with text mode</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        {/* Connection Failure Error Card with Recovery Actions */}
+        {(connectionStatus === 'failed' || (state === 'error' && errorMessage)) && (
+          <div className="mb-6 p-6 rounded-3xl bg-surface-dark border border-rose-500/30 shadow-2xl backdrop-blur-xl animate-fade-in">
+            <div className="flex items-start gap-3.5">
+              <div className="p-2.5 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/30 shrink-0 mt-0.5">
+                <AlertCircle className="w-6 h-6" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-body-md font-bold text-text-primary">
+                    Connection Unavailable
+                  </h3>
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                    Failed after {connectionAttempt >= 3 ? '3 attempts' : 'timeout'}
+                  </span>
+                </div>
+                <p className="mt-1 text-body-sm text-text-secondary leading-relaxed">
+                  {errorDetails?.message || errorMessage || 'We were unable to connect to the live audio channel.'}
+                </p>
+
+                {/* Specific Action Steps if applicable */}
+                {errorDetails?.actionSteps && errorDetails.actionSteps.length > 0 && (
+                  <div className="mt-3.5 p-3.5 rounded-2xl bg-surface/60 border border-border/60">
+                    <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider block mb-1.5">
+                      Recommended steps to resolve:
+                    </span>
+                    <ul className="text-caption text-text-secondary space-y-1 list-disc list-inside">
+                      {errorDetails.actionSteps.map((step, idx) => (
+                        <li key={idx} className="leading-normal">{step}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Recovery Action Buttons */}
+                <div className="mt-5 flex items-center gap-3 flex-wrap">
+                  <Button
+                    variant="primary"
+                    size="md"
+                    onClick={retryConnection}
+                    leftIcon={<RefreshCw className="w-4 h-4" />}
+                    className="rounded-xl font-semibold"
+                  >
+                    Retry
+                  </Button>
                   <Button
                     variant="secondary"
-                    size="sm"
-                    onClick={() => handleStartSession()}
-                    className="rounded-xl border-rose-500/40 text-rose-200 hover:bg-rose-500/20"
+                    size="md"
+                    onClick={continueWithTextMode}
+                    leftIcon={<MessageSquare className="w-4 h-4" />}
+                    className="rounded-xl font-semibold border-border hover:bg-surface text-text-primary"
                   >
-                    <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
-                    Try Reconnecting
+                    Continue with text mode
                   </Button>
                   {transcript.length > 0 && (
                     <Button
-                      variant="primary"
-                      size="sm"
+                      variant="secondary"
+                      size="md"
                       onClick={retryEvaluation}
-                      className="rounded-xl"
+                      className="rounded-xl text-text-muted hover:text-text-primary"
                     >
                       Evaluate Saved Responses
                     </Button>
                   )}
                 </div>
-              )}
+              </div>
             </div>
           </div>
         )}
@@ -316,6 +393,9 @@ export const LiveVoiceInterview: React.FC = () => {
               <div className="my-auto py-6">
                 <InterviewerAvatar
                   state={state}
+                  connectionStatus={connectionStatus}
+                  connectionAttempt={connectionAttempt}
+                  audioMode={audioMode}
                   interviewerVolume={interviewerVolume}
                   interviewerName="Artem AI Interviewer"
                   role={`Senior ${selectedRole} Evaluator`}
@@ -332,6 +412,9 @@ export const LiveVoiceInterview: React.FC = () => {
 
                 <VoiceControls
                   state={state}
+                  connectionStatus={connectionStatus}
+                  audioMode={audioMode}
+                  isMicAvailable={isMicAvailable}
                   isMuted={isMuted}
                   isPaused={isPaused}
                   candidateVolume={candidateVolume}
@@ -357,6 +440,8 @@ export const LiveVoiceInterview: React.FC = () => {
               <LiveTranscriptPanel
                 transcript={transcript}
                 state={state}
+                connectionStatus={connectionStatus}
+                audioMode={audioMode}
                 onSendTextMessage={sendCandidateTurn}
               />
             </div>

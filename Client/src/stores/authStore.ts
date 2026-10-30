@@ -73,7 +73,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       await api.post('/auth/logout', { refreshToken });
     } catch {
-      // ignore — clear local state regardless
+      // ignore: clear local state regardless
     } finally {
       clearAuthTokens();
       set({ user: null, isAuthenticated: false, isLoading: false });

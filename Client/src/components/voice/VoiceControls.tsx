@@ -11,13 +11,17 @@ import {
   Volume2,
   AlertTriangle,
   X,
+  Loader2,
 } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
-import type { InterviewState } from '@/hooks/useGeminiLiveInterview';
+import type { InterviewState, ConnectionStatus, AudioMode } from '@/hooks/useGeminiLiveInterview';
 
 interface VoiceControlsProps {
   state: InterviewState;
+  connectionStatus?: ConnectionStatus;
+  audioMode?: AudioMode;
+  isMicAvailable?: boolean;
   isMuted: boolean;
   isPaused: boolean;
   candidateVolume: number;
@@ -31,6 +35,9 @@ interface VoiceControlsProps {
 
 export const VoiceControls: React.FC<VoiceControlsProps> = ({
   state,
+  connectionStatus = 'connected',
+  audioMode = 'voice',
+  isMicAvailable = true,
   isMuted,
   isPaused,
   candidateVolume,
@@ -46,9 +53,23 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
   const isSpeaking = state === 'speaking';
   const isListening = state === 'listening';
   const isEnding = state === 'ending';
+  const isConnectionReady = connectionStatus === 'connected';
+
+  const isMicDisabled = !isConnectionReady || isEnding || audioMode === 'text-fallback' || !isMicAvailable;
+
+  const getMicTooltip = () => {
+    if (isEnding) return 'Ending interview session...';
+    if (connectionStatus === 'connecting') return 'Connecting audio channel... please wait before speaking';
+    if (connectionStatus === 'reconnecting') return 'Reconnecting audio channel... please wait';
+    if (connectionStatus === 'failed') return 'Connection failed. Please retry or continue in text mode above.';
+    if (audioMode === 'text-fallback' || !isMicAvailable) {
+      return 'Microphone is disabled in text mode. Type your answer in the transcript panel.';
+    }
+    return isMuted ? 'Unmute Microphone (Space)' : 'Mute Microphone (Space)';
+  };
 
   // Pulsing scale based on live microphone level
-  const micPulseScale = isListening && !isMuted ? 1 + candidateVolume * 0.4 : 1;
+  const micPulseScale = isListening && !isMuted && isConnectionReady ? 1 + candidateVolume * 0.4 : 1;
 
   return (
     <>
@@ -56,9 +77,9 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
         {/* Repeat Question Button */}
         <button
           onClick={onRepeatQuestion}
-          title="Repeat Question"
-          disabled={state === 'connecting' || isEnding}
-          className="group relative p-3 rounded-2xl bg-surface/60 hover:bg-surface border border-border/60 hover:border-primary/40 text-text-secondary hover:text-text-primary transition-all active:scale-95 disabled:opacity-40"
+          title={!isConnectionReady ? 'Waiting for connection...' : 'Repeat Question'}
+          disabled={!isConnectionReady || isEnding}
+          className="group relative p-3 rounded-2xl bg-surface/60 hover:bg-surface border border-border/60 hover:border-primary/40 text-text-secondary hover:text-text-primary transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <RotateCcw className="w-5 h-5 transition-transform group-hover:-rotate-45" />
           <span className="sr-only">Repeat Question</span>
@@ -68,10 +89,10 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
         <button
           onClick={onInterrupt}
           title="Interrupt Interviewer (Barge-in)"
-          disabled={!isSpeaking}
+          disabled={!isSpeaking || !isConnectionReady}
           className={cn(
             'flex items-center gap-2 px-4 py-3 rounded-2xl border transition-all active:scale-95',
-            isSpeaking
+            isSpeaking && isConnectionReady
               ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)] animate-pulse'
               : 'bg-surface/30 border-border/40 text-text-muted opacity-40 cursor-not-allowed'
           )}
@@ -83,7 +104,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
         {/* Central Primary Microphone Button with Audio-Reactive Ring */}
         <div className="relative flex items-center justify-center mx-2">
           {/* Animated voice activity wave */}
-          {isListening && !isMuted && candidateVolume > 0.05 && (
+          {isListening && !isMuted && candidateVolume > 0.05 && isConnectionReady && (
             <motion.div
               animate={{ scale: [1, 1.4, 1], opacity: [0.6, 0.1, 0.6] }}
               transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
@@ -95,27 +116,35 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
             animate={{ scale: micPulseScale }}
             transition={{ duration: 0.1 }}
             onClick={onToggleMute}
-            title={isMuted ? 'Unmute Microphone' : 'Mute Microphone'}
-            disabled={state === 'connecting' || isEnding}
+            title={getMicTooltip()}
+            disabled={isMicDisabled}
             className={cn(
               'relative w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300',
               'shadow-xl active:scale-95 focus:outline-none focus:ring-4',
-              isMuted
+              isMicDisabled
+                ? 'bg-surface-soft/60 border-2 border-border/60 text-text-muted cursor-not-allowed opacity-50'
+                : isMuted
                 ? 'bg-rose-500/20 border-2 border-rose-500/60 text-rose-400 focus:ring-rose-500/30'
                 : 'bg-primary hover:bg-primary-hover text-white shadow-[0_0_30px_rgba(37,99,235,0.4)] focus:ring-primary/40'
             )}
           >
-            {isMuted ? <MicOff className="w-7 h-7" /> : <Mic className="w-7 h-7" />}
+            {connectionStatus === 'connecting' || connectionStatus === 'reconnecting' ? (
+              <Loader2 className="w-6 h-6 animate-spin text-text-muted" />
+            ) : isMuted || audioMode === 'text-fallback' || !isMicAvailable ? (
+              <MicOff className="w-7 h-7" />
+            ) : (
+              <Mic className="w-7 h-7" />
+            )}
           </motion.button>
         </div>
 
         {/* Pause / Resume Button */}
         <button
           onClick={onTogglePause}
-          title={isPaused ? 'Resume Interview' : 'Pause Interview'}
-          disabled={state === 'connecting' || isEnding}
+          title={!isConnectionReady ? 'Waiting for connection...' : isPaused ? 'Resume Interview' : 'Pause Interview'}
+          disabled={!isConnectionReady || isEnding}
           className={cn(
-            'group relative p-3 rounded-2xl border transition-all active:scale-95 disabled:opacity-40',
+            'group relative p-3 rounded-2xl border transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed',
             isPaused
               ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)]'
               : 'bg-surface/60 hover:bg-surface border-border/60 hover:border-primary/40 text-text-secondary hover:text-text-primary'

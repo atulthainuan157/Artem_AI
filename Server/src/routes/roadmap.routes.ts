@@ -13,7 +13,7 @@ async function gatherCandidateEvidence(userId: mongoose.Types.ObjectId) {
   const [user, latestResume, completedInterviews, codingSubmissions, progressRecords] = await Promise.all([
     User.findById(userId).select('targetRole experienceLevel name preferredTechnologies'),
     Resume.findOne({ userId }).sort({ createdAt: -1 }),
-    Interview.find({ userId, status: 'completed' })
+    Interview.find({ userId, status: 'completed', score: { $gt: 1 } })
       .sort({ createdAt: -1 })
       .select('type difficulty score createdAt'),
     Submission.aggregate([

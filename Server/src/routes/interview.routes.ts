@@ -186,8 +186,64 @@ router.post('/:id/finish', authenticate, async (req: AuthRequest, res: Response)
       return;
     }
 
+    // Determine how many substantive answers were submitted
+    const answeredList = (interview.answers || []).filter(
+      (a: any) => a.answer && typeof a.answer === 'string' && a.answer.trim().length > 0
+    );
+    const answeredCount = answeredList.length;
+
+    if (answeredCount === 0) {
+      interview.status = 'abandoned';
+      interview.score = 0;
+      interview.completedAt = new Date();
+      interview.feedback = {
+        overallScore: 0,
+        dimensions: { Technical: 0, Communication: 0, 'Problem Solving': 0, Confidence: 0, Completeness: 0 },
+        strengths: [],
+        weaknesses: ['No questions were answered during this session.'],
+        recommendations: ['Complete at least 2 questions to receive an evaluated interview score and detailed feedback.'],
+        performanceLevel: 'Needs Improvement',
+      };
+      await interview.save();
+
+      res.json({
+        success: true,
+        data: {
+          interview,
+          report: interview.feedback,
+        },
+        message: 'Interview session abandoned with no answers recorded',
+      });
+      return;
+    }
+
+    if (answeredCount < 2) {
+      interview.status = 'incomplete';
+      interview.score = 0;
+      interview.completedAt = new Date();
+      interview.feedback = {
+        overallScore: 0,
+        dimensions: { Technical: 0, Communication: 0, 'Problem Solving': 0, Confidence: 0, Completeness: 0 },
+        strengths: ['Interview session initiated'],
+        weaknesses: ['Ended early before the minimum required questions (at least 2 answers required for evaluation).'],
+        recommendations: ['Complete at least 2 questions in your next session to receive an evaluated performance score.'],
+        performanceLevel: 'Needs Improvement',
+      };
+      await interview.save();
+
+      res.json({
+        success: true,
+        data: {
+          interview,
+          report: interview.feedback,
+        },
+        message: 'Interview session ended early and marked as incomplete (minimum 2 answers required for scoring)',
+      });
+      return;
+    }
+
     // Build Q&A pairs for the report
-    const questionsAndAnswers = interview.answers.map((a: any) => ({
+    const questionsAndAnswers = answeredList.map((a: any) => ({
       question: interview.questions[a.questionIndex]?.question || 'Unknown',
       answer: a.answer,
       score: a.evaluation?.overallScore || 0,
@@ -211,7 +267,7 @@ router.post('/:id/finish', authenticate, async (req: AuthRequest, res: Response)
       report = {
         overallScore: avgScore,
         dimensions: { Technical: avgScore, Communication: avgScore, 'Problem Solving': avgScore, Confidence: avgScore, Completeness: avgScore },
-        strengths: ['Interview completed — detailed report unavailable due to AI service issue'],
+        strengths: ['Interview completed - detailed report unavailable due to AI service issue'],
         weaknesses: [],
         recommendations: ['Try completing another interview for a full AI-powered report'],
         performanceLevel: avgScore >= 80 ? 'Good' : avgScore >= 60 ? 'Satisfactory' : 'Needs Improvement',
@@ -221,6 +277,7 @@ router.post('/:id/finish', authenticate, async (req: AuthRequest, res: Response)
     interview.status = 'completed';
     interview.score = report.overallScore;
     interview.feedback = report;
+    interview.completedAt = new Date();
     await interview.save();
 
     res.json({
@@ -234,6 +291,43 @@ router.post('/:id/finish', authenticate, async (req: AuthRequest, res: Response)
   } catch (error) {
     console.error('[Interview] Finish error:', error);
     res.status(500).json({ success: false, error: { code: 'SERVER_ERROR', message: 'Failed to complete interview' } });
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/*  POST /api/interviews/:id/abandon — Explicitly abandon session    */
+/* ------------------------------------------------------------------ */
+router.post('/:id/abandon', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const interview = await Interview.findOne({ _id: req.params.id, userId: req.userId, status: 'active' });
+    if (!interview) {
+      res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Active interview not found' } });
+      return;
+    }
+
+    const answeredCount = (interview.answers || []).filter(
+      (a: any) => typeof a.answer === 'string' && a.answer.trim().length > 0
+    ).length;
+
+    const candidateTurns = (interview.transcript || []).filter(
+      (t: any) => t.speaker === 'candidate' && typeof t.text === 'string' && t.text.trim().length > 0
+    ).length;
+
+    const totalAnswered = Math.max(answeredCount, candidateTurns);
+
+    interview.status = totalAnswered === 0 ? 'abandoned' : 'incomplete';
+    interview.score = 0;
+    interview.completedAt = new Date();
+    await interview.save();
+
+    res.json({
+      success: true,
+      data: interview,
+      message: `Interview session marked as ${interview.status}`,
+    });
+  } catch (error) {
+    console.error('[Interview] Abandon error:', error);
+    res.status(500).json({ success: false, error: { code: 'SERVER_ERROR', message: 'Failed to abandon interview' } });
   }
 });
 
@@ -538,8 +632,8 @@ router.post('/voice/:id/end', authenticate, async (req: AuthRequest, res: Respon
       return;
     }
 
-    // Idempotent: if already completed and has evaluation, return immediately
-    if (interview.status === 'completed' && interview.evaluation) {
+    // Idempotent: if already finalized and has evaluation, return immediately
+    if ((interview.status === 'completed' || interview.status === 'incomplete' || interview.status === 'abandoned') && interview.evaluation) {
       res.json({
         success: true,
         data: {
@@ -547,6 +641,81 @@ router.post('/voice/:id/end', authenticate, async (req: AuthRequest, res: Respon
           evaluation: interview.evaluation,
         },
         message: 'Interview evaluation retrieved',
+      });
+      return;
+    }
+
+    const durationMinutes = Math.max(
+      1,
+      Math.round((Date.now() - new Date(interview.startedAt || interview.createdAt).getTime()) / 60000)
+    );
+
+    const transcript = interview.transcript || [];
+    const candidateTurns = transcript.filter(
+      (t) => t.speaker === 'candidate' && t.text && typeof t.text === 'string' && t.text.trim().length > 0
+    );
+    const substantiveTurns = candidateTurns.filter(
+      (t) => t.text.trim().split(/\s+/).length >= 3
+    );
+
+    // If candidate said nothing or minimal noise
+    if (candidateTurns.length === 0) {
+      const emptyEval = {
+        overallScore: 0,
+        dimensionScores: { technicalAccuracy: 0, problemSolving: 0, communicationClarity: 0, practicalExperience: 0, structuredThinking: 0 },
+        strengths: [],
+        areasForImprovement: ['Session abandoned without candidate responses.'],
+        actionableRecommendations: ['Answer at least 2 interview questions to receive a performance score and report.'],
+        perQuestionFeedback: [],
+        summary: 'Voice interview session was abandoned without candidate responses.',
+      };
+
+      interview.status = 'abandoned';
+      interview.score = 0;
+      interview.evaluation = emptyEval as any;
+      interview.feedback = emptyEval as any;
+      interview.completedAt = new Date();
+      interview.duration = durationMinutes;
+      await interview.save();
+
+      res.json({
+        success: true,
+        data: {
+          interview,
+          evaluation: emptyEval,
+        },
+        message: 'Voice interview session abandoned',
+      });
+      return;
+    }
+
+    // If candidate answered fewer than 2 questions (incomplete)
+    if (substantiveTurns.length < 2) {
+      const incompleteEval = {
+        overallScore: 0,
+        dimensionScores: { technicalAccuracy: 0, problemSolving: 0, communicationClarity: 0, practicalExperience: 0, structuredThinking: 0 },
+        strengths: ['Voice session initiated'],
+        areasForImprovement: ['Session ended early before completing at least 2 substantive interview answers.'],
+        actionableRecommendations: ['Complete at least 2 substantive responses in your next session to receive an evaluated score.'],
+        perQuestionFeedback: [],
+        summary: 'Voice interview ended early (incomplete). Minimum 2 substantive responses required for scored evaluation.',
+      };
+
+      interview.status = 'incomplete';
+      interview.score = 0;
+      interview.evaluation = incompleteEval as any;
+      interview.feedback = incompleteEval as any;
+      interview.completedAt = new Date();
+      interview.duration = durationMinutes;
+      await interview.save();
+
+      res.json({
+        success: true,
+        data: {
+          interview,
+          evaluation: incompleteEval,
+        },
+        message: 'Voice interview ended early and marked as incomplete (minimum 2 answers required)',
       });
       return;
     }
@@ -569,11 +738,6 @@ router.post('/voice/:id/end', authenticate, async (req: AuthRequest, res: Respon
       return;
     }
 
-    const durationMinutes = Math.max(
-      1,
-      Math.round((Date.now() - new Date(interview.startedAt || interview.createdAt).getTime()) / 60000)
-    );
-
     interview.status = 'completed';
     interview.score = evaluation.overallScore;
     interview.evaluation = evaluation;
@@ -583,32 +747,34 @@ router.post('/voice/:id/end', authenticate, async (req: AuthRequest, res: Respon
 
     await interview.save();
 
-    // Update candidate Progress in MongoDB
-    try {
-      const topicName = interview.type || 'Technical';
-      const existingProgress = await Progress.findOne({ userId: req.userId, topic: topicName });
-      if (existingProgress) {
-        const total = existingProgress.questionsAttempted + 1;
-        const avg = Math.round(
-          (existingProgress.averageScore * existingProgress.questionsAttempted + evaluation.overallScore) / total
-        );
-        existingProgress.questionsAttempted = total;
-        existingProgress.averageScore = avg;
-        if (evaluation.overallScore >= 70) existingProgress.questionsCorrect += 1;
-        existingProgress.lastPracticed = new Date();
-        await existingProgress.save();
-      } else {
-        await Progress.create({
-          userId: req.userId,
-          topic: topicName,
-          questionsAttempted: 1,
-          questionsCorrect: evaluation.overallScore >= 70 ? 1 : 0,
-          averageScore: evaluation.overallScore,
-          lastPracticed: new Date(),
-        });
+    // Update candidate Progress in MongoDB only for valid completed sessions with real scores
+    if (evaluation.overallScore > 1) {
+      try {
+        const topicName = interview.type || 'Technical';
+        const existingProgress = await Progress.findOne({ userId: req.userId, topic: topicName });
+        if (existingProgress) {
+          const total = existingProgress.questionsAttempted + 1;
+          const avg = Math.round(
+            (existingProgress.averageScore * existingProgress.questionsAttempted + evaluation.overallScore) / total
+          );
+          existingProgress.questionsAttempted = total;
+          existingProgress.averageScore = avg;
+          if (evaluation.overallScore >= 70) existingProgress.questionsCorrect += 1;
+          existingProgress.lastPracticed = new Date();
+          await existingProgress.save();
+        } else {
+          await Progress.create({
+            userId: req.userId,
+            topic: topicName,
+            questionsAttempted: 1,
+            questionsCorrect: evaluation.overallScore >= 70 ? 1 : 0,
+            averageScore: evaluation.overallScore,
+            lastPracticed: new Date(),
+          });
+        }
+      } catch (progErr) {
+        console.warn('[Voice Interview] Progress update error (non-fatal):', progErr);
       }
-    } catch (progErr) {
-      console.warn('[Voice Interview] Progress update error (non-fatal):', progErr);
     }
 
     res.json({

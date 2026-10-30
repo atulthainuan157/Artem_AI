@@ -224,6 +224,8 @@ describe('Voice AI Interview Routes', () => {
       transcript: [
         { speaker: 'interviewer', text: 'Welcome. Tell me about microservices.', turnId: 'turn-0' },
         { speaker: 'candidate', text: 'Microservices allow decoupled deployability and bounded contexts.', turnId: 'turn-1' },
+        { speaker: 'interviewer', text: 'How do you handle data consistency between services?', turnId: 'turn-2' },
+        { speaker: 'candidate', text: 'We use the Saga pattern and event-driven choreography with transactional outbox.', turnId: 'turn-3' },
       ],
     });
 

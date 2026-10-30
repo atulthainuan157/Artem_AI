@@ -1,12 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Bot, User, MessageSquare, Sparkles, Volume2 } from 'lucide-react';
+import { Send, Bot, User, MessageSquare, Sparkles, Volume2, Keyboard } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { TranscriptEntry, InterviewState } from '@/hooks/useGeminiLiveInterview';
+import type { TranscriptEntry, InterviewState, ConnectionStatus, AudioMode } from '@/hooks/useGeminiLiveInterview';
 
 interface LiveTranscriptPanelProps {
   transcript: TranscriptEntry[];
   state: InterviewState;
+  connectionStatus?: ConnectionStatus;
+  audioMode?: AudioMode;
   onSendTextMessage: (text: string) => void;
   className?: string;
 }
@@ -14,6 +16,8 @@ interface LiveTranscriptPanelProps {
 export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
   transcript,
   state,
+  connectionStatus = 'connected',
+  audioMode = 'voice',
   onSendTextMessage,
   className,
 }) => {
@@ -34,23 +38,50 @@ export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
     setTypedMessage('');
   };
 
+  const isInputDisabled =
+    connectionStatus === 'connecting' ||
+    connectionStatus === 'reconnecting' ||
+    connectionStatus === 'failed' ||
+    state === 'processing' ||
+    state === 'ending' ||
+    state === 'completed';
+
   return (
     <div className={cn('flex flex-col h-full rounded-3xl bg-surface-dark/95 border border-border/80 backdrop-blur-xl overflow-hidden shadow-2xl', className)}>
       {/* Panel Header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-border/60 bg-surface/30">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-primary/15 text-primary border border-primary/20">
-            <MessageSquare className="w-4 h-4" />
+            {audioMode === 'text-fallback' ? (
+              <Keyboard className="w-4 h-4" />
+            ) : (
+              <MessageSquare className="w-4 h-4" />
+            )}
           </div>
           <div>
-            <h3 className="text-body-sm font-semibold text-text-primary">Live Transcript</h3>
-            <p className="text-[11px] text-text-muted">Real-time speech & captions</p>
+            <h3 className="text-body-sm font-semibold text-text-primary">
+              {audioMode === 'text-fallback' ? 'Interactive Transcript (Text Mode)' : 'Live Transcript'}
+            </h3>
+            <p className="text-[11px] text-text-muted">
+              {audioMode === 'text-fallback'
+                ? 'Type answers to complete the interview'
+                : 'Real-time speech & captions'}
+            </p>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface/80 border border-border/40 text-[11px] text-text-muted">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span>Live Sync</span>
+          {audioMode === 'text-fallback' ? (
+            <>
+              <span className="w-2 h-2 rounded-full bg-cyan-400" />
+              <span>Text Mode</span>
+            </>
+          ) : (
+            <>
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Live Sync</span>
+            </>
+          )}
         </div>
       </div>
 
@@ -60,7 +91,11 @@ export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
           <div className="h-full flex flex-col items-center justify-center text-center p-6 text-text-muted">
             <Bot className="w-10 h-10 mb-3 opacity-30" />
             <p className="text-body-sm font-medium text-text-secondary">Conversation will appear here</p>
-            <p className="text-caption mt-1">Speak into your microphone or type a response below.</p>
+            <p className="text-caption mt-1">
+              {audioMode === 'text-fallback'
+                ? 'Your interview questions will appear here. Type your answers below.'
+                : 'Speak into your microphone or type a response below.'}
+            </p>
           </div>
         ) : (
           transcript.map((msg) => {
@@ -146,11 +181,13 @@ export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
             value={typedMessage}
             onChange={(e) => setTypedMessage(e.target.value)}
             placeholder={
-              state === 'speaking'
+              audioMode === 'text-fallback'
+                ? 'Type your answer here and press Enter to submit...'
+                : state === 'speaking'
                 ? 'Type to respond (or speak aloud)...'
                 : 'Type your answer here or speak via microphone...'
             }
-            disabled={state === 'connecting' || state === 'ending' || state === 'completed'}
+            disabled={isInputDisabled}
             className={cn(
               'w-full pl-4 pr-12 py-3 rounded-2xl bg-surface-dark border border-border/70 text-text-primary text-body-sm',
               'placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary',
@@ -159,19 +196,22 @@ export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
           />
           <button
             type="submit"
-            disabled={!typedMessage.trim() || state === 'processing' || state === 'ending'}
+            disabled={!typedMessage.trim() || state === 'processing' || state === 'ending' || isInputDisabled}
             className={cn(
               'absolute right-1.5 p-2 rounded-xl transition-all',
-              typedMessage.trim()
+              typedMessage.trim() && !isInputDisabled
                 ? 'bg-primary text-white hover:bg-primary-hover shadow-md active:scale-95'
                 : 'text-text-muted opacity-40 cursor-not-allowed'
             )}
+            title="Send response"
           >
             <Send className="w-4 h-4" />
           </button>
         </div>
         <p className="mt-1.5 text-center text-[11px] text-text-muted">
-          Continuous microphone streaming active. You can speak or type anytime.
+          {audioMode === 'text-fallback'
+            ? 'Text mode active. Submit responses by pressing Enter or clicking Send.'
+            : 'Continuous microphone streaming active. You can speak or type anytime.'}
         </p>
       </form>
     </div>

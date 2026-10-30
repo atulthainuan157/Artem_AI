@@ -161,4 +161,58 @@ describe('Resume Analysis & Truthfulness Protocol', () => {
     // Expected atsScore = 70*0.40 + 90*0.25 + 80*0.20 + 100*0.15 = 28 + 22.5 + 16 + 15 = 81.5 -> 82
     expect(result.atsScore).toBe(82);
   });
+
+  it('should handle malformed JSON from AI without crashing and sanitize error messages', async () => {
+    vi.doMock('../src/config/index.js', () => ({
+      default: {
+        aiProvider: 'groq',
+        groqApiKey: 'test-key',
+      },
+    }));
+
+    mockCreate.mockResolvedValue({
+      choices: [
+        {
+          message: {
+            content: 'Not a JSON document',
+          },
+        },
+      ],
+    });
+
+    const aiModule = await import('../src/services/ai.js');
+
+    await expect(
+      aiModule.analyzeResume({
+        resumeText: 'Test Candidate Personal Data Phone: 555-1234 Email: test@example.com',
+      }),
+    ).rejects.toThrow('AI returned an invalid JSON response structure.');
+  });
+
+  it('should match job description with fallback when AI fails and enforce minimum criteria', async () => {
+    vi.doMock('../src/config/index.js', () => ({
+      default: {
+        aiProvider: 'groq',
+        groqApiKey: 'test-key',
+      },
+    }));
+
+    mockCreate.mockRejectedValue(new Error('AI provider connection timeout'));
+
+    const aiModule = await import('../src/services/ai.js');
+
+    const result = await aiModule.matchJobDescription({
+      resumeText: 'Full Stack Engineer with React and Node.js experience',
+      resumeSkills: ['React', 'Node.js', 'TypeScript'],
+      jobDescription:
+        'We are looking for a Senior Engineer with React, TypeScript, and Docker skills to build high-throughput microservices.',
+      targetRole: 'Senior Engineer',
+    });
+
+    expect(result).toBeDefined();
+    expect(result.matchScore).toBeGreaterThan(0);
+    expect(result.scoreBreakdown).toBeDefined();
+    expect(result.matchedSkills).toContain('React');
+    expect(result.matchedSkills).toContain('TypeScript');
+  });
 });

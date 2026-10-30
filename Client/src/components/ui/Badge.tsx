@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { Sparkles } from 'lucide-react';
 
 interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: 'default' | 'success' | 'warning' | 'error' | 'info' | 'ai' | 'outline';
@@ -13,7 +14,7 @@ const Badge: React.FC<BadgeProps> = ({ className, variant = 'default', size = 's
     warning: 'bg-warning/10 text-warning border border-warning/20',
     error: 'bg-error/10 text-error border border-error/20',
     info: 'bg-info/10 text-info border border-info/20',
-    ai: 'artem-gradient text-white border-0',
+    ai: 'bg-primary/10 text-primary border border-primary/20',
     outline: 'bg-transparent text-text-secondary border border-border-strong',
   };
 
@@ -39,7 +40,7 @@ const Badge: React.FC<BadgeProps> = ({ className, variant = 'default', size = 's
 
 const AIBadge: React.FC<{ className?: string }> = ({ className }) => (
   <Badge variant="ai" className={cn('gap-1', className)}>
-    <span className="text-[0.625rem]">✦</span> AI
+    <Sparkles className="w-3 h-3 text-primary" /> AI
   </Badge>
 );
 

@@ -9,6 +9,7 @@
     "start": "node dist/server.js",
     "lint": "eslint src/",
     "test": "vitest run",
+    "migrate": "tsx src/scripts/sanitizeInterviews.ts",
     "seed": "tsx src/seed.ts"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "express-rate-limit": "^7.3.1",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
+    "mammoth": "^1.13.0",
     "mongoose": "^8.5.0",
     "multer": "^1.4.5-lts.1",
     "nodemailer": "^6.9.14",

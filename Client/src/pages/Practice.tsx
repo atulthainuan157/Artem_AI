@@ -23,7 +23,7 @@ const iconMap: Record<string, React.ReactNode> = {
 const colorMap: Record<string, string> = {
   primary: 'bg-primary/10 text-primary',
   cyan: 'bg-cyan/10 text-cyan',
-  purple: 'bg-purple/10 text-purple',
+  sky: 'bg-sky-500/10 text-sky-400',
   success: 'bg-success/10 text-success',
   warning: 'bg-warning/10 text-warning',
   info: 'bg-info/10 text-info',
@@ -33,7 +33,7 @@ const colorMap: Record<string, string> = {
 const categoryConfig: Record<string, { icon: string; color: string }> = {
   'DSA': { icon: 'code', color: 'primary' },
   'Web Development': { icon: 'globe', color: 'cyan' },
-  'System Design': { icon: 'layers', color: 'purple' },
+  'System Design': { icon: 'layers', color: 'sky' },
   'DBMS': { icon: 'database', color: 'success' },
   'OOP': { icon: 'cpu', color: 'warning' },
   'HR': { icon: 'users', color: 'info' },

@@ -23,6 +23,7 @@ Thumbs.db
 .idea/
 
 # Local / Project folders
-scripts/
+/scripts/
+!Server/src/scripts/
 Project Documents/
 adapters/

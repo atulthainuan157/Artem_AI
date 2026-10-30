@@ -64,10 +64,10 @@ const subjectMetadata: Record<string, {
     badgeColor: 'border-primary/30 text-primary bg-primary/10',
   },
   'DSA': {
-    icon: <Code2 className="h-6 w-6 text-purple" />,
+    icon: <Code2 className="h-6 w-6 text-sky-400" />,
     desc: 'Data structures, BST, linked lists, graphs, dynamic programming, and asymptotic analysis.',
-    gradient: 'from-purple/15 via-purple/5 to-transparent',
-    badgeColor: 'border-purple/30 text-purple bg-purple/10',
+    gradient: 'from-sky-500/15 via-sky-500/5 to-transparent',
+    badgeColor: 'border-sky-500/30 text-sky-400 bg-sky-500/10',
   },
   'HR': {
     icon: <Users className="h-6 w-6 text-warning" />,
@@ -815,7 +815,7 @@ const QuestionBank: React.FC = () => {
                       <div className="w-12 h-12 rounded-xl bg-surface-soft border border-border flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform duration-200">
                         {meta.icon}
                       </div>
-                      <span className={cn('px-2.5 py-1 rounded-full text-caption font-semibold border', meta.badgeColor)}>
+                      <span className={cn('px-2.5 py-1 rounded-md text-caption font-semibold border', meta.badgeColor)}>
                         {subj.total} {subj.total === 1 ? 'Question' : 'Questions'}
                       </span>
                     </div>

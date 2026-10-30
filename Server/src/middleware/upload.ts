@@ -2,12 +2,14 @@ import multer from 'multer';
 import path from 'path';
 import crypto from 'crypto';
 
-// Allowed MIME types
-const ALLOWED_TYPES = [
+// Allowed MIME types for PDF and DOCX
+const ALLOWED_MIME_TYPES = [
   'application/pdf',
-  'application/msword',
+  'application/x-pdf',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ];
+
+const ALLOWED_EXTENSIONS = ['.pdf', '.docx'];
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 
@@ -18,17 +20,22 @@ const storage = multer.diskStorage({
   },
   filename: (_req, file, cb) => {
     const uniqueId = crypto.randomBytes(12).toString('hex');
-    const ext = path.extname(file.originalname);
+    const ext = path.extname(file.originalname).toLowerCase();
     cb(null, `${uniqueId}${ext}`);
   },
 });
 
-// File filter — reject anything that isn't PDF/DOC/DOCX
+// File filter — reject anything that isn't PDF or DOCX
 const fileFilter: multer.Options['fileFilter'] = (_req, file, cb) => {
-  if (ALLOWED_TYPES.includes(file.mimetype)) {
+  const ext = path.extname(file.originalname).toLowerCase();
+  const isValidExt = ALLOWED_EXTENSIONS.includes(ext);
+  const isValidMime = ALLOWED_MIME_TYPES.includes(file.mimetype) ||
+    ((file.mimetype === 'application/octet-stream' || file.mimetype === 'application/zip') && isValidExt);
+
+  if (isValidExt && isValidMime) {
     cb(null, true);
   } else {
-    cb(new Error('Invalid file type. Only PDF, DOC, and DOCX files are allowed.'));
+    cb(new Error('Invalid file type. Only PDF and DOCX files are allowed.'));
   }
 };
 
