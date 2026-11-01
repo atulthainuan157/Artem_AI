@@ -64,10 +64,10 @@ const subjectMetadata: Record<string, {
     badgeColor: 'border-primary/30 text-primary bg-primary/10',
   },
   'DSA': {
-    icon: <Code2 className="h-6 w-6 text-sky-400" />,
+    icon: <Code2 className="h-6 w-6 text-sky-600 dark:text-sky-400" />,
     desc: 'Data structures, BST, linked lists, graphs, dynamic programming, and asymptotic analysis.',
     gradient: 'from-sky-500/15 via-sky-500/5 to-transparent',
-    badgeColor: 'border-sky-500/30 text-sky-400 bg-sky-500/10',
+    badgeColor: 'border-sky-500/30 text-sky-600 dark:text-sky-400 bg-sky-500/10',
   },
   'HR': {
     icon: <Users className="h-6 w-6 text-warning" />,
@@ -82,16 +82,16 @@ const subjectMetadata: Record<string, {
     badgeColor: 'border-success/30 text-success bg-success/10',
   },
   'System Design': {
-    icon: <Layers className="h-6 w-6 text-blue-400" />,
+    icon: <Layers className="h-6 w-6 text-primary" />,
     desc: 'High-level architectures, rate limiters, caching layers, URL shorteners, and distributed scale.',
-    gradient: 'from-blue-500/15 via-blue-500/5 to-transparent',
-    badgeColor: 'border-blue-500/30 text-blue-400 bg-blue-500/10',
+    gradient: 'from-primary/15 via-primary/5 to-transparent',
+    badgeColor: 'border-primary/30 text-primary bg-primary/10',
   },
   'Web Development': {
-    icon: <Globe className="h-6 w-6 text-emerald-400" />,
+    icon: <Globe className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />,
     desc: 'React Virtual DOM, hooks, Node.js event loop, asynchronous concurrency, and modern web APIs.',
     gradient: 'from-emerald-500/15 via-emerald-500/5 to-transparent',
-    badgeColor: 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10',
+    badgeColor: 'border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10',
   },
 };
 

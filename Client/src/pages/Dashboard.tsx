@@ -8,7 +8,9 @@ import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import { AIBadge, Badge } from '@/components/ui/Badge';
 import { CircularProgress, ProgressBar } from '@/components/ui/ProgressBar';
-import { ScoreCard, LoadingState } from '@/components/ui/StateDisplay';
+import { ScoreCard } from '@/components/ui/StateDisplay';
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
+import { SkeletonCard, SkeletonStat, SkeletonChart, SkeletonList } from '@/components/ui/Skeleton';
 import { Modal } from '@/components/ui/Modal';
 import {
   Sparkles, BookOpen, Code2, Target, TrendingUp,
@@ -138,7 +140,37 @@ const Dashboard: React.FC = () => {
   const prepProgress = analytics.preparationProgress !== undefined ? analytics.preparationProgress : 0;
 
   if (analyticsLoading) {
-    return <LoadingState text="Loading your dashboard insights..." />;
+    return (
+      <div className="space-y-6">
+        {/* Top Section Skeletons */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div className="lg:col-span-2">
+            <SkeletonCard className="h-full min-h-[190px]" />
+          </div>
+          <SkeletonCard className="h-full min-h-[190px]" />
+        </div>
+
+        {/* Metric Cards Skeleton */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+          <SkeletonStat />
+          <SkeletonStat />
+          <SkeletonStat />
+          <SkeletonStat />
+        </div>
+
+        {/* Middle Section Skeletons */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <SkeletonChart />
+          <SkeletonChart />
+        </div>
+
+        {/* Bottom Section Skeletons */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <SkeletonList rows={5} />
+          <SkeletonList rows={5} />
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -230,25 +262,30 @@ const Dashboard: React.FC = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
         <ScoreCard
           label="Question Bank Practice"
-          value={analytics.practiceQuestionsAttempted ?? analytics.questionsAttempted ?? 0}
+          value={<AnimatedNumber value={analytics.practiceQuestionsAttempted ?? analytics.questionsAttempted ?? 0} />}
           subtitle="Self-paced topic drills"
           icon={<BookOpen className="h-4 w-4" />}
         />
         <ScoreCard
           label="Mock Interviews"
-          value={analytics.interviewsCompleted || 0}
+          value={<AnimatedNumber value={analytics.interviewsCompleted || 0} />}
           subtitle={analytics.interviewQuestionsAnswered ? `${analytics.interviewQuestionsAnswered} responses recorded` : 'Simulated rounds'}
           icon={<MessageSquare className="h-4 w-4" />}
         />
         <ScoreCard
           label="Coding Problems"
-          value={analytics.codingProblemsSolved || 0}
+          value={<AnimatedNumber value={analytics.codingProblemsSolved || 0} />}
           subtitle="Accepted solutions"
           icon={<Code2 className="h-4 w-4" />}
         />
         <ScoreCard
           label="Interview Avg Score"
-          value={hasInterviews ? `${analytics.averageInterviewScore}/100` : '-'}
+          value={hasInterviews ? (
+            <span>
+              <AnimatedNumber value={analytics.averageInterviewScore || 0} />
+              <span className="text-body-sm font-normal text-text-muted">/100</span>
+            </span>
+          ) : '—'}
           subtitle={hasInterviews ? 'Conversational AI score' : 'No scored interviews yet'}
           icon={<Target className="h-4 w-4" />}
         />

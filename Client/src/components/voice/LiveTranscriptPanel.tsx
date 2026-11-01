@@ -153,9 +153,9 @@ export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
           <motion.div
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-surface/50 border border-cyan-500/20 text-cyan-300 text-caption w-fit"
+            className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-surface border border-cyan-500/30 text-cyan-600 dark:text-cyan-300 text-caption w-fit"
           >
-            <Sparkles className="w-3.5 h-3.5 animate-spin" />
+            <Sparkles className="w-3.5 h-3.5 animate-spin text-primary" />
             <span>Analyzing your answer & preparing next question...</span>
           </motion.div>
         )}
@@ -165,9 +165,9 @@ export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
           <motion.div
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-caption w-fit"
+            className="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-surface border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-caption w-fit"
           >
-            <Volume2 className="w-3.5 h-3.5 animate-pulse" />
+            <Volume2 className="w-3.5 h-3.5 animate-pulse text-success" />
             <span>Interviewer is speaking...</span>
           </motion.div>
         )}

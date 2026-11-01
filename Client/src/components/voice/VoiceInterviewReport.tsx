@@ -41,10 +41,10 @@ export const VoiceInterviewReport: React.FC<VoiceInterviewReportProps> = ({
   };
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return 'text-emerald-400';
+    if (score >= 80) return 'text-emerald-600 dark:text-emerald-400';
     if (score >= 65) return 'text-primary';
-    if (score >= 50) return 'text-amber-400';
-    return 'text-rose-400';
+    if (score >= 50) return 'text-amber-600 dark:text-amber-400';
+    return 'text-rose-600 dark:text-rose-400';
   };
 
   const dimensions = [
@@ -59,7 +59,7 @@ export const VoiceInterviewReport: React.FC<VoiceInterviewReportProps> = ({
   return (
     <div className={cn('max-w-5xl mx-auto space-y-8 animate-fade-in pb-12', className)}>
       {/* Top Banner / Header */}
-      <div className="relative overflow-hidden rounded-3xl p-8 bg-gradient-to-r from-surface-dark via-surface to-surface-dark border border-border/80 shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl p-8 bg-surface border border-border shadow-card">
         <div className="absolute top-0 right-0 -mt-10 -mr-10 w-72 h-72 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
 
         <div className="relative flex flex-col md:flex-row items-center justify-between gap-6">
@@ -137,15 +137,15 @@ export const VoiceInterviewReport: React.FC<VoiceInterviewReportProps> = ({
       {/* Strengths & Weaknesses 2-Column Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Strengths */}
-        <div className="p-6 rounded-3xl bg-surface/50 border border-emerald-500/20 backdrop-blur-sm">
-          <div className="flex items-center gap-2.5 mb-4 text-emerald-400">
-            <CheckCircle className="w-5 h-5" />
+        <div className="p-6 rounded-3xl bg-surface border border-emerald-500/30 shadow-card">
+          <div className="flex items-center gap-2.5 mb-4 text-emerald-600 dark:text-emerald-400">
+            <CheckCircle className="w-5 h-5 text-success" />
             <h3 className="text-heading-3 font-semibold text-text-primary">Key Strengths Demonstrated</h3>
           </div>
           <ul className="space-y-3">
             {report.strengths.map((str, idx) => (
               <li key={idx} className="flex items-start gap-3 text-body-sm text-text-secondary">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-2 shrink-0" />
                 <span>{str}</span>
               </li>
             ))}
@@ -153,15 +153,15 @@ export const VoiceInterviewReport: React.FC<VoiceInterviewReportProps> = ({
         </div>
 
         {/* Areas for Improvement */}
-        <div className="p-6 rounded-3xl bg-surface/50 border border-amber-500/20 backdrop-blur-sm">
-          <div className="flex items-center gap-2.5 mb-4 text-amber-400">
-            <AlertCircle className="w-5 h-5" />
+        <div className="p-6 rounded-3xl bg-surface border border-amber-500/30 shadow-card">
+          <div className="flex items-center gap-2.5 mb-4 text-amber-600 dark:text-amber-400">
+            <AlertCircle className="w-5 h-5 text-warning" />
             <h3 className="text-heading-3 font-semibold text-text-primary">Areas for Improvement</h3>
           </div>
           <ul className="space-y-3">
             {report.weaknesses.map((weak, idx) => (
               <li key={idx} className="flex items-start gap-3 text-body-sm text-text-secondary">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-2 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 shrink-0" />
                 <span>{weak}</span>
               </li>
             ))}
@@ -171,15 +171,15 @@ export const VoiceInterviewReport: React.FC<VoiceInterviewReportProps> = ({
 
       {/* Actionable Suggestions */}
       {report.actionableSuggestions?.length > 0 && (
-        <div className="p-6 rounded-3xl bg-surface/50 border border-cyan-500/20 backdrop-blur-sm">
-          <div className="flex items-center gap-2.5 mb-4 text-cyan-400">
-            <Lightbulb className="w-5 h-5" />
+        <div className="p-6 rounded-3xl bg-surface border border-cyan-500/30 shadow-card">
+          <div className="flex items-center gap-2.5 mb-4 text-cyan-600 dark:text-cyan-400">
+            <Lightbulb className="w-5 h-5 text-info" />
             <h3 className="text-heading-3 font-semibold text-text-primary">Actionable Recommendations</h3>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {report.actionableSuggestions.map((sug, idx) => (
-              <div key={idx} className="p-4 rounded-2xl bg-surface-dark border border-border/50 text-body-sm text-text-secondary leading-relaxed">
-                <span className="text-caption font-bold text-cyan-400 block mb-1">Step {idx + 1}</span>
+              <div key={idx} className="p-4 rounded-2xl bg-surface-soft border border-border text-body-sm text-text-secondary leading-relaxed">
+                <span className="text-caption font-bold text-cyan-600 dark:text-cyan-400 block mb-1">Step {idx + 1}</span>
                 {sug}
               </div>
             ))}
@@ -248,10 +248,10 @@ export const VoiceInterviewReport: React.FC<VoiceInterviewReportProps> = ({
 
       {/* Recommended Topics for Next Practice */}
       {report.recommendedPracticeTopics?.length > 0 && (
-        <div className="p-6 rounded-3xl bg-surface/40 border border-purple-500/20 backdrop-blur-sm">
+        <div className="p-6 rounded-3xl bg-surface border border-border shadow-card">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2.5 text-purple-400">
-              <BookOpen className="w-5 h-5" />
+            <div className="flex items-center gap-2.5 text-primary">
+              <BookOpen className="w-5 h-5 text-primary" />
               <h3 className="text-heading-3 font-semibold text-text-primary">Recommended Next Topics</h3>
             </div>
             <Link to="/practice" className="text-caption font-semibold text-primary hover:underline flex items-center gap-1">
@@ -265,7 +265,7 @@ export const VoiceInterviewReport: React.FC<VoiceInterviewReportProps> = ({
               <Link
                 key={idx}
                 to={`/questions?category=${encodeURIComponent(topic)}`}
-                className="px-4 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300 text-body-sm font-medium transition-all hover:scale-105"
+                className="px-4 py-2 rounded-xl bg-surface-soft hover:bg-surface-hover border border-border text-text-primary text-body-sm font-medium transition-all hover:scale-105"
               >
                 {topic} →
               </Link>

@@ -94,13 +94,13 @@ const proficiencyStyles: Record<string, string> = {
 
 const categoryStyles: Record<string, string> = {
   DSA: 'bg-cyan/10 text-cyan border-cyan/20',
-  'System Design': 'bg-sky-500/10 text-sky-400 border-sky-500/20',
+  'System Design': 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
   Backend: 'bg-primary/10 text-primary border-primary/20',
   Frontend: 'bg-info/10 text-info border-info/20',
-  Database: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  DevOps: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+  Database: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+  DevOps: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
   Technical: 'bg-primary/10 text-primary border-primary/20',
-  HR: 'bg-pink-500/10 text-pink-400 border-pink-500/20',
+  HR: 'bg-pink-500/10 text-pink-600 dark:text-pink-400 border-pink-500/20',
 };
 
 const arenaConfig: Record<string, { label: string; icon: React.ReactNode; link: string; color: string }> = {

@@ -1022,12 +1022,12 @@ const Coding: React.FC = () => {
             mobilePane === 'editor' ? 'flex w-full' : 'hidden',
             'md:flex md:flex-1',
           )}
-          style={{ backgroundColor: '#0F172A' }}
+          style={{ backgroundColor: 'var(--editor-bg)' }}
         >
           {/* Editor toolbar */}
           <div
             className="flex items-center justify-between px-3 sm:px-4 py-2 border-b shrink-0 flex-wrap gap-2"
-            style={{ borderColor: '#1E293B' }}
+            style={{ borderColor: 'var(--editor-border)' }}
           >
             <div className="flex items-center gap-3">
               {/* Language selector */}
@@ -1037,8 +1037,7 @@ const Coding: React.FC = () => {
                   setLanguage(e.target.value);
                   setCode(starterCode[e.target.value]);
                 }}
-                className="h-8 px-2.5 text-body-sm rounded-md border focus:outline-none focus:ring-1 focus:ring-primary"
-                style={{ backgroundColor: '#1E293B', color: '#E2E8F0', borderColor: '#334155' }}
+                className="h-8 px-2.5 text-body-sm rounded-md border border-border bg-surface-soft text-text-primary focus:outline-none focus:ring-1 focus:ring-primary"
               >
                 <option value="javascript">JavaScript</option>
                 <option value="python">Python</option>
@@ -1049,8 +1048,7 @@ const Coding: React.FC = () => {
               {/* Reset code */}
               <button
                 onClick={() => setCode(starterCode[language])}
-                className="p-1.5 rounded-md transition-colors hover:bg-[#1E293B]"
-                style={{ color: '#94A3B8' }}
+                className="p-1.5 rounded-md transition-colors hover:bg-surface-hover text-text-muted hover:text-text-primary"
                 title="Reset code"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -1059,8 +1057,7 @@ const Coding: React.FC = () => {
               {/* Fullscreen toggle */}
               <button
                 onClick={() => setIsEditorFullscreen(!isEditorFullscreen)}
-                className="p-1.5 rounded-md transition-colors hover:bg-[#1E293B]"
-                style={{ color: '#94A3B8' }}
+                className="p-1.5 rounded-md transition-colors hover:bg-surface-hover text-text-muted hover:text-text-primary"
                 title={isEditorFullscreen ? 'Exit fullscreen' : 'Fullscreen editor'}
               >
                 {isEditorFullscreen ? (
@@ -1077,7 +1074,6 @@ const Coding: React.FC = () => {
                 size="sm"
                 onClick={handleRunCode}
                 leftIcon={<Play className="h-3.5 w-3.5" />}
-                className="border-[#334155] text-[#E2E8F0] bg-[#1E293B] hover:bg-[#334155]"
               >
                 Run
               </Button>
@@ -1134,7 +1130,7 @@ const Coding: React.FC = () => {
             {/* Bottom tabs */}
             <div
               className="flex items-center gap-0 px-2 border-b"
-              style={{ borderColor: '#1E293B' }}
+              style={{ borderColor: 'var(--editor-border)' }}
             >
               {[
                 { id: 'testcase' as const, label: 'Test Cases', icon: <Terminal className="h-3 w-3" /> },
@@ -1147,7 +1143,7 @@ const Coding: React.FC = () => {
                     'flex items-center gap-1.5 px-3 py-2 text-[0.75rem] font-medium border-b -mb-px transition-colors',
                     bottomTab === tab.id
                       ? 'border-primary text-primary'
-                      : 'border-transparent text-[#64748B] hover:text-[#94A3B8]',
+                      : 'border-transparent text-text-muted hover:text-text-primary',
                   )}
                 >
                   {tab.icon}
@@ -1164,7 +1160,7 @@ const Coding: React.FC = () => {
                   )}
                   <button
                     onClick={() => setShowResults(false)}
-                    className="text-[#64748B] hover:text-[#94A3B8] p-1 text-xs"
+                    className="text-text-muted hover:text-text-primary p-1 text-xs"
                     title="Close console"
                   >
                     ✕
@@ -1178,7 +1174,7 @@ const Coding: React.FC = () => {
               {bottomTab === 'result' && (
                 <div className="p-3.5 space-y-3">
                   {/* Results sub-header with sub-tabs */}
-                  <div className="flex items-center justify-between pb-2" style={{ borderBottom: '1px solid #1E293B' }}>
+                  <div className="flex items-center justify-between pb-2 border-b" style={{ borderColor: 'var(--editor-border)' }}>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setResultsSubTab('testcases')}
@@ -1186,7 +1182,7 @@ const Coding: React.FC = () => {
                           'px-2.5 py-1 rounded text-caption font-medium transition-colors',
                           resultsSubTab === 'testcases'
                             ? 'bg-primary/20 text-primary border border-primary/40'
-                            : 'text-[#94A3B8] hover:text-[#E2E8F0]'
+                            : 'text-text-muted hover:text-text-primary'
                         )}
                       >
                         Test Cases ({(latestRunResults?.testResults || testResults).length})
@@ -1197,15 +1193,15 @@ const Coding: React.FC = () => {
                           'px-2.5 py-1 rounded text-caption font-medium transition-colors flex items-center gap-1',
                           resultsSubTab === 'complexity'
                             ? 'bg-primary/20 text-primary border border-primary/40'
-                            : 'text-[#94A3B8] hover:text-[#E2E8F0]'
+                            : 'text-text-muted hover:text-text-primary'
                         )}
                       >
-                        <Sparkles className="h-3 w-3 text-ai-text" />
+                        <Sparkles className="h-3 w-3 text-primary" />
                         Complexity Feedback
                       </button>
                     </div>
 
-                    <div className="flex items-center gap-3 text-caption font-mono" style={{ color: '#94A3B8' }}>
+                    <div className="flex items-center gap-3 text-caption font-mono text-text-muted">
                       <span className="flex items-center gap-1">
                         <Clock className="h-3 w-3" /> {latestRunResults?.runtime != null ? `${latestRunResults.runtime}ms` : '3ms'}
                       </span>
@@ -1220,22 +1216,21 @@ const Coding: React.FC = () => {
                       {(latestRunResults?.testResults || testResults).map((t) => (
                         <div
                           key={t.id}
-                          className="p-2.5 rounded-lg border flex items-start gap-3"
-                          style={{ backgroundColor: '#1E293B', borderColor: '#334155' }}
+                          className="p-2.5 rounded-lg border border-border bg-surface flex items-start gap-3"
                         >
                           {t.passed ? (
-                            <CheckCircle className="h-4 w-4 shrink-0 mt-0.5" style={{ color: '#34D399' }} />
+                            <CheckCircle className="h-4 w-4 shrink-0 mt-0.5 text-success" />
                           ) : (
-                            <XCircle className="h-4 w-4 shrink-0 mt-0.5" style={{ color: '#F87171' }} />
+                            <XCircle className="h-4 w-4 shrink-0 mt-0.5 text-error" />
                           )}
                           <div className="flex-1 min-w-0 font-mono text-[0.8125rem]">
-                            <p className="text-[#E2E8F0] font-medium">Test {t.id}: {t.input}</p>
-                            <div className="flex items-center gap-4 text-[0.75rem] text-[#94A3B8] mt-1">
-                              <span>Expected: <span className="text-[#E2E8F0]">{t.expected}</span></span>
+                            <p className="text-text-primary font-medium">Test {t.id}: {t.input}</p>
+                            <div className="flex items-center gap-4 text-[0.75rem] text-text-muted mt-1">
+                              <span>Expected: <span className="text-text-primary">{t.expected}</span></span>
                               <span>Output: <span className={t.passed ? 'text-success' : 'text-error'}>{t.output}</span></span>
                             </div>
                           </div>
-                          <span className="text-caption font-mono" style={{ color: '#94A3B8' }}>
+                          <span className="text-caption font-mono text-text-muted">
                             {t.time}
                           </span>
                         </div>
@@ -1246,30 +1241,28 @@ const Coding: React.FC = () => {
                     <div className="space-y-3">
                       <div className="grid grid-cols-2 gap-3">
                         <div
-                          className="p-3 rounded-lg border flex flex-col justify-between"
-                          style={{ backgroundColor: '#1E293B', borderColor: '#334155' }}
+                          className="p-3 rounded-lg border border-border bg-surface flex flex-col justify-between"
                         >
-                          <span className="text-caption text-[#94A3B8] font-medium">Time Complexity</span>
+                          <span className="text-caption text-text-muted font-medium">Time Complexity</span>
                           <div className="flex items-baseline justify-between mt-1">
                             <span className="text-heading-3 font-mono font-bold text-success">
                               {latestRunResults?.complexity?.timeComplexity || 'O(n)'}
                             </span>
-                            <span className="text-caption font-mono text-[#94A3B8]">
+                            <span className="text-caption font-mono text-text-muted">
                               Optimal: {latestRunResults?.complexity?.optimalTime || 'O(n)'}
                             </span>
                           </div>
                         </div>
 
                         <div
-                          className="p-3 rounded-lg border flex flex-col justify-between"
-                          style={{ backgroundColor: '#1E293B', borderColor: '#334155' }}
+                          className="p-3 rounded-lg border border-border bg-surface flex flex-col justify-between"
                         >
-                          <span className="text-caption text-[#94A3B8] font-medium">Space Complexity</span>
+                          <span className="text-caption text-text-muted font-medium">Space Complexity</span>
                           <div className="flex items-baseline justify-between mt-1">
                             <span className="text-heading-3 font-mono font-bold text-primary">
                               {latestRunResults?.complexity?.spaceComplexity || 'O(n)'}
                             </span>
-                            <span className="text-caption font-mono text-[#94A3B8]">
+                            <span className="text-caption font-mono text-text-muted">
                               Optimal: {latestRunResults?.complexity?.optimalSpace || 'O(n) aux'}
                             </span>
                           </div>
@@ -1277,14 +1270,13 @@ const Coding: React.FC = () => {
                       </div>
 
                       <div
-                        className="p-3 rounded-lg border text-body-sm"
-                        style={{ backgroundColor: '#1E293B', borderColor: '#334155' }}
+                        className="p-3 rounded-lg border border-border bg-surface text-body-sm"
                       >
-                        <div className="flex items-center gap-1.5 mb-1 text-ai-text font-medium text-caption">
+                        <div className="flex items-center gap-1.5 mb-1 text-primary font-medium text-caption">
                           <Sparkles className="h-3.5 w-3.5" />
                           <span>{latestRunResults?.complexity?.verdict || 'Optimal Efficiency'}</span>
                         </div>
-                        <p className="text-body-sm" style={{ color: '#CBD5E1' }}>
+                        <p className="text-body-sm text-text-secondary">
                           {latestRunResults?.complexity?.analysis ||
                             'Your algorithm executes with optimal bounds and avoids redundant nested passes.'}
                         </p>
@@ -1298,12 +1290,11 @@ const Coding: React.FC = () => {
                 <div className="p-4">
                   {selectedProblem.examples.map((ex, i) => (
                     <div key={i} className="mb-3">
-                      <p className="text-[0.6875rem] font-semibold mb-1" style={{ color: '#94A3B8' }}>
+                      <p className="text-[0.6875rem] font-semibold mb-1 text-text-muted">
                         Case {i + 1}
                       </p>
                       <div
-                        className="rounded-md p-2.5 font-mono text-body-sm"
-                        style={{ backgroundColor: '#1E293B', color: '#E2E8F0' }}
+                        className="rounded-md p-2.5 font-mono text-body-sm bg-surface-soft text-text-primary border border-border"
                       >
                         {ex.input}
                       </div>
@@ -1318,10 +1309,7 @@ const Coding: React.FC = () => {
           {!showResults && (
             <button
               onClick={() => setShowResults(true)}
-              className="flex items-center justify-center gap-1.5 px-4 py-2 border-t text-caption font-medium transition-colors"
-              style={{ borderColor: '#1E293B', color: '#64748B' }}
-              onMouseEnter={(e) => ((e.target as HTMLElement).style.color = '#94A3B8')}
-              onMouseLeave={(e) => ((e.target as HTMLElement).style.color = '#64748B')}
+              className="flex items-center justify-center gap-1.5 px-4 py-2 border-t border-border text-caption font-medium transition-colors text-text-muted hover:text-text-primary"
             >
               <Terminal className="h-3 w-3" />
               Console

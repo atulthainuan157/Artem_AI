@@ -51,7 +51,7 @@ export const AudioWaveform: React.FC<AudioWaveformProps> = ({
                 ? 'bg-gradient-to-t from-emerald-500 to-cyan-400'
                 : isCandidateSpeaking
                 ? 'bg-gradient-to-t from-blue-600 to-indigo-400'
-                : 'bg-slate-700/60'
+                : 'bg-border-strong/70'
             )}
           />
         );

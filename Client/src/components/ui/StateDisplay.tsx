@@ -67,7 +67,7 @@ const LoadingState: React.FC<LoadingStateProps> = ({ text = 'Loading...', classN
 
 interface ScoreCardProps {
   label: string;
-  value: string | number;
+  value: React.ReactNode;
   subtitle?: string;
   icon?: React.ReactNode;
   trend?: { value: number; isPositive: boolean; label?: string };

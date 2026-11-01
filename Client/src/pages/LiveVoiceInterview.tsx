@@ -172,9 +172,9 @@ export const LiveVoiceInterview: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#070b14] text-text-primary flex flex-col font-sans select-none overflow-x-hidden">
+    <div className="min-h-screen bg-background text-text-primary flex flex-col font-sans select-none overflow-x-hidden">
       {/* Top Video-Call Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between px-6 py-4 bg-surface-dark/90 border-b border-border/60 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 flex items-center justify-between px-6 py-4 bg-surface/90 border-b border-border backdrop-blur-xl">
         <div className="flex items-center gap-4">
           <Link
             to="/ai-interview"
@@ -219,28 +219,28 @@ export const LiveVoiceInterview: React.FC = () => {
 
         {/* Right Status Pill & Fast Actions */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface/80 border border-border/50 text-[12px] text-text-muted">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-border text-[12px] text-text-muted">
             {connectionStatus === 'connecting' ? (
               <>
-                <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
-                <span className="hidden sm:inline text-cyan-300 font-medium">Connecting... (Attempt 1/3)</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-ping" />
+                <span className="hidden sm:inline text-cyan-600 dark:text-cyan-300 font-medium">Connecting... (Attempt 1/3)</span>
               </>
             ) : connectionStatus === 'reconnecting' ? (
               <>
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
-                <span className="hidden sm:inline text-amber-300 font-medium">Reconnecting... (Attempt {connectionAttempt}/3)</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping" />
+                <span className="hidden sm:inline text-amber-600 dark:text-amber-300 font-medium">Reconnecting... (Attempt {connectionAttempt}/3)</span>
               </>
             ) : connectionStatus === 'connected' ? (
               <>
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                <span className="hidden sm:inline text-emerald-300 font-medium">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                <span className="hidden sm:inline text-emerald-600 dark:text-emerald-300 font-medium">
                   {audioMode === 'text-fallback' ? 'Connected (Text Mode)' : 'Connected'}
                 </span>
               </>
             ) : connectionStatus === 'failed' || state === 'error' ? (
               <>
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
-                <span className="hidden sm:inline text-rose-300 font-medium">Connection Failed</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                <span className="hidden sm:inline text-rose-600 dark:text-rose-300 font-medium">Connection Failed</span>
               </>
             ) : (
               <>
@@ -282,9 +282,9 @@ export const LiveVoiceInterview: React.FC = () => {
 
         {/* Informational banner when connecting or reconnecting with instant skip to text option */}
         {(connectionStatus === 'connecting' || connectionStatus === 'reconnecting') && (
-          <div className="mb-4 px-4 py-2.5 rounded-2xl bg-surface-dark/90 border border-border/70 flex items-center justify-between gap-3 text-caption animate-fade-in">
+          <div className="mb-4 px-4 py-2.5 rounded-2xl bg-surface border border-border flex items-center justify-between gap-3 text-caption animate-fade-in">
             <div className="flex items-center gap-2.5 text-text-secondary">
-              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+              <span className="w-2 h-2 rounded-full bg-cyan-500 animate-ping" />
               <span>
                 {connectionStatus === 'connecting'
                   ? 'Connecting audio channel (10s timeout)...'
@@ -303,9 +303,9 @@ export const LiveVoiceInterview: React.FC = () => {
 
         {/* Connection Failure Error Card with Recovery Actions */}
         {(connectionStatus === 'failed' || (state === 'error' && errorMessage)) && (
-          <div className="mb-6 p-6 rounded-3xl bg-surface-dark border border-rose-500/30 shadow-2xl backdrop-blur-xl animate-fade-in">
+          <div className="mb-6 p-6 rounded-3xl bg-surface border border-error/40 shadow-modal backdrop-blur-xl animate-fade-in">
             <div className="flex items-start gap-3.5">
-              <div className="p-2.5 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/30 shrink-0 mt-0.5">
+              <div className="p-2.5 rounded-2xl bg-error/15 text-error border border-error/30 shrink-0 mt-0.5">
                 <AlertCircle className="w-6 h-6" />
               </div>
               <div className="flex-1 min-w-0">
@@ -313,7 +313,7 @@ export const LiveVoiceInterview: React.FC = () => {
                   <h3 className="text-body-md font-bold text-text-primary">
                     Connection Unavailable
                   </h3>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-error/15 text-error border border-error/30">
                     Failed after {connectionAttempt >= 3 ? '3 attempts' : 'timeout'}
                   </span>
                 </div>
@@ -375,7 +375,7 @@ export const LiveVoiceInterview: React.FC = () => {
         {state !== 'completed' && (
           <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Left/Center Stage: Avatar + Waveform + Controls (8 Cols) */}
-            <div className="lg:col-span-7 xl:col-span-8 flex flex-col items-center justify-between p-6 rounded-3xl bg-surface-dark/70 border border-border/60 backdrop-blur-xl relative overflow-hidden shadow-2xl min-h-[540px]">
+            <div className="lg:col-span-7 xl:col-span-8 flex flex-col items-center justify-between p-6 rounded-3xl bg-surface border border-border backdrop-blur-xl relative overflow-hidden shadow-card min-h-[540px]">
               {/* Ambient backdrop glow */}
               <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full bg-primary/10 blur-[100px] pointer-events-none" />
 
@@ -457,7 +457,7 @@ export const LiveVoiceInterview: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="w-full max-w-2xl p-8 rounded-3xl bg-surface-dark border border-border/80 shadow-2xl max-h-[90vh] overflow-y-auto"
+              className="w-full max-w-2xl p-8 rounded-3xl bg-surface border border-border shadow-modal max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between pb-4 border-b border-border/60">
                 <div className="flex items-center gap-3">

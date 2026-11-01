@@ -31,25 +31,25 @@ export const InterviewerAvatar: React.FC<InterviewerAvatarProps> = ({
   const getStatusBadge = () => {
     if (connectionStatus === 'reconnecting') {
       return {
-        icon: <div className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />,
+        icon: <div className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping" />,
         label: `Reconnecting (Attempt ${connectionAttempt || 2}/3)...`,
-        color: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+        color: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30',
       };
     }
 
     if (connectionStatus === 'connecting') {
       return {
-        icon: <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />,
+        icon: <div className="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-ping" />,
         label: 'Connecting audio channel...',
-        color: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
+        color: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-500/30',
       };
     }
 
     if (connectionStatus === 'failed' || state === 'error') {
       return {
-        icon: <WifiOff className="w-3.5 h-3.5 text-rose-400" />,
+        icon: <WifiOff className="w-3.5 h-3.5 text-error" />,
         label: 'Connection Failed',
-        color: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+        color: 'bg-error/15 text-error border-error/30',
       };
     }
 
@@ -57,52 +57,52 @@ export const InterviewerAvatar: React.FC<InterviewerAvatarProps> = ({
       return {
         icon: <MessageSquare className="w-3.5 h-3.5 text-primary" />,
         label: 'Awaiting your typed response...',
-        color: 'bg-primary/20 text-primary border-primary/30',
+        color: 'bg-primary/15 text-primary border-primary/30',
       };
     }
 
     switch (state) {
       case 'speaking':
         return {
-          icon: <Volume2 className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />,
+          icon: <Volume2 className="w-3.5 h-3.5 text-emerald-500 animate-pulse" />,
           label: 'Speaking...',
-          color: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+          color: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30',
         };
       case 'processing':
         return {
-          icon: <Sparkles className="w-3.5 h-3.5 text-cyan-400 animate-spin" />,
+          icon: <Sparkles className="w-3.5 h-3.5 text-cyan-500 animate-spin" />,
           label: 'Thinking & analyzing...',
-          color: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
+          color: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-500/30',
         };
       case 'listening':
         return {
-          icon: <Mic className="w-3.5 h-3.5 text-blue-400 animate-bounce" />,
+          icon: <Mic className="w-3.5 h-3.5 text-primary animate-bounce" />,
           label: 'Listening to your answer...',
-          color: 'bg-primary/20 text-primary border-primary/30',
+          color: 'bg-primary/15 text-primary border-primary/30',
         };
       case 'paused':
         return {
-          icon: <Pause className="w-3.5 h-3.5 text-amber-400" />,
+          icon: <Pause className="w-3.5 h-3.5 text-amber-500" />,
           label: 'Interview Paused',
-          color: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+          color: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30',
         };
       case 'connecting':
         return {
-          icon: <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />,
+          icon: <div className="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-ping" />,
           label: 'Connecting audio channel...',
-          color: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
+          color: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-500/30',
         };
       case 'completed':
         return {
-          icon: <Sparkles className="w-3.5 h-3.5 text-purple-400" />,
+          icon: <Sparkles className="w-3.5 h-3.5 text-primary" />,
           label: 'Interview Concluded',
-          color: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+          color: 'bg-primary/15 text-primary border-primary/30',
         };
       default:
         return {
-          icon: <div className="w-2 h-2 rounded-full bg-slate-400" />,
+          icon: <div className="w-2 h-2 rounded-full bg-text-muted" />,
           label: 'Ready',
-          color: 'bg-slate-800/80 text-slate-300 border-slate-700',
+          color: 'bg-surface-soft text-text-secondary border-border',
         };
     }
   };

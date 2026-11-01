@@ -93,7 +93,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
           className={cn(
             'flex items-center gap-2 px-4 py-3 rounded-2xl border transition-all active:scale-95',
             isSpeaking && isConnectionReady
-              ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)] animate-pulse'
+              ? 'bg-amber-500/15 border-amber-500/50 text-amber-600 dark:text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)] animate-pulse'
               : 'bg-surface/30 border-border/40 text-text-muted opacity-40 cursor-not-allowed'
           )}
         >
@@ -124,7 +124,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
               isMicDisabled
                 ? 'bg-surface-soft/60 border-2 border-border/60 text-text-muted cursor-not-allowed opacity-50'
                 : isMuted
-                ? 'bg-rose-500/20 border-2 border-rose-500/60 text-rose-400 focus:ring-rose-500/30'
+                ? 'bg-error/15 border-2 border-error/60 text-error focus:ring-error/30'
                 : 'bg-primary hover:bg-primary-hover text-white shadow-[0_0_30px_rgba(37,99,235,0.4)] focus:ring-primary/40'
             )}
           >
@@ -146,11 +146,11 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
           className={cn(
             'group relative p-3 rounded-2xl border transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed',
             isPaused
-              ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)]'
+              ? 'bg-amber-500/15 border-amber-500/50 text-amber-600 dark:text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)]'
               : 'bg-surface/60 hover:bg-surface border-border/60 hover:border-primary/40 text-text-secondary hover:text-text-primary'
           )}
         >
-          {isPaused ? <Play className="w-5 h-5 text-amber-300" /> : <Pause className="w-5 h-5" />}
+          {isPaused ? <Play className="w-5 h-5 text-amber-600 dark:text-amber-300" /> : <Pause className="w-5 h-5" />}
           <span className="sr-only">{isPaused ? 'Resume' : 'Pause'}</span>
         </button>
 
@@ -159,7 +159,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
           onClick={() => setShowEndConfirm(true)}
           title="End Interview and View Report"
           disabled={isEnding}
-          className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 transition-all active:scale-95 disabled:opacity-40"
+          className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-error/15 hover:bg-error/25 border border-error/30 text-error transition-all active:scale-95 disabled:opacity-40"
         >
           <Square className="w-4 h-4 fill-current" />
           <span className="text-body-sm font-semibold hidden sm:inline">End Interview</span>

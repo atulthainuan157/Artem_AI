@@ -420,7 +420,7 @@ const AIInterview: React.FC = () => {
               <div className="text-left">
                 <div className="flex items-center gap-2">
                   <span className="text-body-sm font-bold text-text-primary">Real-Time Voice AI Interviewer</span>
-                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">NEW</span>
+                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-success/15 text-success border border-success/30">NEW</span>
                 </div>
                 <p className="text-caption text-text-secondary mt-0.5">
                   Natural spoken conversation, human-like animated avatar, audio interruption & live transcripts.
