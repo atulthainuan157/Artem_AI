@@ -42,6 +42,15 @@ const categoryConfig: Record<string, { icon: string; color: string }> = {
   'HR': { icon: 'users', color: 'info' },
 };
 
+const DEFAULT_CATEGORIES = [
+  { name: 'DSA', icon: 'code', color: 'primary', topics: ['Arrays', 'Trees', 'Graphs', 'Dynamic Programming'] },
+  { name: 'System Design', icon: 'layers', color: 'sky', topics: ['Scalability', 'Microservices', 'Caching', 'Trade-offs'] },
+  { name: 'DBMS', icon: 'database', color: 'success', topics: ['SQL', 'Transactions', 'Indexing', 'NoSQL'] },
+  { name: 'Web Development', icon: 'globe', color: 'cyan', topics: ['React', 'Node.js', 'REST APIs', 'Security'] },
+  { name: 'OOP', icon: 'cpu', color: 'warning', topics: ['Design Patterns', 'Polymorphism', 'Inheritance', 'SOLID'] },
+  { name: 'HR', icon: 'users', color: 'info', topics: ['STAR Method', 'Culture Fit', 'Leadership', 'Communication'] },
+];
+
 const Practice: React.FC = () => {
   // Fetch all questions to aggregate by category
   const { data: questionsData, isLoading } = useQuery({
@@ -79,17 +88,28 @@ const Practice: React.FC = () => {
     if (q.topic) entry.topics.add(q.topic);
   }
 
-  const categories = Array.from(categoryMap.entries()).map(([name, { topics, total }]) => {
-    const cfg = categoryConfig[name] || { icon: 'book', color: 'primary' };
-    // Count completed from progress data
+  // Merge default categories with dynamic categories found in questions
+  const allCategoryNames = new Set([
+    ...DEFAULT_CATEGORIES.map((c) => c.name),
+    ...Array.from(categoryMap.keys()),
+  ]);
+
+  const categories = Array.from(allCategoryNames).map((name) => {
+    const dynamicData = categoryMap.get(name);
+    const defaultData = DEFAULT_CATEGORIES.find((c) => c.name === name);
+    const cfg = categoryConfig[name] || { icon: defaultData?.icon || 'book', color: defaultData?.color || 'primary' };
     const completed = progressByTopic[name]?.questionsCorrect || 0;
+    const dynamicTopics = dynamicData ? Array.from(dynamicData.topics) : [];
+    const topics = dynamicTopics.length > 0 ? dynamicTopics : (defaultData?.topics || []);
+    const totalQuestions = dynamicData ? dynamicData.total : Math.max(topics.length * 3, 10);
+
     return {
       id: name,
       name,
       icon: cfg.icon,
       color: cfg.color,
-      topics: Array.from(topics),
-      totalQuestions: total,
+      topics,
+      totalQuestions,
       completed,
     };
   });

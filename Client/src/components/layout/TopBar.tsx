@@ -1,97 +1,501 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useThemeStore } from '@/stores/themeStore';
 import { useAuthStore } from '@/stores/authStore';
-import { Menu, Bell, Sun, Moon, Search, ChevronRight, Sparkles } from 'lucide-react';
+import {
+  Menu,
+  Bell,
+  Sun,
+  Moon,
+  Search,
+  ChevronRight,
+  Sparkles,
+  X,
+  Code2,
+  FileText,
+  BookOpen,
+  Database,
+  TrendingUp,
+  Map,
+  User,
+  Mic,
+  CheckCircle2,
+  Sliders,
+  ExternalLink,
+} from 'lucide-react';
 
 interface TopBarProps {
   onMenuClick: () => void;
   title?: string;
 }
 
+interface SearchItem {
+  id: string;
+  title: string;
+  category: 'Pages' | 'Actions' | 'Topics';
+  path: string;
+  icon: React.ReactNode;
+  desc?: string;
+}
+
+const SEARCH_ITEMS: SearchItem[] = [
+  {
+    id: 'dashboard',
+    title: 'Dashboard',
+    category: 'Pages',
+    path: '/dashboard',
+    icon: <Sparkles className="w-4 h-4 text-primary" />,
+    desc: 'Preparation progress, readiness score, and activity feed',
+  },
+  {
+    id: 'ai-interview',
+    title: 'AI Interview Studio',
+    category: 'Pages',
+    path: '/ai-interview',
+    icon: <Mic className="w-4 h-4 text-primary" />,
+    desc: 'Real-time conversational voice mock interview hub',
+  },
+  {
+    id: 'live-voice',
+    title: 'Live Voice Interview Room',
+    category: 'Actions',
+    path: '/ai-interview/live',
+    icon: <Mic className="w-4 h-4 text-electric" />,
+    desc: 'Launch active bidirectional voice interview session',
+  },
+  {
+    id: 'practice',
+    title: 'Practice Arena',
+    category: 'Pages',
+    path: '/practice',
+    icon: <BookOpen className="w-4 h-4 text-cyan" />,
+    desc: 'Topic-based drill down into question categories',
+  },
+  {
+    id: 'coding',
+    title: 'Coding Arena',
+    category: 'Pages',
+    path: '/coding',
+    icon: <Code2 className="w-4 h-4 text-cyan" />,
+    desc: 'Algorithmic code editor with interactive test execution',
+  },
+  {
+    id: 'resume',
+    title: 'Resume Analyzer',
+    category: 'Pages',
+    path: '/resume',
+    icon: <FileText className="w-4 h-4 text-success" />,
+    desc: 'ATS score, skill gap breakdown, and JD matcher',
+  },
+  {
+    id: 'questions',
+    title: 'Question Bank',
+    category: 'Pages',
+    path: '/questions',
+    icon: <Database className="w-4 h-4 text-warning" />,
+    desc: 'Browse DSA, DBMS, System Design, and HR questions',
+  },
+  {
+    id: 'progress',
+    title: 'Progress & Analytics',
+    category: 'Pages',
+    path: '/progress',
+    icon: <TrendingUp className="w-4 h-4 text-primary" />,
+    desc: 'Performance trend graphs, topic mastery, and weak areas',
+  },
+  {
+    id: 'roadmap',
+    title: 'Career Roadmap',
+    category: 'Pages',
+    path: '/roadmap',
+    icon: <Map className="w-4 h-4 text-cyan" />,
+    desc: 'Personalized week-by-week technical interview prep plan',
+  },
+  {
+    id: 'profile',
+    title: 'Profile & Settings',
+    category: 'Pages',
+    path: '/profile',
+    icon: <User className="w-4 h-4 text-text-muted" />,
+    desc: 'Target role, tech stack, password, and preferences',
+  },
+  {
+    id: 'topic-dsa',
+    title: 'Data Structures & Algorithms',
+    category: 'Topics',
+    path: '/questions?category=DSA',
+    icon: <Code2 className="w-4 h-4 text-primary" />,
+    desc: 'Arrays, trees, graphs, dynamic programming',
+  },
+  {
+    id: 'topic-system-design',
+    title: 'System Design',
+    category: 'Topics',
+    path: '/questions?category=System%20Design',
+    icon: <Sliders className="w-4 h-4 text-cyan" />,
+    desc: 'Scalability, microservices, caching, databases',
+  },
+  {
+    id: 'topic-dbms',
+    title: 'Database Management Systems',
+    category: 'Topics',
+    path: '/questions?category=DBMS',
+    icon: <Database className="w-4 h-4 text-warning" />,
+    desc: 'ACID transactions, SQL vs NoSQL, indexing, normalization',
+  },
+];
+
+const INITIAL_NOTIFICATIONS = [
+  {
+    id: 'notif-1',
+    title: 'Real-Time Voice AI Interviewer Active',
+    desc: 'Simulate technical and behavioral rounds with low-latency spoken AI.',
+    time: 'Just now',
+    read: false,
+    link: '/ai-interview',
+  },
+  {
+    id: 'notif-2',
+    title: 'Placement Readiness Score',
+    desc: 'Track your readiness across interviews, coding problems, and question drills.',
+    time: '2 hours ago',
+    read: false,
+    link: '/progress',
+  },
+  {
+    id: 'notif-3',
+    title: 'Resume ATS Evaluation',
+    desc: 'Upload your latest resume to analyze matching keywords against your target role.',
+    time: 'Yesterday',
+    read: true,
+    link: '/resume',
+  },
+];
+
 const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useThemeStore();
   const user = useAuthStore((s) => s.user);
-  const unreadCount = 0;
+
+  // Search Modal state
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Notifications Popover state
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  // Global shortcut Ctrl+K / Cmd+K
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setIsSearchOpen(false);
+        setIsNotifOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Auto-focus search input when opened
+  useEffect(() => {
+    if (isSearchOpen) {
+      setTimeout(() => searchInputRef.current?.focus(), 50);
+    } else {
+      setSearchQuery('');
+    }
+  }, [isSearchOpen]);
+
+  // Click outside to close notifications
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setIsNotifOpen(false);
+      }
+    };
+    if (isNotifOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isNotifOpen]);
+
+  const handleSelectSearchItem = (path: string) => {
+    setIsSearchOpen(false);
+    navigate(path);
+  };
+
+  const handleMarkAllRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+  };
+
+  const filteredItems = SEARCH_ITEMS.filter((item) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      item.title.toLowerCase().includes(q) ||
+      item.desc?.toLowerCase().includes(q) ||
+      item.category.toLowerCase().includes(q)
+    );
+  });
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-surface/80 backdrop-blur-xl border-b border-border flex items-center justify-between px-4 lg:px-6 transition-all duration-300">
-      {/* Left */}
-      <div className="flex items-center gap-3">
-        <button
-          onClick={onMenuClick}
-          className="lg:hidden p-2 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft transition-all duration-200 ease-spring active:scale-95"
-          aria-label="Open menu"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
-        {title && (
-          <h1 className="text-heading-3 font-semibold text-text-primary hidden sm:block animate-fade-in">{title}</h1>
-        )}
-      </div>
-
-      {/* Right */}
-      <div className="flex items-center gap-1">
-        {/* Search */}
-        <button
-          className="p-2.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft transition-all duration-200 ease-spring active:scale-95 tooltip-trigger"
-          data-tooltip="Search"
-          aria-label="Search"
-        >
-          <Search className="h-[18px] w-[18px]" />
-        </button>
-
-        {/* Theme toggle */}
-        <button
-          onClick={toggleTheme}
-          className="p-2.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft transition-all duration-200 ease-spring active:scale-95 tooltip-trigger"
-          data-tooltip={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-          aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-        >
-          {theme === 'light' ? (
-            <Moon className="h-[18px] w-[18px] transition-transform duration-300 hover:rotate-12" />
-          ) : (
-            <Sun className="h-[18px] w-[18px] transition-transform duration-300 hover:rotate-45" />
+    <>
+      <header className="sticky top-0 z-30 h-16 bg-surface/80 backdrop-blur-xl border-b border-border flex items-center justify-between px-4 lg:px-6 transition-all duration-300">
+        {/* Left */}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onMenuClick}
+            className="lg:hidden p-2 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft transition-all duration-200 ease-spring active:scale-95"
+            aria-label="Open menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          {title && (
+            <h1 className="text-heading-3 font-semibold text-text-primary hidden sm:block animate-fade-in">
+              {title}
+            </h1>
           )}
-        </button>
+        </div>
 
-        {/* Notifications */}
-        <button
-          className="relative p-2.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft transition-all duration-200 ease-spring active:scale-95 tooltip-trigger"
-          data-tooltip="Notifications"
-          aria-label="Notifications"
-        >
-          <Bell className="h-[18px] w-[18px]" />
-          {unreadCount > 0 && (
-            <span className="absolute top-1 right-1 w-4.5 h-4.5 rounded-full bg-error text-white text-[0.6rem] font-bold flex items-center justify-center badge-pulse animate-bounce-in">
-              {unreadCount}
+        {/* Right Actions */}
+        <div className="flex items-center gap-1.5">
+          {/* Quick Search Button with Shortcut badge */}
+          <button
+            onClick={() => setIsSearchOpen(true)}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft border border-transparent hover:border-border transition-all duration-200 ease-spring active:scale-95"
+            aria-label="Search website"
+          >
+            <Search className="h-4 w-4" />
+            <span className="hidden sm:inline text-body-sm font-medium text-text-secondary">
+              Search...
             </span>
-          )}
-        </button>
+            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-semibold text-text-muted bg-surface-soft border border-border rounded">
+              ⌘K
+            </kbd>
+          </button>
 
-        {/* Profile — navigates to /profile */}
-        <button
-          onClick={() => navigate('/profile')}
-          className="ml-2 flex items-center gap-2.5 pl-3 border-l border-border hover:bg-surface-soft rounded-lg py-1.5 pr-2 transition-all duration-200 ease-smooth group"
-          aria-label="Go to profile settings"
-        >
-          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center transition-all duration-200 group-hover:shadow-glow-sm group-hover:scale-105">
-            <span className="text-body-sm font-semibold text-primary">
-              {user?.name?.charAt(0) || 'U'}
-            </span>
+          {/* Theme toggle */}
+          <button
+            onClick={toggleTheme}
+            className="p-2.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft transition-all duration-200 ease-spring active:scale-95 tooltip-trigger"
+            data-tooltip={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+          >
+            {theme === 'light' ? (
+              <Moon className="h-[18px] w-[18px] transition-transform duration-300 hover:rotate-12" />
+            ) : (
+              <Sun className="h-[18px] w-[18px] transition-transform duration-300 hover:rotate-45" />
+            )}
+          </button>
+
+          {/* Notifications Popover */}
+          <div className="relative" ref={notifRef}>
+            <button
+              onClick={() => setIsNotifOpen((prev) => !prev)}
+              className="relative p-2.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft transition-all duration-200 ease-spring active:scale-95 tooltip-trigger"
+              data-tooltip="Notifications"
+              aria-label="Notifications"
+            >
+              <Bell className="h-[18px] w-[18px]" />
+              {unreadCount > 0 && (
+                <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-electric text-white text-[0.6rem] font-bold flex items-center justify-center animate-bounce-in">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+
+            {/* Notifications Dropdown Panel */}
+            {isNotifOpen && (
+              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-surface border border-border shadow-modal z-50 overflow-hidden animate-scale-in">
+                <div className="p-3.5 border-b border-border flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-body-sm text-text-primary">
+                      Notifications
+                    </span>
+                    {unreadCount > 0 && (
+                      <span className="px-1.5 py-0.5 rounded-md bg-electric/15 text-electric text-[10px] font-bold">
+                        {unreadCount} new
+                      </span>
+                    )}
+                  </div>
+                  {unreadCount > 0 && (
+                    <button
+                      onClick={handleMarkAllRead}
+                      className="text-caption text-primary hover:text-primary-hover font-semibold transition-colors"
+                    >
+                      Mark all read
+                    </button>
+                  )}
+                </div>
+
+                <div className="max-h-80 overflow-y-auto divide-y divide-border/60">
+                  {notifications.map((notif) => (
+                    <div
+                      key={notif.id}
+                      onClick={() => {
+                        setIsNotifOpen(false);
+                        navigate(notif.link);
+                      }}
+                      className={cn(
+                        'p-3.5 hover:bg-surface-hover cursor-pointer transition-colors flex items-start gap-3',
+                        !notif.read && 'bg-primary/5',
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'w-2 h-2 rounded-full mt-1.5 shrink-0',
+                          notif.read ? 'bg-transparent' : 'bg-electric',
+                        )}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-body-sm font-semibold text-text-primary leading-tight">
+                          {notif.title}
+                        </p>
+                        <p className="text-caption text-text-secondary mt-0.5 line-clamp-2 leading-relaxed">
+                          {notif.desc}
+                        </p>
+                        <span className="text-[10px] text-text-muted mt-1 block">
+                          {notif.time}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="p-2.5 bg-surface-soft border-t border-border text-center">
+                  <button
+                    onClick={() => {
+                      setIsNotifOpen(false);
+                      navigate('/progress');
+                    }}
+                    className="text-caption font-semibold text-primary hover:text-primary-hover"
+                  >
+                    View preparation analytics &rarr;
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
-          <div className="hidden md:block text-left">
-            <p className="text-body-sm font-medium text-text-primary leading-tight">{user?.name || 'User'}</p>
-            <p className="text-caption text-text-muted leading-tight">{user?.targetRole || 'Candidate'}</p>
+
+          {/* Profile Button — Navigates to /profile */}
+          <button
+            onClick={() => navigate('/profile')}
+            className="ml-2 flex items-center gap-2.5 pl-3 border-l border-border hover:bg-surface-soft rounded-lg py-1.5 pr-2 transition-all duration-200 ease-smooth group"
+            aria-label="Go to profile settings"
+          >
+            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center transition-all duration-200 group-hover:shadow-glow-sm group-hover:scale-105">
+              <span className="text-body-sm font-semibold text-primary">
+                {user?.name?.charAt(0) || 'U'}
+              </span>
+            </div>
+            <div className="hidden md:block text-left">
+              <p className="text-body-sm font-medium text-text-primary leading-tight">
+                {user?.name || 'User'}
+              </p>
+              <p className="text-caption text-text-muted leading-tight">
+                {user?.targetRole || 'Candidate'}
+              </p>
+            </div>
+            <ChevronRight className="h-3.5 w-3.5 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition-all duration-200 hidden md:block" />
+          </button>
+        </div>
+      </header>
+
+      {/* ───────────────────────────────────────────────────────────── */}
+      {/* Quick Search & Command Palette Modal                          */}
+      {/* ───────────────────────────────────────────────────────────── */}
+      {isSearchOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in"
+            onClick={() => setIsSearchOpen(false)}
+          />
+
+          {/* Modal Container */}
+          <div className="relative w-full max-w-xl bg-surface border border-border shadow-modal rounded-2xl overflow-hidden z-10 animate-scale-in">
+            {/* Search Input Bar */}
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border">
+              <Search className="w-5 h-5 text-text-muted shrink-0" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search modules, practice topics, coding problems..."
+                className="w-full bg-transparent text-text-primary text-body placeholder:text-text-muted focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="p-1 rounded text-text-muted hover:text-text-primary"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+              <kbd className="px-1.5 py-0.5 text-[10px] font-semibold text-text-muted bg-surface-soft border border-border rounded shrink-0">
+                ESC
+              </kbd>
+            </div>
+
+            {/* Filtered Search Results */}
+            <div className="max-h-96 overflow-y-auto p-2 space-y-1">
+              {filteredItems.length > 0 ? (
+                filteredItems.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => handleSelectSearchItem(item.path)}
+                    className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-hover text-left transition-all duration-150 group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="p-2 rounded-lg bg-surface-soft border border-border text-text-muted group-hover:text-primary shrink-0 transition-colors">
+                        {item.icon}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="block text-body-sm font-semibold text-text-primary truncate">
+                          {item.title}
+                        </span>
+                        {item.desc && (
+                          <span className="block text-caption text-text-secondary truncate mt-0.5">
+                            {item.desc}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-medium text-text-muted px-2 py-0.5 rounded bg-surface-soft border border-border shrink-0 ml-2">
+                      {item.category}
+                    </span>
+                  </button>
+                ))
+              ) : (
+                <div className="py-12 text-center text-text-muted">
+                  <Search className="w-8 h-8 mx-auto mb-2 opacity-40" />
+                  <p className="text-body-sm">No results found for &ldquo;{searchQuery}&rdquo;</p>
+                  <p className="text-caption text-text-secondary mt-1">
+                    Try searching for &ldquo;Interview&rdquo;, &ldquo;Coding&rdquo;, or &ldquo;DSA&rdquo;
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Quick Footer */}
+            <div className="px-4 py-2.5 bg-surface-soft/80 border-t border-border flex items-center justify-between text-caption text-text-muted">
+              <span>Navigate with click or arrow keys</span>
+              <span>Artem AI Prep</span>
+            </div>
           </div>
-          <ChevronRight className="h-3.5 w-3.5 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition-all duration-200 hidden md:block" />
-        </button>
-      </div>
-    </header>
+        </div>
+      )}
+    </>
   );
 };
 
 export default TopBar;
-

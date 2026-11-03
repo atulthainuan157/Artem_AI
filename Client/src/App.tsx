@@ -170,6 +170,13 @@ const App: React.FC = () => {
           <Route path="/progress" element={<Progress />} />
           <Route path="/roadmap" element={<Roadmap />} />
           <Route path="/profile" element={<Profile />} />
+
+          {/* Route aliases */}
+          <Route path="/resume-analyzer" element={<Navigate to="/resume" replace />} />
+          <Route path="/question-bank" element={<Navigate to="/questions" replace />} />
+          <Route path="/interview" element={<Navigate to="/ai-interview" replace />} />
+          <Route path="/settings" element={<Navigate to="/profile" replace />} />
+          <Route path="/voice" element={<Navigate to="/ai-interview/live" replace />} />
         </Route>
 
         {/* 404 */}
