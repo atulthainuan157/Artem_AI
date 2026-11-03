@@ -8,44 +8,48 @@
 
 :root,
 [data-theme="dark"] {
-  /* Surfaces — Layered elevation hierarchy (slightly darker, deep obsidian with crisp boundaries) */
-  --background: #040711;
-  --surface: #0B101E;
-  --surface-soft: #10182C;
-  --surface-hover: #15203A;
-  --surface-elevated: #182442;
+  /* Surfaces — Main deep obsidian canvas & slate cards */
+  --background: #0B0F19;
+  --surface: #111827;
+  --surface-soft: #1E293B;
+  --surface-hover: #1E293B;
+  --surface-elevated: #1E293B;
 
-  /* Typography — WCAG AA compliant contrast for dark mode */
+  /* Typography — Crisp Alabaster heading & Cool Slate Grey body */
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
-  --text-muted: #8294AB;
+  --text-muted: #64748B;
+  --heading: #F8FAFC;
+  --body: #94A3B8;
 
-  /* Borders — Clean, crisp definition clearly separating surfaces from background */
-  --border: #18263E;
-  --border-strong: #273A5E;
-  --border-focus: #3B82F6;
+  /* Borders — Subtle card border & active outline */
+  --border: #1E293B;
+  --border-strong: #334155;
+  --border-focus: #6366F1;
+  --border-active: #6366F1;
 
-  /* Brand */
-  --primary: #3B82F6;
-  --primary-hover: #60A5FA;
-  --accent: #6366F1;
+  /* Brand — Electric Indigo & Cyber Violet */
+  --primary: #6366F1;
+  --primary-hover: #818CF8;
+  --accent: #8B5CF6;
   --cyan: #06B6D4;
-  --purple: #3B82F6;
+  --purple: #8B5CF6;
 
-  /* Semantic */
+  /* Semantic — Emerald electric & Amber warning */
+  --electric: #10B981;
   --success: #10B981;
   --warning: #F59E0B;
   --error: #EF4444;
-  --info: #38BDF8;
+  --info: #06B6D4;
 
   /* AI Card */
-  --ai-bg: #070E22;
-  --ai-border: #1C2D4E;
-  --ai-text: #93C5FD;
+  --ai-bg: #111827;
+  --ai-border: #1E293B;
+  --ai-text: #818CF8;
 
   /* Readiness */
   --readiness-excellent: #10B981;
-  --readiness-good: #3B82F6;
+  --readiness-good: #6366F1;
   --readiness-moderate: #F59E0B;
   --readiness-weak: #F97316;
   --readiness-critical: #EF4444;
@@ -54,58 +58,62 @@
   --shadow-color: 222 47% 3%;
 
   /* Scrollbar */
-  --scrollbar-bg: #040711;
-  --scrollbar-thumb: #18263E;
+  --scrollbar-bg: #0B0F19;
+  --scrollbar-thumb: #1E293B;
 
   /* Coding workspace (always dark) */
-  --editor-bg: #070B16;
+  --editor-bg: #0B0F19;
   --editor-text: #E2E8F0;
-  --editor-border: #18263E;
+  --editor-border: #1E293B;
 
   /* Micro-interactions */
   --hover-lift-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.6);
-  --card-shimmer: rgba(59, 130, 246, 0.06);
+  --card-shimmer: rgba(99, 102, 241, 0.08);
 }
 
 [data-theme="light"] {
-  /* Surfaces — Distinct separation between page background and white component cards */
+  /* Surfaces — Pure white card surface on cool light background */
   --background: #F1F5F9;
   --surface: #FFFFFF;
-  --surface-soft: #E2E8F0;
-  --surface-hover: #E2E8F0;
+  --surface-soft: #F8FAFC;
+  --surface-hover: #F8FAFC;
   --surface-elevated: #FFFFFF;
 
-  /* Typography — WCAG AA compliant contrast for light mode */
+  /* Typography — Deep Charcoal heading & Slate Grey body */
   --text-primary: #0F172A;
-  --text-secondary: #334155;
+  --text-secondary: #475569;
   --text-muted: #64748B;
+  --heading: #0F172A;
+  --body: #475569;
 
-  /* Borders — Distinct, crisp edges in light mode */
-  --border: #CBD5E1;
-  --border-strong: #94A3B8;
-  --border-focus: #2563EB;
+  /* Borders — Soft Steel border & active outline */
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --border-focus: #4F46E5;
+  --border-active: #4F46E5;
 
-  /* Brand */
-  --primary: #2563EB;
-  --primary-hover: #1D4ED8;
-  --accent: #4F46E5;
+  /* Brand — Royal Indigo & Vivid Violet */
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --accent: #7C3AED;
   --cyan: #0891B2;
-  --purple: #2563EB;
+  --purple: #7C3AED;
 
-  /* Semantic — High-contrast tones that pass WCAG AA on light surfaces */
-  --success: #059669;
+  /* Semantic — Emerald electric & Warm Amber warning */
+  --electric: #10B981;
+  --success: #10B981;
   --warning: #D97706;
   --error: #DC2626;
-  --info: #2563EB;
+  --info: #0891B2;
 
   /* AI Card */
-  --ai-bg: #EFF6FF;
-  --ai-border: #BFDBFE;
-  --ai-text: #1D4ED8;
+  --ai-bg: #F8FAFC;
+  --ai-border: #E2E8F0;
+  --ai-text: #4F46E5;
 
   /* Readiness */
-  --readiness-excellent: #059669;
-  --readiness-good: #2563EB;
+  --readiness-excellent: #10B981;
+  --readiness-good: #4F46E5;
   --readiness-moderate: #D97706;
   --readiness-weak: #EA580C;
   --readiness-critical: #DC2626;
@@ -120,11 +128,11 @@
   /* Coding workspace */
   --editor-bg: #0F172A;
   --editor-text: #E2E8F0;
-  --editor-border: #CBD5E1;
+  --editor-border: #E2E8F0;
 
   /* Micro-interactions */
   --hover-lift-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.12);
-  --card-shimmer: rgba(37, 99, 235, 0.05);
+  --card-shimmer: rgba(79, 70, 229, 0.05);
 }
 
 /* Reduced motion accessibility */
@@ -204,20 +212,20 @@
 
 @layer components {
 
-  /* Brand color utility — clean, professional, non-purple */
+  /* Brand color utility — Indigo to Cyber Violet gradient */
   .artem-gradient {
-    background: #2563EB;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
   }
 
   .artem-gradient-text {
-    background: linear-gradient(135deg, #60A5FA 0%, #38BDF8 100%);
+    background: linear-gradient(135deg, #818CF8 0%, #06B6D4 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
   [data-theme="light"] .artem-gradient-text {
-    background: linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%);
+    background: linear-gradient(135deg, #4F46E5 0%, #0891B2 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -225,7 +233,7 @@
 
   /* Static high-contrast brand text */
   .artem-gradient-text-animated {
-    background: linear-gradient(135deg, #60A5FA 0%, #38BDF8 100%);
+    background: linear-gradient(135deg, #818CF8 0%, #06B6D4 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
