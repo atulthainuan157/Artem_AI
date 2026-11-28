@@ -125,7 +125,7 @@ const Progress: React.FC = () => {
         <div>
           <h1 className="text-heading-1 text-text-primary">Progress & Analytics</h1>
           <p className="text-body text-text-secondary mt-1">
-            Track your multi-factor improvement across mock interviews, question bank, and coding
+            Track your multi-factor improvement across mock interviews, coding, and readiness
           </p>
         </div>
         <button
@@ -196,14 +196,8 @@ const Progress: React.FC = () => {
           </button>
         </Card>
 
-        {/* 6 Key Metric Cards with Defined Meanings */}
+        {/* Key Metric Cards with Defined Meanings */}
         <div className="md:col-span-3 grid grid-cols-2 lg:grid-cols-3 gap-4">
-          <ScoreCard
-            label="Question Bank Practice"
-            value={analytics.practiceQuestionsAttempted ?? analytics.questionsAttempted ?? 0}
-            subtitle="Self-paced topic drills"
-            icon={<BookOpen className="h-4 w-4" />}
-          />
           <ScoreCard
             label="Mock Interviews"
             value={analytics.interviewsCompleted || 0}
@@ -234,7 +228,7 @@ const Progress: React.FC = () => {
           <ScoreCard
             label="Weak Areas"
             value={hasTopicData ? (weakAreasCount === 0 ? '0 (All ≥60%)' : `${weakAreasCount} topics`) : 'Not enough data'}
-            subtitle={hasTopicData ? 'Topics scoring below 60%' : 'Practice questions to diagnose'}
+            subtitle={hasTopicData ? 'Topics scoring below 60%' : 'Complete interviews or coding to diagnose'}
             icon={<Brain className="h-4 w-4" />}
           />
           <ScoreCard
@@ -398,7 +392,7 @@ const Progress: React.FC = () => {
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle>Skill Profile</CardTitle>
-                <span className="text-caption text-text-muted">By Question Bank topic mastery</span>
+                <span className="text-caption text-text-muted">By interview &amp; coding topic mastery</span>
               </div>
               {hasTopicData && (
                 <Badge variant="success" size="sm">{(analytics.topicPerformance || []).length} topics</Badge>
@@ -437,12 +431,12 @@ const Progress: React.FC = () => {
                   </div>
                   <p className="text-body-sm font-semibold text-text-primary">Not Enough Data Yet</p>
                   <p className="text-caption text-text-muted max-w-xs mt-0.5 mb-2.5">
-                    Skill profiles and weakness diagnostics require self-paced Question Bank practice.
+                    Skill profiles and weakness diagnostics require completed mock interviews or coding challenges.
                   </p>
                   <div className="flex items-center gap-2">
-                    <Link to="/questions">
-                      <Button variant="primary" size="sm" leftIcon={<BookOpen className="h-3.5 w-3.5" />}>
-                        Attempt First Question
+                    <Link to="/ai-interview">
+                      <Button variant="primary" size="sm" leftIcon={<Sparkles className="h-3.5 w-3.5" />}>
+                        Start AI Interview
                       </Button>
                     </Link>
                     <Link to="/coding">
@@ -484,11 +478,11 @@ const Progress: React.FC = () => {
                   <BookOpen className="h-8 w-8 text-text-muted mb-2 opacity-50" />
                   <p className="text-body-sm font-medium text-text-secondary">No topic performance data yet</p>
                   <p className="text-caption text-text-muted max-w-xs mt-1 mb-4">
-                    Complete self-paced practice questions in the Question Bank to track accuracy across topics.
+                    Practice topic drills or complete mock interviews to track accuracy across topics.
                   </p>
-                  <Link to="/questions">
+                  <Link to="/practice">
                     <Button variant="primary" size="sm" leftIcon={<BookOpen className="h-3.5 w-3.5" />}>
-                      Attempt Your First Question
+                      Explore Practice Arena
                     </Button>
                   </Link>
                 </div>
@@ -524,10 +518,10 @@ const Progress: React.FC = () => {
                     <tr>
                       <td colSpan={5} className="text-center py-10 text-text-secondary text-body-sm">
                         <div className="max-w-sm mx-auto space-y-3">
-                          <p>No topic performance data yet. Start practicing in the Question Bank!</p>
-                          <Link to="/questions">
+                          <p>No topic performance data yet. Start practicing topics to track progress!</p>
+                          <Link to="/practice">
                             <Button variant="secondary" size="sm" leftIcon={<BookOpen className="h-3.5 w-3.5" />}>
-                              Explore Question Bank
+                              Open Topic Practice
                             </Button>
                           </Link>
                         </div>
@@ -688,7 +682,7 @@ const Progress: React.FC = () => {
               </div>
               <ProgressBar value={prepProgress} size="sm" />
               <p className="text-caption text-text-secondary">
-                Measures comprehensive practice coverage: {analytics.interviewsCompleted}/5 mock interviews, {analytics.practiceQuestionsAttempted || analytics.questionsAttempted || 0}/25 question bank drills, and {analytics.codingProblemsSolved || 0}/10 coding problems.
+                Measures comprehensive preparation coverage: {analytics.interviewsCompleted}/5 mock interviews and {analytics.codingProblemsSolved || 0}/10 coding problems.
               </p>
             </div>
 
@@ -704,7 +698,7 @@ const Progress: React.FC = () => {
                 </span>
               </div>
               <p className="text-caption text-text-secondary">
-                Evaluates algorithmic problem solving and question bank accuracy. Solving challenges in the Coding arena proves technical problem-solving ability.
+                Evaluates algorithmic problem solving accuracy. Solving challenges in the Coding arena proves technical problem-solving ability.
               </p>
             </div>
 
@@ -729,7 +723,7 @@ const Progress: React.FC = () => {
             <p className="text-caption text-text-primary leading-relaxed">
               {analytics.codingProblemsSolved === 0
                 ? 'Tip: You have completed mock interviews, but have not solved any coding problems yet. Solving algorithmic challenges in the Coding arena will give your readiness score a direct boost.'
-                : 'Tip: Keep practicing questions in your weaker topics and complete at least 5 mock interviews to maximize your readiness index.'}
+                : 'Tip: Keep solving coding challenges in weaker topics and complete at least 5 mock interviews to maximize your readiness index.'}
             </p>
           </div>
 

@@ -264,7 +264,7 @@ export const VoiceInterviewReport: React.FC<VoiceInterviewReportProps> = ({
             {report.recommendedPracticeTopics.map((topic, idx) => (
               <Link
                 key={idx}
-                to={`/questions?category=${encodeURIComponent(topic)}`}
+                to={`/practice?category=${encodeURIComponent(topic)}`}
                 className="px-4 py-2 rounded-xl bg-surface-soft hover:bg-surface-hover border border-border text-text-primary text-body-sm font-medium transition-all hover:scale-105"
               >
                 {topic} →

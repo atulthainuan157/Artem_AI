@@ -151,8 +151,7 @@ const Dashboard: React.FC = () => {
         </div>
 
         {/* Metric Cards Skeleton */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-          <SkeletonStat />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <SkeletonStat />
           <SkeletonStat />
           <SkeletonStat />
@@ -197,7 +196,7 @@ const Dashboard: React.FC = () => {
                       {analytics.interviewsCompleted} completed session{analytics.interviewsCompleted > 1 ? 's' : ''}.
                     </>
                   ) : (
-                    'Start your interview prep by simulating an AI interview or practicing questions.'
+                    'Start your interview prep by simulating an AI interview or solving coding challenges.'
                   )}
                 </p>
               </div>
@@ -214,7 +213,7 @@ const Dashboard: React.FC = () => {
                 <span className="font-medium text-text-secondary">
                   Preparation Progress: <strong className="text-text-primary">{prepProgress}%</strong> of target milestones
                 </span>
-                <span className="text-text-muted">Target: 5 Interviews • 25 Questions • 10 Coding</span>
+                <span className="text-text-muted">Target: 5 Interviews • 10 Coding Problems</span>
               </div>
               <ProgressBar value={prepProgress} size="sm" />
             </div>
@@ -259,13 +258,7 @@ const Dashboard: React.FC = () => {
       </div>
 
       {/* Metric Cards with Disambiguated Labels */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-        <ScoreCard
-          label="Question Bank Practice"
-          value={<AnimatedNumber value={analytics.practiceQuestionsAttempted ?? analytics.questionsAttempted ?? 0} />}
-          subtitle="Self-paced topic drills"
-          icon={<BookOpen className="h-4 w-4" />}
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
         <ScoreCard
           label="Mock Interviews"
           value={<AnimatedNumber value={analytics.interviewsCompleted || 0} />}
@@ -359,7 +352,7 @@ const Dashboard: React.FC = () => {
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <div>
               <CardTitle>Skill Analysis</CardTitle>
-              <span className="text-caption text-text-muted">Question Bank topic performance</span>
+              <span className="text-caption text-text-muted">Interview &amp; coding topic performance</span>
             </div>
             {skillRadarData.length > 0 && (
               <Badge variant="success" size="sm">{skillRadarData.length} topics</Badge>
@@ -382,12 +375,12 @@ const Dashboard: React.FC = () => {
                 </div>
                 <p className="text-body-sm font-semibold text-text-primary">Not Enough Data Yet</p>
                 <p className="text-caption text-text-muted max-w-xs mt-0.5 mb-2.5">
-                  Skill profiles require Question Bank practice to map your technical proficiencies.
+                  Skill profiles require completed mock interviews or coding challenges to map your technical proficiencies.
                 </p>
                 <div className="flex items-center gap-2">
-                  <Link to="/questions">
-                    <Button variant="primary" size="sm" leftIcon={<BookOpen className="h-3.5 w-3.5" />}>
-                      Attempt First Question
+                  <Link to="/ai-interview">
+                    <Button variant="primary" size="sm" leftIcon={<Sparkles className="h-3.5 w-3.5" />}>
+                      Start AI Interview
                     </Button>
                   </Link>
                   <Link to="/coding">
@@ -427,13 +420,13 @@ const Dashboard: React.FC = () => {
             <h4 className="text-body font-medium text-text-primary mb-1.5">Solve Coding Problems</h4>
             <p className="text-body-sm text-text-secondary line-clamp-2">Algorithmic challenges with interactive test cases and code editor</p>
           </Link>
-          <Link to="/questions" className="card-ai p-4 rounded-lg hover:scale-[1.02] transition-transform">
+          <Link to="/practice" className="card-ai p-4 rounded-lg hover:scale-[1.02] transition-transform">
             <div className="flex items-start justify-between mb-2">
-              <span className="text-caption font-medium text-ai-text uppercase tracking-wider">Question Bank</span>
+              <span className="text-caption font-medium text-ai-text uppercase tracking-wider">Practice</span>
               <BookOpen className="h-4 w-4 text-warning" />
             </div>
-            <h4 className="text-body font-medium text-text-primary mb-1.5">Question Bank Practice</h4>
-            <p className="text-body-sm text-text-secondary line-clamp-2">Topic-based drills across React, Node, DSA, and System Design</p>
+            <h4 className="text-body font-medium text-text-primary mb-1.5">Topic Practice</h4>
+            <p className="text-body-sm text-text-secondary line-clamp-2">Focused topic drills across DSA, System Design, DBMS, OOP, and HR</p>
           </Link>
         </div>
       </Card>
@@ -474,9 +467,9 @@ const Dashboard: React.FC = () => {
             ) : (
               <div className="py-8 text-center space-y-3">
                 <p className="text-body-sm text-text-muted">No activity recorded yet.</p>
-                <Link to="/questions">
-                  <Button variant="secondary" size="sm" leftIcon={<BookOpen className="h-3.5 w-3.5" />}>
-                    Attempt Your First Question
+                <Link to="/ai-interview">
+                  <Button variant="secondary" size="sm" leftIcon={<Sparkles className="h-3.5 w-3.5" />}>
+                    Start AI Mock Interview
                   </Button>
                 </Link>
               </div>
@@ -505,11 +498,11 @@ const Dashboard: React.FC = () => {
               <div className="py-8 text-center space-y-3">
                 <p className="text-body-sm text-text-muted">No topic evaluations yet.</p>
                 <p className="text-caption text-text-muted max-w-xs mx-auto">
-                  Practice self-paced questions to evaluate your strengths by category.
+                  Practice topics or complete mock interviews to evaluate your strengths by category.
                 </p>
-                <Link to="/questions">
+                <Link to="/practice">
                   <Button variant="secondary" size="sm" leftIcon={<BookOpen className="h-3.5 w-3.5" />}>
-                    Start Question Bank Practice
+                    Open Topic Practice
                   </Button>
                 </Link>
               </div>
@@ -587,7 +580,7 @@ const Dashboard: React.FC = () => {
               </div>
               <ProgressBar value={prepProgress} size="sm" />
               <p className="text-caption text-text-secondary">
-                Measures comprehensive practice coverage: {analytics.interviewsCompleted}/5 mock interviews, {analytics.practiceQuestionsAttempted || analytics.questionsAttempted || 0}/25 question bank drills, and {analytics.codingProblemsSolved || 0}/10 coding problems.
+                Measures comprehensive preparation coverage: {analytics.interviewsCompleted}/5 mock interviews and {analytics.codingProblemsSolved || 0}/10 coding problems.
               </p>
             </div>
 
@@ -603,7 +596,7 @@ const Dashboard: React.FC = () => {
                 </span>
               </div>
               <p className="text-caption text-text-secondary">
-                Evaluates algorithmic problem solving and question bank accuracy. Solving challenges in the Coding arena proves technical problem-solving ability.
+                Evaluates algorithmic problem solving accuracy. Solving challenges in the Coding arena proves technical problem-solving ability.
               </p>
             </div>
 
@@ -628,7 +621,7 @@ const Dashboard: React.FC = () => {
             <p className="text-caption text-text-primary leading-relaxed">
               {analytics.codingProblemsSolved === 0
                 ? 'Tip: You have completed mock interviews, but have not solved any coding problems yet. Solving algorithmic challenges in the Coding arena will give your readiness score a direct boost.'
-                : 'Tip: Keep practicing questions in your weaker topics and complete at least 5 mock interviews to maximize your readiness index.'}
+                : 'Tip: Keep solving coding challenges in weaker topics and complete at least 5 mock interviews to maximize your readiness index.'}
             </p>
           </div>
 

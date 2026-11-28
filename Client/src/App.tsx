@@ -13,7 +13,6 @@ const AIInterview = lazy(() => import('@/pages/AIInterview'));
 const LiveVoiceInterview = lazy(() => import('@/pages/LiveVoiceInterview'));
 const Coding = lazy(() => import('@/pages/Coding'));
 const ResumeAnalyzer = lazy(() => import('@/pages/ResumeAnalyzer'));
-const QuestionBank = lazy(() => import('@/pages/QuestionBank'));
 const Progress = lazy(() => import('@/pages/Progress'));
 const Roadmap = lazy(() => import('@/pages/Roadmap'));
 const Profile = lazy(() => import('@/pages/Profile'));
@@ -166,14 +165,12 @@ const App: React.FC = () => {
           <Route path="/ai-interview" element={<AIInterview />} />
           <Route path="/coding" element={<Coding />} />
           <Route path="/resume" element={<ResumeAnalyzer />} />
-          <Route path="/questions" element={<QuestionBank />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/roadmap" element={<Roadmap />} />
           <Route path="/profile" element={<Profile />} />
 
           {/* Route aliases */}
           <Route path="/resume-analyzer" element={<Navigate to="/resume" replace />} />
-          <Route path="/question-bank" element={<Navigate to="/questions" replace />} />
           <Route path="/interview" element={<Navigate to="/ai-interview" replace />} />
           <Route path="/settings" element={<Navigate to="/profile" replace />} />
           <Route path="/voice" element={<Navigate to="/ai-interview/live" replace />} />

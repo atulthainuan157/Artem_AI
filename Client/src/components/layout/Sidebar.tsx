@@ -3,7 +3,7 @@ import { useLocation, Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard, BookOpen, Sparkles, Code2, FileText,
-  Database, TrendingUp, Map, User, ChevronLeft, Menu,
+  TrendingUp, Map, User, ChevronLeft, Menu,
 } from 'lucide-react';
 import artemLogo from '@/public/Artem_Cosmic_Archer_Logo.png';
 
@@ -13,7 +13,6 @@ const navItems = [
   { path: '/ai-interview', label: 'AI Interview', icon: Sparkles },
   { path: '/coding', label: 'Coding', icon: Code2 },
   { path: '/resume', label: 'Resume Analyzer', icon: FileText },
-  { path: '/questions', label: 'Question Bank', icon: Database },
   { path: '/progress', label: 'Progress', icon: TrendingUp },
   { path: '/roadmap', label: 'Roadmap', icon: Map },
   { path: '/profile', label: 'Profile', icon: User },

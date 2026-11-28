@@ -291,9 +291,9 @@ const FaqItem: React.FC<{ q: string; a: string; index: number }> = ({ q, a, inde
 const DashboardMockup: React.FC = () => {
   return (
     <div className="relative mt-12 lg:mt-16 max-w-5xl mx-auto">
-      <div className="relative rounded-xl border border-white/15 bg-[#0c1222] shadow-2xl overflow-hidden">
+      <div className="relative rounded-xl border border-white/15 bg-[#111827] shadow-2xl overflow-hidden">
         {/* Browser Chrome Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#0a0f1e] border-b border-white/10">
+        <div className="flex items-center justify-between px-4 py-3 bg-[#090D16] border-b border-white/10">
           <div className="flex gap-1.5">
             <span className="w-3 h-3 rounded-md bg-red-500/80" />
             <span className="w-3 h-3 rounded-md bg-yellow-500/80" />
@@ -317,7 +317,7 @@ const DashboardMockup: React.FC = () => {
               <div className="h-3 w-64 rounded-md bg-white/5" />
             </div>
             <div className="h-9 px-4 rounded-md bg-blue-600 flex items-center justify-center">
-              <span className="text-xs font-semibold text-white">Start Practice Session</span>
+              <span className="text-xs font-semibold text-white">Start AI Interview</span>
             </div>
           </div>
 
@@ -327,7 +327,7 @@ const DashboardMockup: React.FC = () => {
               { label: 'Technical Score', value: '82%', icon: BarChart3, color: 'text-blue-400' },
               { label: 'Coding Completed', value: '47 Problems', icon: Code2, color: 'text-sky-400' },
               { label: 'Resume Match', value: '91% Score', icon: FileText, color: 'text-emerald-400' },
-              { label: 'Practice Streak', value: '12 Days', icon: Zap, color: 'text-amber-400' },
+              { label: 'Interview Streak', value: '12 Days', icon: Zap, color: 'text-amber-400' },
             ].map((s) => (
               <div
                 key={s.label}
@@ -432,9 +432,9 @@ const steps = [
 ];
 
 const platformHighlights = [
-  { icon: Layers, label: 'Standardized Question Bank', description: 'Curated problems across Computer Networks, DBMS, OOP, DSA, and System Design.' },
+  { icon: Layers, label: 'Real-Time Voice AI Interviewer', description: 'Natural spoken conversation with live transcripts and contextual follow-ups.' },
   { icon: MousePointerClick, label: 'Monaco Code Editor', description: 'In-browser editor with multiple languages, auto-indentation, and test evaluation.' },
-  { icon: GraduationCap, label: 'Topic-Based Categorization', description: 'Targeted practice modules structured by subject and difficulty.' },
+  { icon: GraduationCap, label: 'ATS Resume Analyzer', description: 'Detailed keyword coverage, ATS score metrics, and job description matching.' },
   { icon: Star, label: 'Deterministic Scoring Rubrics', description: 'Consistent evaluations based on clarity, correctness, and edge-case handling.' },
 ];
 
@@ -514,7 +514,7 @@ const LandingPage: React.FC = () => {
           {/* Trust Guarantees (Concrete facts only) */}
           <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
             {[
-              { icon: CheckCircle2, text: 'Free tier with access to core question bank' },
+              { icon: CheckCircle2, text: 'Free tier with AI mock interviews & coding sandbox' },
               { icon: Shield, text: 'Encrypted user data and private code submissions' },
               { icon: Zap, text: 'Real-time test case verification' },
             ].map((item) => (

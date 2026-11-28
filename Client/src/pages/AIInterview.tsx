@@ -36,7 +36,7 @@ const AIOrb: React.FC<{ size?: 'sm' | 'md' | 'lg'; pulsing?: boolean }> = ({
           <div
             className="absolute inset-0 rounded-full animate-ping opacity-25"
             style={{
-              background: 'radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 70%)',
+              background: 'radial-gradient(circle, rgba(59,130,246,0.22) 0%, transparent 70%)',
               animationDuration: '3s',
             }}
           />
@@ -54,7 +54,7 @@ const AIOrb: React.FC<{ size?: 'sm' | 'md' | 'lg'; pulsing?: boolean }> = ({
         className="absolute inset-0 rounded-full"
         style={{
           background:
-            'conic-gradient(from 180deg at 50% 50%, #6366F1 0deg, #06B6D4 120deg, #8B5CF6 240deg, #6366F1 360deg)',
+            'conic-gradient(from 180deg at 50% 50%, #2563EB 0deg, #06B6D4 120deg, #38BDF8 240deg, #2563EB 360deg)',
           filter: `blur(${s * 0.08}px)`,
           animation: 'spin 6s linear infinite',
         }}
@@ -64,7 +64,7 @@ const AIOrb: React.FC<{ size?: 'sm' | 'md' | 'lg'; pulsing?: boolean }> = ({
         style={{
           inset: '12%',
           background:
-            'radial-gradient(circle at 35% 35%, rgba(255,255,255,0.25) 0%, transparent 60%), radial-gradient(circle, #0B0F19 0%, #111827 100%)',
+            'radial-gradient(circle at 35% 35%, rgba(255,255,255,0.25) 0%, transparent 60%), radial-gradient(circle, #090D16 0%, #111827 100%)',
         }}
       />
       <div
@@ -72,7 +72,7 @@ const AIOrb: React.FC<{ size?: 'sm' | 'md' | 'lg'; pulsing?: boolean }> = ({
         style={{
           inset: '20%',
           background:
-            'radial-gradient(circle at 40% 30%, rgba(99,102,241,0.55) 0%, rgba(6,182,212,0.3) 40%, transparent 70%)',
+            'radial-gradient(circle at 40% 30%, rgba(59,130,246,0.55) 0%, rgba(6,182,212,0.3) 40%, transparent 70%)',
           animation: 'pulseSoft 3s ease-in-out infinite',
         }}
       />
@@ -90,7 +90,7 @@ const AIInterview: React.FC = () => {
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(99,102,241,0.08) 0%, rgba(6,182,212,0.035) 40%, transparent 65%)',
+              'radial-gradient(circle, rgba(59,130,246,0.08) 0%, rgba(6,182,212,0.035) 40%, transparent 65%)',
           }}
         />
       </div>

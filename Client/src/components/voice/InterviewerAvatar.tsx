@@ -129,9 +129,9 @@ export const InterviewerAvatar: React.FC<InterviewerAvatarProps> = ({
             state === 'speaking'
               ? 'bg-gradient-to-r from-emerald-500/40 via-cyan-500/40 to-blue-600/40'
               : state === 'processing'
-              ? 'bg-gradient-to-r from-amber-500/30 via-cyan-500/30 to-purple-500/30'
+              ? 'bg-gradient-to-r from-amber-500/30 via-cyan-500/30 to-sky-500/30'
               : state === 'listening'
-              ? 'bg-gradient-to-r from-blue-600/30 via-indigo-500/30 to-cyan-500/30'
+              ? 'bg-gradient-to-r from-blue-600/30 via-sky-500/30 to-cyan-500/30'
               : state === 'error'
               ? 'bg-rose-600/25'
               : 'bg-blue-600/15'
@@ -210,7 +210,7 @@ export const InterviewerAvatar: React.FC<InterviewerAvatarProps> = ({
               <motion.div
                 animate={{ opacity: [0.1, 0.3, 0.1] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
-                className="absolute inset-0 bg-gradient-to-t from-cyan-500/25 via-transparent to-purple-500/15 pointer-events-none"
+                className="absolute inset-0 bg-gradient-to-t from-cyan-500/25 via-transparent to-blue-500/15 pointer-events-none"
               />
             )}
 

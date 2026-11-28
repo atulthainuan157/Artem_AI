@@ -1121,7 +1121,7 @@ const Coding: React.FC = () => {
           <div
             className="border-t shrink-0"
             style={{
-              borderColor: '#1E293B',
+              borderColor: 'var(--border)',
               maxHeight: showResults ? '300px' : '0px',
               overflow: 'hidden',
               transition: 'max-height 250ms ease',

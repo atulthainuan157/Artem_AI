@@ -642,8 +642,8 @@ Your task is to generate a GENUINELY PERSONALIZED, EVIDENCE-BASED Skill-Gap Lear
        - title: Clear, actionable title
        - description: Implementation details
        - estimatedHours: number (e.g. 2 to 4)
-       - completionCriteria: A measurable, verifiable outcome! (e.g. "Score ≥ 75% on a 5-question database drill in Question Bank" or "Solve 2 Medium Tree problems in Coding arena")
-       - practiceArena: 'questions' | 'coding' | 'interview' | 'resume'
+       - completionCriteria: A measurable, verifiable outcome! (e.g. "Complete a Technical AI Mock Interview scoring ≥ 75%" or "Solve 2 Medium Tree problems in Coding arena")
+       - practiceArena: 'coding' | 'interview' | 'resume'
        - practiceQuery: specific topic tag for practicing in Artem-AI (e.g. "React", "Node.js", "System Design", "SQL", "Arrays & Hashing")
        - resourceLinks: 1 or 2 authoritative references with label and url (use real authoritative sites like developer.mozilla.org, react.dev, postgresql.org, github.com)
 
@@ -672,7 +672,7 @@ Return STRICT JSON matching:
           "description": "string",
           "estimatedHours": number,
           "completionCriteria": "string",
-          "practiceArena": "questions" | "coding" | "interview" | "resume",
+          "practiceArena": "coding" | "interview" | "resume",
           "practiceQuery": "string",
           "resourceLinks": [{ "label": "string", "url": "string" }]
         }
@@ -809,8 +809,8 @@ function buildFallbackPersonalizedRoadmap(params: GenerateRoadmapParams): Genera
           title: `Deep dive into ${primaryGapSkill} architecture and production patterns`,
           description: `Study core primitives, lifecycle, and common anti-patterns for ${primaryGapSkill}.`,
           estimatedHours: 3,
-          completionCriteria: `Score ≥ 75% on a 5-question drill in Question Bank for ${primaryGapSkill}`,
-          practiceArena: 'questions',
+          completionCriteria: `Complete an AI Mock Interview focusing on ${primaryGapSkill} scoring ≥ 75%`,
+          practiceArena: 'interview',
           practiceQuery: primaryGapSkill,
           resourceLinks: [{ label: `${primaryGapSkill} Reference Documentation`, url: 'https://developer.mozilla.org' }],
         },
@@ -844,11 +844,11 @@ function buildFallbackPersonalizedRoadmap(params: GenerateRoadmapParams): Genera
         },
         {
           id: 'task-w2-2',
-          title: `Analyze Big-O tradeoffs and space complexity in interview drills`,
+          title: `Analyze Big-O tradeoffs and space complexity in coding walkthroughs`,
           description: `Explain aloud why your chosen approach is optimal compared to naive brute-force.`,
           estimatedHours: 2,
-          completionCriteria: `Complete STAR explanation or oral walkthrough of 2 algorithms`,
-          practiceArena: 'questions',
+          completionCriteria: `Complete oral walkthrough or technical interview covering 2 algorithms`,
+          practiceArena: 'interview',
           practiceQuery: 'DSA',
           resourceLinks: [{ label: 'Big-O CheatSheet', url: 'https://www.bigocheatsheet.com' }],
         },
@@ -875,8 +875,8 @@ function buildFallbackPersonalizedRoadmap(params: GenerateRoadmapParams): Genera
           title: `Study database indexing, replication, and query bottleneck resolution`,
           description: `Learn how indexing B-trees and read-replicas scale high-read throughput.`,
           estimatedHours: 3,
-          completionCriteria: `Answer 5 database optimization questions with zero incorrect queries`,
-          practiceArena: 'questions',
+          completionCriteria: `Demonstrate indexing & query optimization solutions in Technical AI Interview`,
+          practiceArena: 'interview',
           practiceQuery: 'Database',
           resourceLinks: [{ label: 'PostgreSQL Documentation', url: 'https://www.postgresql.org/docs/' }],
         },

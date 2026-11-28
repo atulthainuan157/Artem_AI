@@ -70,7 +70,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     category: 'Pages',
     path: '/practice',
     icon: <BookOpen className="w-4 h-4 text-cyan" />,
-    desc: 'Topic-based drill down into question categories',
+    desc: 'Topic-based practice modules across DSA, System Design, DBMS & HR',
   },
   {
     id: 'coding',
@@ -87,14 +87,6 @@ const SEARCH_ITEMS: SearchItem[] = [
     path: '/resume',
     icon: <FileText className="w-4 h-4 text-success" />,
     desc: 'ATS score, skill gap breakdown, and JD matcher',
-  },
-  {
-    id: 'questions',
-    title: 'Question Bank',
-    category: 'Pages',
-    path: '/questions',
-    icon: <Database className="w-4 h-4 text-warning" />,
-    desc: 'Browse DSA, DBMS, System Design, and HR questions',
   },
   {
     id: 'progress',
@@ -124,7 +116,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     id: 'topic-dsa',
     title: 'Data Structures & Algorithms',
     category: 'Topics',
-    path: '/questions?category=DSA',
+    path: '/practice?category=DSA',
     icon: <Code2 className="w-4 h-4 text-primary" />,
     desc: 'Arrays, trees, graphs, dynamic programming',
   },
@@ -132,7 +124,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     id: 'topic-system-design',
     title: 'System Design',
     category: 'Topics',
-    path: '/questions?category=System%20Design',
+    path: '/practice?category=System%20Design',
     icon: <Sliders className="w-4 h-4 text-cyan" />,
     desc: 'Scalability, microservices, caching, databases',
   },
@@ -140,7 +132,7 @@ const SEARCH_ITEMS: SearchItem[] = [
     id: 'topic-dbms',
     title: 'Database Management Systems',
     category: 'Topics',
-    path: '/questions?category=DBMS',
+    path: '/practice?category=DBMS',
     icon: <Database className="w-4 h-4 text-warning" />,
     desc: 'ACID transactions, SQL vs NoSQL, indexing, normalization',
   },
@@ -158,7 +150,7 @@ const INITIAL_NOTIFICATIONS = [
   {
     id: 'notif-2',
     title: 'Placement Readiness Score',
-    desc: 'Track your readiness across interviews, coding problems, and question drills.',
+    desc: 'Track your readiness across interviews, coding problems, and skill milestones.',
     time: '2 hours ago',
     read: false,
     link: '/progress',
@@ -480,7 +472,7 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
                   <Search className="w-8 h-8 mx-auto mb-2 opacity-40" />
                   <p className="text-body-sm">No results found for &ldquo;{searchQuery}&rdquo;</p>
                   <p className="text-caption text-text-secondary mt-1">
-                    Try searching for &ldquo;Interview&rdquo;, &ldquo;Coding&rdquo;, or &ldquo;DSA&rdquo;
+                    Try searching for &ldquo;Interview&rdquo;, &ldquo;Coding&rdquo;, or &ldquo;Resume&rdquo;
                   </p>
                 </div>
               )}

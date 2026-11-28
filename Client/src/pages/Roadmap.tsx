@@ -24,7 +24,6 @@ import {
   Sliders,
   ChevronDown,
   ChevronUp,
-  Brain,
   Layers,
   ArrowRight,
   ShieldCheck,
@@ -100,7 +99,7 @@ const categoryStyles: Record<string, string> = {
   Database: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
   DevOps: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
   Technical: 'bg-primary/10 text-primary border-primary/20',
-  HR: 'bg-pink-500/10 text-pink-600 dark:text-pink-400 border-pink-500/20',
+  HR: 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20',
 };
 
 const arenaConfig: Record<string, { label: string; icon: React.ReactNode; link: string; color: string }> = {
@@ -109,12 +108,6 @@ const arenaConfig: Record<string, { label: string; icon: React.ReactNode; link: 
     icon: <Code className="h-3.5 w-3.5" />,
     link: '/coding',
     color: 'text-cyan border-cyan/30 hover:bg-cyan/10',
-  },
-  questions: {
-    label: 'Practice in Question Bank',
-    icon: <Brain className="h-3.5 w-3.5" />,
-    link: '/questions',
-    color: 'text-primary border-primary/30 hover:bg-primary/10',
   },
   interview: {
     label: 'Launch AI Mock Interview',
@@ -437,7 +430,7 @@ const Roadmap: React.FC = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 text-caption">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-caption">
               <div className="bg-surface-soft p-2.5 rounded-lg border border-border">
                 <span className="text-text-muted block">Resume Status</span>
                 {roadmap.evidenceSnapshot?.resumeScore ? (
@@ -463,13 +456,6 @@ const Roadmap: React.FC = () => {
                 <span className="text-text-muted block">Coding Arena</span>
                 <span className="font-semibold text-text-primary">
                   {roadmap.evidenceSnapshot?.codingSolved || 0} problems solved
-                </span>
-              </div>
-
-              <div className="bg-surface-soft p-2.5 rounded-lg border border-border">
-                <span className="text-text-muted block">Question Bank Drills</span>
-                <span className="font-semibold text-text-primary">
-                  {roadmap.evidenceSnapshot?.practiceQuestionsAttempted || 0} questions attempted
                 </span>
               </div>
             </div>

@@ -8,48 +8,48 @@
 
 :root,
 [data-theme="dark"] {
-  /* Surfaces — Main deep obsidian canvas & slate cards */
-  --background: #0B0F19;
+  /* Surfaces — Deep tech obsidian canvas & elevated slate cards */
+  --background: #090D16;
   --surface: #111827;
-  --surface-soft: #1E293B;
+  --surface-soft: #172033;
   --surface-hover: #1E293B;
   --surface-elevated: #1E293B;
 
-  /* Typography — Crisp Alabaster heading & Cool Slate Grey body */
+  /* Typography — High-contrast alabaster heading & cool slate body */
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --text-muted: #8B9AB0;
   --heading: #F8FAFC;
   --body: #94A3B8;
 
-  /* Borders — Subtle card border & active outline */
+  /* Borders — Crisp slate card borders & active tech blue outline */
   --border: #1E293B;
   --border-strong: #334155;
-  --border-focus: #6366F1;
-  --border-active: #6366F1;
+  --border-focus: #3B82F6;
+  --border-active: #3B82F6;
 
-  /* Brand — Electric Indigo & Cyber Violet */
-  --primary: #6366F1;
-  --primary-hover: #818CF8;
-  --accent: #8B5CF6;
+  /* Brand — Electric Tech Blue & Sky Cyan */
+  --primary: #3B82F6;
+  --primary-hover: #60A5FA;
+  --accent: #0EA5E9;
   --cyan: #06B6D4;
-  --purple: #8B5CF6;
+  --purple: #0284C7;
 
-  /* Semantic — Emerald electric & Amber warning */
+  /* Semantic — Emerald live & Amber warning */
   --electric: #10B981;
   --success: #10B981;
   --warning: #F59E0B;
   --error: #EF4444;
-  --info: #06B6D4;
+  --info: #0EA5E9;
 
   /* AI Card */
   --ai-bg: #111827;
   --ai-border: #1E293B;
-  --ai-text: #818CF8;
+  --ai-text: #38BDF8;
 
   /* Readiness */
   --readiness-excellent: #10B981;
-  --readiness-good: #6366F1;
+  --readiness-good: #3B82F6;
   --readiness-moderate: #F59E0B;
   --readiness-weak: #F97316;
   --readiness-critical: #EF4444;
@@ -58,62 +58,63 @@
   --shadow-color: 222 47% 3%;
 
   /* Scrollbar */
-  --scrollbar-bg: #0B0F19;
+  --scrollbar-bg: #090D16;
   --scrollbar-thumb: #1E293B;
 
   /* Coding workspace (always dark) */
-  --editor-bg: #0B0F19;
+  --editor-bg: #090D16;
   --editor-text: #E2E8F0;
   --editor-border: #1E293B;
 
   /* Micro-interactions */
-  --hover-lift-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.6);
-  --card-shimmer: rgba(99, 102, 241, 0.08);
+  --hover-lift-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.65);
+  --card-shimmer: rgba(59, 130, 246, 0.08);
+  --cursor-glow: rgba(59, 130, 246, 0.12);
 }
 
 [data-theme="light"] {
-  /* Surfaces — Pure white card surface on cool light background */
+  /* Surfaces — Crisp white cards on cool slate-neutral background */
   --background: #F1F5F9;
   --surface: #FFFFFF;
   --surface-soft: #F8FAFC;
-  --surface-hover: #F8FAFC;
+  --surface-hover: #F1F5F9;
   --surface-elevated: #FFFFFF;
 
-  /* Typography — Deep Charcoal heading & Slate Grey body */
+  /* Typography — Deep slate headings & WCAG AA body contrast */
   --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
+  --text-secondary: #334155;
+  --text-muted: #475569;
   --heading: #0F172A;
-  --body: #475569;
+  --body: #334155;
 
-  /* Borders — Soft Steel border & active outline */
+  /* Borders — Clean steel hairline & active cobalt outline */
   --border: #E2E8F0;
   --border-strong: #CBD5E1;
-  --border-focus: #4F46E5;
-  --border-active: #4F46E5;
+  --border-focus: #2563EB;
+  --border-active: #2563EB;
 
-  /* Brand — Royal Indigo & Vivid Violet */
-  --primary: #4F46E5;
-  --primary-hover: #4338CA;
-  --accent: #7C3AED;
+  /* Brand — Royal Tech Blue & Ocean Cyan */
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --accent: #0284C7;
   --cyan: #0891B2;
-  --purple: #7C3AED;
+  --purple: #0369A1;
 
-  /* Semantic — Emerald electric & Warm Amber warning */
-  --electric: #10B981;
-  --success: #10B981;
+  /* Semantic — Deep emerald & warm amber */
+  --electric: #059669;
+  --success: #059669;
   --warning: #D97706;
   --error: #DC2626;
-  --info: #0891B2;
+  --info: #0284C7;
 
   /* AI Card */
   --ai-bg: #F8FAFC;
   --ai-border: #E2E8F0;
-  --ai-text: #4F46E5;
+  --ai-text: #2563EB;
 
   /* Readiness */
-  --readiness-excellent: #10B981;
-  --readiness-good: #4F46E5;
+  --readiness-excellent: #059669;
+  --readiness-good: #2563EB;
   --readiness-moderate: #D97706;
   --readiness-weak: #EA580C;
   --readiness-critical: #DC2626;
@@ -132,7 +133,8 @@
 
   /* Micro-interactions */
   --hover-lift-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.12);
-  --card-shimmer: rgba(79, 70, 229, 0.05);
+  --card-shimmer: rgba(37, 99, 235, 0.05);
+  --cursor-glow: rgba(37, 99, 235, 0.08);
 }
 
 /* Reduced motion accessibility */
@@ -212,20 +214,20 @@
 
 @layer components {
 
-  /* Brand color utility — Indigo to Cyber Violet gradient */
+  /* Brand color utility — Tech Blue to Sky Cyan gradient */
   .artem-gradient {
     background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
   }
 
   .artem-gradient-text {
-    background: linear-gradient(135deg, #818CF8 0%, #06B6D4 100%);
+    background: linear-gradient(135deg, #60A5FA 0%, #22D3EE 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
   [data-theme="light"] .artem-gradient-text {
-    background: linear-gradient(135deg, #4F46E5 0%, #0891B2 100%);
+    background: linear-gradient(135deg, #2563EB 0%, #0891B2 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -233,7 +235,14 @@
 
   /* Static high-contrast brand text */
   .artem-gradient-text-animated {
-    background: linear-gradient(135deg, #818CF8 0%, #06B6D4 100%);
+    background: linear-gradient(135deg, #60A5FA 0%, #22D3EE 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  [data-theme="light"] .artem-gradient-text-animated {
+    background: linear-gradient(135deg, #2563EB 0%, #0891B2 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -255,12 +264,12 @@
 
   /* AI glow effect */
   .ai-glow {
-    box-shadow: 0 0 20px -5px rgba(99, 102, 241, 0.15),
+    box-shadow: 0 0 20px -5px rgba(37, 99, 235, 0.15),
       0 0 40px -10px rgba(6, 182, 212, 0.1);
   }
 
   [data-theme="dark"] .ai-glow {
-    box-shadow: 0 0 20px -5px rgba(99, 102, 241, 0.25),
+    box-shadow: 0 0 20px -5px rgba(59, 130, 246, 0.25),
       0 0 40px -10px rgba(6, 182, 212, 0.15);
   }
 
@@ -1279,7 +1288,7 @@
 
 .landing-root {
   position: relative;
-  background: #050a18;
+  background: #090d16;
   color: #f8fafc;
   min-height: 100vh;
   overflow-x: hidden;
@@ -1292,8 +1301,8 @@
   pointer-events: none;
   z-index: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 70% 50% at 50% 30%, black 20%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 70% 50% at 50% 30%, black 20%, transparent 100%);
@@ -1301,24 +1310,24 @@
 
 /* Navbar */
 .landing-nav {
-  background: rgba(5, 10, 24, 0.6);
+  background: rgba(9, 13, 22, 0.65);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   transition: background-color 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
 }
 
 .landing-nav-scrolled {
-  background: rgba(5, 10, 24, 0.85);
+  background: rgba(9, 13, 22, 0.88);
   border-bottom-color: rgba(255, 255, 255, 0.08);
   box-shadow: 0 4px 30px -4px rgba(0, 0, 0, 0.4);
 }
 
 .landing-mobile-menu {
-  background: rgba(8, 14, 30, 0.95);
+  background: rgba(17, 24, 39, 0.96);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   overflow: hidden;
 }
 

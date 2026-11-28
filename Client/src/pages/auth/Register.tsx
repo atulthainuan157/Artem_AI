@@ -51,7 +51,7 @@ const Register: React.FC = () => {
       <div className="w-full max-w-sm relative z-10">
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2.5 mb-6 group">
-            <img src={artemLogo} alt="Artem" className="w-10 h-10 rounded-xl object-contain shadow-lg shadow-violet-500/20 group-hover:shadow-violet-500/30 transition-shadow duration-300" />
+            <img src={artemLogo} alt="Artem" className="w-10 h-10 rounded-xl object-contain shadow-lg shadow-blue-500/20 group-hover:shadow-blue-500/30 transition-shadow duration-300" />
             <span className="text-heading-1 font-bold artem-gradient-text-animated">Artem</span>
           </div>
           <h1 className="text-heading-2 text-text-primary">Create your account</h1>
