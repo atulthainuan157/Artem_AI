@@ -1040,6 +1040,7 @@ const Coding: React.FC = () => {
 
         {/* RIGHT: Editor panel (always dark) */}
         <div
+          data-theme="dark"
           className={cn(
             'flex-col min-w-0',
             mobilePane === 'editor' ? 'flex w-full' : 'hidden',

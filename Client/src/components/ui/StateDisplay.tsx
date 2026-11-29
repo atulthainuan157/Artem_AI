@@ -74,7 +74,7 @@ const scoreAccentStyles: Record<
   cobalt: {
     bar: 'bg-gradient-to-r from-cobalt to-accent',
     iconBox: 'bg-cobalt/15 text-accent border-cobalt/35',
-    valueCls: 'text-gradient-cobalt-cyan',
+    valueCls: 'text-accent',
   },
   cyan: {
     bar: 'bg-gradient-to-r from-cyan to-teal',
@@ -84,12 +84,12 @@ const scoreAccentStyles: Record<
   emerald: {
     bar: 'bg-gradient-to-r from-emerald to-lime-accent',
     iconBox: 'bg-emerald/15 text-emerald border-emerald/35',
-    valueCls: 'text-gradient-lime-emerald',
+    valueCls: 'text-emerald',
   },
   amber: {
     bar: 'bg-gradient-to-r from-amber-accent to-coral',
     iconBox: 'bg-amber-accent/15 text-amber-accent border-amber-accent/35',
-    valueCls: 'text-gradient-amber-coral',
+    valueCls: 'text-amber-accent',
   },
   coral: {
     bar: 'bg-gradient-to-r from-coral to-amber-accent',

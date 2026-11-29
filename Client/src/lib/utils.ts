@@ -1,8 +1,51 @@
 import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
+
+const customTwMerge = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      'font-size': [
+        {
+          text: [
+            'hero',
+            'display',
+            'stat',
+            'heading-1',
+            'heading-2',
+            'heading-3',
+            'body-lg',
+            'body',
+            'body-sm',
+            'caption',
+          ],
+        },
+      ],
+      'font-family': [
+        {
+          font: ['sans', 'display', 'syne', 'serif', 'mono'],
+        },
+      ],
+      rounded: [{ rounded: ['xs'] }],
+      shadow: [
+        {
+          shadow: [
+            'soft',
+            'card',
+            'card-hover',
+            'elevated',
+            'modal',
+            'glow-sm',
+            'glow-subtle',
+            'glow-primary',
+          ],
+        },
+      ],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+  return customTwMerge(clsx(inputs));
 }
 
 export function formatScore(score: number): string {

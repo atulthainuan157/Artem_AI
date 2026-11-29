@@ -71,7 +71,7 @@ export const VoiceInterviewReport: React.FC<VoiceInterviewReportProps> = ({
             <h1 className="text-display font-bold text-text-primary tracking-tight">
               Performance Evaluation Report
             </h1>
-            <p className="text-body-md text-text-secondary">
+            <p className="text-body text-text-secondary">
               Role: <span className="font-semibold text-text-primary">{interviewDetails?.targetRole || 'Software Engineer'}</span> • Level: <span className="font-semibold text-text-primary">{interviewDetails?.difficulty || 'Intermediate'}</span> • Type: <span className="font-semibold text-text-primary">{interviewDetails?.type || 'Technical'}</span>
             </p>
           </div>
@@ -113,7 +113,7 @@ export const VoiceInterviewReport: React.FC<VoiceInterviewReportProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-body-sm font-semibold text-text-primary">{dim.label}</span>
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-surface-dark border border-border text-text-muted">
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-surface-soft border border-border text-text-muted">
                     Weight {dim.weight}
                   </span>
                 </div>
@@ -224,7 +224,7 @@ export const VoiceInterviewReport: React.FC<VoiceInterviewReportProps> = ({
                   </button>
 
                   {isExpanded && (
-                    <div className="p-4 pt-1 border-t border-border/40 bg-surface-dark/40 space-y-2 text-body-sm">
+                    <div className="p-4 pt-1 border-t border-border/40 bg-surface-soft/60 space-y-2 text-body-sm">
                       <div>
                         <span className="text-[11px] uppercase tracking-wider font-semibold text-text-muted block">
                           Your Spoken Answer Summary

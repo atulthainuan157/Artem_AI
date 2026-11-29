@@ -99,8 +99,8 @@ const Dialog: React.FC<DialogProps> = ({
         <button
           onClick={() => { onConfirm(); onClose(); }}
           className={cn(
-            'h-10 px-4 text-body font-medium text-white rounded-lg transition-colors',
-            variant === 'danger' ? 'bg-error hover:bg-error/90' : 'bg-primary hover:bg-primary-hover',
+            'h-10 px-4 text-body font-medium rounded-lg transition-colors text-white',
+            variant === 'danger' ? 'bg-[#DC2626] hover:bg-[#B91C1C]' : 'bg-primary hover:bg-primary-hover',
           )}
         >
           {confirmText}

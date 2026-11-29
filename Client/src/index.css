@@ -8,6 +8,7 @@
 
 :root,
 [data-theme="dark"] {
+  color-scheme: dark;
   /* Surfaces — Matte warm charcoal-black canvas & architectural dark surfaces */
   --background: #111110;
   --background-rgb: 17 17 16;
@@ -23,12 +24,12 @@
   /* Typography — Editorial off-white ink & warm stone neutrals */
   --text-primary: #F2F1EC;
   --text-primary-rgb: 242 241 236;
-  --text-secondary: #A1A09A;
-  --text-secondary-rgb: 161 160 154;
-  --text-muted: #84827B;
-  --text-muted-rgb: 132 130 123;
+  --text-secondary: #B5B3AC;
+  --text-secondary-rgb: 181 179 172;
+  --text-muted: #98968E;
+  --text-muted-rgb: 152 150 142;
   --heading: #F2F1EC;
-  --body: #A1A09A;
+  --body: #B5B3AC;
 
   /* Borders — Crisp hairline rules & cobalt focus ring */
   --border: #282825;
@@ -65,8 +66,8 @@
   /* Semantic — Emerald live & Warm amber */
   --electric: #34D399;
   --electric-rgb: 52 211 153;
-  --success: #D4F379;
-  --success-rgb: 212 243 121;
+  --success: #34D399;
+  --success-rgb: 52 211 153;
   --warning: #FBBF24;
   --warning-rgb: 251 191 36;
   --error: #F87171;
@@ -108,6 +109,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   /* Surfaces — Warm editorial paper off-white & crisp white cards */
   --background: #F6F5F0;
   --background-rgb: 246 245 240;
@@ -125,8 +127,8 @@
   --text-primary-rgb: 17 17 16;
   --text-secondary: #3E3D38;
   --text-secondary-rgb: 62 61 56;
-  --text-muted: #5A5851;
-  --text-muted-rgb: 90 88 81;
+  --text-muted: #525049;
+  --text-muted-rgb: 82 80 73;
   --heading: #111110;
   --body: #3E3D38;
 
@@ -242,6 +244,23 @@
     @apply bg-background text-text-primary;
     min-height: 100vh;
     transition: background-color 300ms ease, color 300ms ease;
+  }
+
+  select option {
+    background-color: var(--surface);
+    color: var(--text-primary);
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: var(--text-primary) !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--surface) inset !important;
+    box-shadow: 0 0 0 1000px var(--surface) inset !important;
+    transition: background-color 9999s ease-out 0s;
+    caret-color: var(--text-primary);
   }
 
   /* Focus visible for accessibility */
@@ -1388,38 +1407,51 @@
 }
 
 /* Vibrant multi-color tech gradients (no purple/violet) */
-.text-gradient-cobalt-cyan {
-  background: linear-gradient(120deg, var(--accent) 0%, var(--cyan) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
+@layer utilities {
+  .text-gradient-cobalt-cyan {
+    color: var(--accent);
+    background: linear-gradient(120deg, var(--accent) 0%, var(--cyan) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 
-.text-gradient-lime-emerald {
-  background: linear-gradient(120deg, var(--lime) 0%, var(--emerald) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
+  .text-gradient-lime-emerald {
+    color: var(--emerald);
+    background: linear-gradient(120deg, var(--lime) 0%, var(--emerald) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 
-.text-gradient-amber-coral {
-  background: linear-gradient(120deg, var(--amber) 0%, var(--coral) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
+  .text-gradient-amber-coral {
+    color: var(--amber);
+    background: linear-gradient(120deg, var(--amber) 0%, var(--coral) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 
-.text-gradient-spectrum {
-  background: linear-gradient(
-    110deg,
-    var(--accent) 0%,
-    var(--cyan) 34%,
-    var(--lime) 68%,
-    var(--amber) 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  .text-gradient-spectrum {
+    color: var(--accent);
+    background: linear-gradient(
+      110deg,
+      var(--accent) 0%,
+      var(--cyan) 34%,
+      var(--lime) 68%,
+      var(--amber) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .text-gradient-cobalt-cyan > *,
+  .text-gradient-lime-emerald > *,
+  .text-gradient-amber-coral > *,
+  .text-gradient-spectrum > * {
+    -webkit-text-fill-color: currentColor;
+  }
 }
 
 /* Outlined display numerals — crisp in both dark and light themes */

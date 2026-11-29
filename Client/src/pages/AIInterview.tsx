@@ -132,7 +132,7 @@ const AIInterview: React.FC = () => {
             </div>
             <div className="sm:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4">
               <div className="flex items-start gap-3.5">
-                <div className="relative p-3 rounded-md bg-gradient-to-br from-cobalt to-cyan text-white shrink-0">
+                <div className="relative p-3 rounded-md bg-gradient-to-br from-cobalt to-[#0E5CE6] text-white shrink-0">
                   <Mic className="w-5 h-5" />
                   <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald ring-2 ring-surface" />
                 </div>
@@ -166,7 +166,7 @@ const AIInterview: React.FC = () => {
 
                 <Link
                   to="/ai-interview/live"
-                  className="px-5 py-2.5 rounded-md bg-gradient-to-r from-cobalt to-cyan text-white hover:opacity-95 text-body-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity shrink-0"
+                  className="px-5 py-2.5 rounded-md bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white hover:opacity-95 text-body-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity shrink-0"
                 >
                   <Mic className="w-4 h-4" />
                   <span>Launch Voice Mode</span>

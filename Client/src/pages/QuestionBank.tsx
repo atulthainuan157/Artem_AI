@@ -360,7 +360,7 @@ const QuestionBank: React.FC = () => {
                 <Button
                   variant="primary"
                   size="sm"
-                  className="bg-gradient-to-r from-cobalt to-cyan border-0 hover:opacity-95"
+                  className="bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white border-0 hover:opacity-95"
                   leftIcon={<PenLine className="h-3.5 w-3.5" />}
                 >
                   Write &amp; Evaluate in Practice
@@ -630,7 +630,7 @@ const QuestionBank: React.FC = () => {
         <Link to="/practice" className="shrink-0">
           <Button
             variant="primary"
-            className="bg-gradient-to-r from-cobalt to-cyan text-white border-0 font-semibold hover:opacity-95"
+            className="bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white border-0 font-semibold hover:opacity-95"
             leftIcon={<PenLine className="h-4 w-4 text-lime-accent" />}
           >
             Open AI Writing Practice
@@ -689,7 +689,7 @@ const QuestionBank: React.FC = () => {
                         </span>
                       </div>
 
-                      <h3 className="font-display text-heading-3 font-bold text-text-primary mb-1 group-hover:text-gradient-spectrum transition-colors">
+                      <h3 className="font-display text-heading-3 font-bold text-text-primary mb-1 group-hover:text-accent transition-colors">
                         {sub.name}
                       </h3>
                       <p className="text-body-sm text-text-secondary leading-relaxed">

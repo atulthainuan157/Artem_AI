@@ -186,7 +186,7 @@ export const InterviewerAvatar: React.FC<InterviewerAvatarProps> = ({
           )}
         >
           {/* Avatar Image */}
-          <div className="w-full h-full rounded-full overflow-hidden relative bg-surface-dark border border-white/10">
+          <div className="w-full h-full rounded-full overflow-hidden relative bg-surface-elevated border border-border">
             <img
               src="/interviewer_avatar.jpg"
               alt={interviewerName}

@@ -20,7 +20,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       ghost:
         'text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-transparent',
       danger:
-        'bg-error text-white hover:opacity-90 border border-transparent',
+        'bg-[#DC2626] hover:bg-[#B91C1C] active:bg-[#991B1B] text-white border border-[#DC2626] shadow-soft',
       gradient:
         'bg-text-primary text-background hover:opacity-90 border border-text-primary font-semibold',
       outline:
@@ -40,9 +40,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           'inline-flex items-center justify-center font-medium transition-all duration-200 ease-spring',
           'hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-          'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:transform-none select-none',
-          variants[variant],
+          'disabled:opacity-65 disabled:cursor-not-allowed disabled:pointer-events-none disabled:transform-none select-none',
           sizes[size],
+          variants[variant],
           className,
         )}
         disabled={disabled || isLoading}

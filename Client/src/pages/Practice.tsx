@@ -331,7 +331,7 @@ const Practice: React.FC = () => {
               <Button
                 variant="primary"
                 size="sm"
-                className="bg-gradient-to-r from-cobalt to-cyan border-0 hover:opacity-95"
+                className="bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white border-0 hover:opacity-95"
                 leftIcon={<Sparkles className="h-4 w-4 text-lime-accent" />}
               >
                 Live Voice Round
@@ -497,7 +497,7 @@ const Practice: React.FC = () => {
                         type="submit"
                         variant="primary"
                         size="md"
-                        className="bg-gradient-to-r from-cobalt to-cyan border-0 hover:opacity-95"
+                        className="bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white border-0 hover:opacity-95"
                         isLoading={practiceMutation.isPending}
                         disabled={!practiceAnswer.trim()}
                         leftIcon={<Send className="h-4 w-4" />}
@@ -526,8 +526,8 @@ const Practice: React.FC = () => {
                             </p>
                           </div>
                         </div>
-                        <span className="font-display text-heading-1 font-bold text-gradient-lime-emerald">
-                          {practiceEvaluation.overallScore}
+                        <span className="font-display text-heading-1 font-bold">
+                          <span className="text-gradient-lime-emerald">{practiceEvaluation.overallScore}</span>
                           <span className="text-body-sm font-normal text-text-muted">/100</span>
                         </span>
                       </div>
@@ -691,7 +691,7 @@ const Practice: React.FC = () => {
           <Link to="/ai-interview" className="hidden sm:inline-flex">
             <Button
               variant="primary"
-              className="bg-gradient-to-r from-cobalt to-cyan border-0 hover:opacity-95"
+              className="bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white border-0 hover:opacity-95"
               leftIcon={<Sparkles className="h-4 w-4 text-lime-accent" />}
             >
               Quick AI Interview
@@ -726,7 +726,7 @@ const Practice: React.FC = () => {
                     </div>
                     <ChevronRight className="h-4 w-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition-all" />
                   </div>
-                  <h3 className="font-display text-heading-3 text-text-primary mb-1 group-hover:text-gradient-spectrum transition-colors">
+                  <h3 className="font-display text-heading-3 text-text-primary mb-1 group-hover:text-accent transition-colors">
                     {cat.name}
                   </h3>
                   <p className="text-body-sm text-text-secondary mb-4">

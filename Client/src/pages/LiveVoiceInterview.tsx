@@ -187,7 +187,7 @@ export const LiveVoiceInterview: React.FC = () => {
           <div>
             <div className="flex items-center gap-2.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <h1 className="text-body-md font-bold text-text-primary tracking-tight">
+              <h1 className="text-body font-bold text-text-primary tracking-tight">
                 Live AI Technical Interview
               </h1>
               <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-primary/20 text-primary border border-primary/30">
@@ -310,7 +310,7 @@ export const LiveVoiceInterview: React.FC = () => {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-body-md font-bold text-text-primary">
+                  <h3 className="text-body font-bold text-text-primary">
                     Connection Unavailable
                   </h3>
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-error/15 text-error border border-error/30">
@@ -602,7 +602,7 @@ export const LiveVoiceInterview: React.FC = () => {
                 <Button
                   variant="primary"
                   onClick={handleStartSession}
-                  className="rounded-xl px-8 py-3 text-body-md font-bold flex items-center gap-2 shadow-[0_0_30px_rgba(37,99,235,0.4)]"
+                  className="rounded-xl px-8 py-3 text-body font-bold flex items-center gap-2 shadow-[0_0_30px_rgba(37,99,235,0.4)]"
                 >
                   <Mic className="w-5 h-5" />
                   <span>Start Live Voice Interview</span>

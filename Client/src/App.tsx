@@ -43,7 +43,7 @@ const NotFound: React.FC = () => (
 const FullScreenLoader: React.FC = () => (
   <div className="min-h-screen flex flex-col items-center justify-center bg-background">
     <div className="flex items-center gap-2.5 mb-6 select-none">
-      <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-gradient-to-br from-cobalt to-cyan text-white font-display text-sm font-bold tracking-tight">
+      <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-gradient-to-br from-cobalt to-[#0E5CE6] text-white font-display text-sm font-bold tracking-tight">
         A
       </span>
       <span className="font-syne text-xl font-bold tracking-tight text-text-primary">

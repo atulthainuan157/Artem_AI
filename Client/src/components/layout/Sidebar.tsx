@@ -56,7 +56,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
           <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-cobalt via-cyan to-lime-accent" />
           {!isCollapsed && (
             <Link to="/dashboard" className="flex items-center gap-2.5 select-none">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-cobalt to-cyan text-white font-display text-sm font-bold tracking-tight">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-cobalt to-[#0E5CE6] text-white font-display text-sm font-bold tracking-tight">
                 A
               </span>
               <span className="font-syne text-lg font-bold tracking-tight text-text-primary">
@@ -66,7 +66,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
           )}
           {isCollapsed && (
             <Link to="/dashboard" className="flex items-center justify-center select-none" aria-label="Artem Dashboard">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-cobalt to-cyan text-white font-display text-sm font-bold tracking-tight">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-cobalt to-[#0E5CE6] text-white font-display text-sm font-bold tracking-tight">
                 A
               </span>
             </Link>
@@ -119,7 +119,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
                     )} />
                     {!isCollapsed && <span>{item.label}</span>}
                     {isActive && item.path === '/ai-interview' && !isCollapsed && (
-                      <span className="ml-auto inline-flex items-center gap-1 px-1.5 py-0.5 text-[0.625rem] font-mono uppercase font-semibold rounded bg-gradient-to-r from-cobalt to-cyan text-white">
+                      <span className="ml-auto inline-flex items-center gap-1 px-1.5 py-0.5 text-[0.625rem] font-mono uppercase font-semibold rounded bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white">
                         AI
                       </span>
                     )}
@@ -134,9 +134,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
         {!isCollapsed && (
           <div className="p-4 border-t border-border">
             <div className="p-3 rounded-md bg-gradient-to-br from-cobalt/15 via-surface-soft to-cyan/10 border border-cyan/30">
-              <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-gradient-cobalt-cyan font-semibold flex items-center gap-1.5">
+              <p className="text-[11px] font-mono uppercase tracking-[0.12em] font-semibold flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-lime-accent shrink-0" />
-                <span>AI Interview Prep</span>
+                <span className="text-gradient-cobalt-cyan">AI Interview Prep</span>
               </p>
               <p className="text-[0.6875rem] text-text-secondary mt-1">Voice rounds, code arena &amp; feedback</p>
             </div>

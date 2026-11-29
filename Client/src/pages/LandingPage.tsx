@@ -28,7 +28,7 @@ import { fadeUp, staggerContainer, transitions } from '@/lib/motion';
 export const ArtemWordmark: React.FC<{ size?: 'sm' | 'md' }> = ({ size = 'md' }) => (
   <span className="inline-flex items-center gap-2.5 select-none">
     <span
-      className={`inline-flex items-center justify-center rounded-md bg-gradient-to-br from-cobalt to-cyan text-white font-display font-bold tracking-tight ${
+      className={`inline-flex items-center justify-center rounded-md bg-gradient-to-br from-cobalt to-[#0E5CE6] text-white font-display font-bold tracking-tight ${
         size === 'sm' ? 'w-6 h-6 text-xs' : 'w-7 h-7 text-sm'
       }`}
     >
@@ -460,7 +460,7 @@ const Navbar: React.FC = () => {
 
           <Link
             to="/register"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-gradient-to-r from-cobalt to-cyan text-white font-semibold text-[13px] hover:opacity-95 transition-opacity"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white font-semibold text-[13px] hover:opacity-95 transition-opacity"
           >
             <span>Start practicing</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -610,7 +610,7 @@ export const LandingPage: React.FC = () => {
                 <div className="pt-2 flex flex-wrap items-center gap-6">
                   <Link
                     to="/register"
-                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-md bg-gradient-to-r from-cobalt to-cyan text-white font-semibold text-sm hover:opacity-95 transition-opacity interactive-lift"
+                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-md bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white font-semibold text-sm hover:opacity-95 transition-opacity interactive-lift"
                   >
                     <Sparkles className="w-4 h-4 text-[#D4F379]" />
                     <span>Start practicing</span>
@@ -830,7 +830,7 @@ export const LandingPage: React.FC = () => {
                           {mod.metric}
                         </span>
                       </div>
-                      <h3 className="font-display text-xl font-bold text-text-primary group-hover:text-gradient-cobalt-cyan transition-colors">
+                      <h3 className="font-display text-xl font-bold text-text-primary group-hover:text-cyan transition-colors">
                         {mod.title}
                       </h3>
                       <p className="text-sm text-text-secondary leading-relaxed">
@@ -887,7 +887,7 @@ export const LandingPage: React.FC = () => {
                         >
                           {tool.num}
                         </span>
-                        <span className="font-display text-2xl sm:text-[2rem] font-bold tracking-[-0.025em] text-text-primary group-hover:text-gradient-spectrum transition-colors">
+                        <span className="font-display text-2xl sm:text-[2rem] font-bold tracking-[-0.025em] text-text-primary group-hover:text-accent transition-colors">
                           {tool.title}
                         </span>
                       </div>

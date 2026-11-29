@@ -73,7 +73,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
 
   return (
     <>
-      <div className={cn('flex items-center justify-center gap-4 p-4 rounded-3xl bg-surface-dark/90 border border-border/60 backdrop-blur-xl shadow-2xl', className)}>
+      <div className={cn('flex items-center justify-center gap-4 p-4 rounded-3xl bg-surface-elevated/95 border border-border/60 backdrop-blur-xl shadow-2xl', className)}>
         {/* Repeat Question Button */}
         <button
           onClick={onRepeatQuestion}
@@ -174,7 +174,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="w-full max-w-md p-6 rounded-3xl bg-surface-dark border border-border/80 shadow-2xl"
+              className="w-full max-w-md p-6 rounded-3xl bg-surface-elevated border border-border/80 shadow-2xl"
             >
               <div className="flex items-center justify-between pb-3 border-b border-border/60">
                 <div className="flex items-center gap-2.5 text-rose-400">

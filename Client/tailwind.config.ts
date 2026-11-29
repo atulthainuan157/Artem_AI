@@ -14,8 +14,6 @@ const config: Config = {
         'text-primary': 'rgb(var(--text-primary-rgb) / <alpha-value>)',
         'text-secondary': 'rgb(var(--text-secondary-rgb) / <alpha-value>)',
         'text-muted': 'rgb(var(--text-muted-rgb) / <alpha-value>)',
-        heading: 'rgb(var(--text-primary-rgb) / <alpha-value>)',
-        body: 'rgb(var(--text-secondary-rgb) / <alpha-value>)',
         border: 'rgb(var(--border-rgb) / <alpha-value>)',
         'border-strong': 'rgb(var(--border-strong-rgb) / <alpha-value>)',
         'border-focus': 'rgb(var(--primary-rgb) / <alpha-value>)',

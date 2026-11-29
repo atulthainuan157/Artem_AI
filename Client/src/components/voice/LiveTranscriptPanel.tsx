@@ -47,7 +47,7 @@ export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
     state === 'completed';
 
   return (
-    <div className={cn('flex flex-col h-full rounded-3xl bg-surface-dark/95 border border-border/80 backdrop-blur-xl overflow-hidden shadow-2xl', className)}>
+    <div className={cn('flex flex-col h-full rounded-3xl bg-surface-elevated/95 border border-border/80 backdrop-blur-xl overflow-hidden shadow-2xl', className)}>
       {/* Panel Header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-border/60 bg-surface/30">
         <div className="flex items-center gap-2.5">
@@ -189,7 +189,7 @@ export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
             }
             disabled={isInputDisabled}
             className={cn(
-              'w-full pl-4 pr-12 py-3 rounded-2xl bg-surface-dark border border-border/70 text-text-primary text-body-sm',
+              'w-full pl-4 pr-12 py-3 rounded-2xl bg-surface border border-border/70 text-text-primary text-body-sm',
               'placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary',
               'transition-all disabled:opacity-50'
             )}

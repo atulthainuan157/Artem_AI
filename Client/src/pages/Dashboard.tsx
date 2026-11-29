@@ -214,7 +214,7 @@ const Dashboard: React.FC = () => {
                 <Button
                   variant="primary"
                   size="lg"
-                  className="bg-gradient-to-r from-cobalt to-cyan border-0 hover:opacity-95"
+                  className="bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white border-0 hover:opacity-95"
                   leftIcon={<Sparkles className="h-4 w-4 text-lime-accent" />}
                 >
                   Start AI Interview
