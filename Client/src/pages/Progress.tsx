@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import InterviewHistory from '@/components/InterviewHistory';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { cn, getReadinessClass } from '@/lib/utils';
@@ -35,7 +36,9 @@ function formatChartDate(dateStr: string | undefined, index: number, allDateBase
 }
 
 const Progress: React.FC = () => {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [params, setParams] = useSearchParams();
+  const activeTab = params.get('tab') || 'overview';
+  const setActiveTab = (tab: string) => setParams(tab === 'overview' ? {} : { tab });
   const [showReadinessModal, setShowReadinessModal] = useState(false);
 
   const { data: analyticsData, isLoading } = useQuery({
@@ -123,7 +126,7 @@ const Progress: React.FC = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-heading-1 text-text-primary">Progress & Analytics</h1>
+          <h1 className="workspace-heading text-text-primary">Progress &amp; <em>Analytics</em></h1>
           <p className="text-body text-text-secondary mt-1">
             Track your multi-factor improvement across mock interviews, coding, and readiness
           </p>
@@ -535,83 +538,7 @@ const Progress: React.FC = () => {
         </div>
       )}
 
-      {activeTab === 'interviews' && (
-        <div className="space-y-4">
-          {chronologicalInterviews.length > 0 ? (
-            [...chronologicalInterviews].reverse().map((interview: any, idx: number, arr: any[]) => {
-              const previousInTime = arr[idx + 1];
-              const diff = previousInTime ? (interview.score || 0) - (previousInTime.score || 0) : null;
-
-              return (
-                <Card key={interview._id} variant="interactive" padding="md">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className={cn(
-                        'w-12 h-12 rounded-xl flex items-center justify-center font-bold text-body-lg',
-                        getReadinessClass(interview.score),
-                        'bg-surface-soft',
-                      )}>
-                        {interview.score}
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-body font-medium text-text-primary">{interview.type} Interview</h3>
-                          {diff !== null ? (
-                            <span
-                              className={cn(
-                                'inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-caption font-semibold',
-                                diff > 0
-                                  ? 'bg-success/10 text-success'
-                                  : diff < 0
-                                    ? 'bg-error/10 text-error'
-                                    : 'bg-surface-soft text-text-muted',
-                              )}
-                            >
-                              {diff > 0 ? <TrendingUp className="h-3 w-3" /> : diff < 0 ? <TrendingDown className="h-3 w-3" /> : null}
-                              {diff > 0 ? `+${diff} pts (Increasing)` : diff < 0 ? `${diff} pts (Decreasing)` : '0 pts'}
-                            </span>
-                          ) : (
-                            <span className="text-caption text-text-muted bg-surface-soft px-2 py-0.5 rounded-md">
-                              Initial interview
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-body-sm text-text-secondary">
-                          {interview.difficulty || 'Standard'} • {interview.questionsCount || 0} questions evaluated
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right hidden sm:block">
-                      <p className="text-body-sm text-text-primary font-medium">
-                        {new Date(interview.createdAt).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })}
-                      </p>
-                      <p className="text-caption text-text-muted">
-                        {new Date(interview.createdAt).toLocaleTimeString('en-US', {
-                          hour: 'numeric',
-                          minute: '2-digit',
-                        })}
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              );
-            })
-          ) : (
-            <div className="text-center py-12 card-base rounded-lg border border-border space-y-3">
-              <p className="text-body text-text-secondary">No mock interviews completed yet.</p>
-              <Link to="/ai-interview">
-                <Button variant="gradient" size="md" leftIcon={<Sparkles className="h-4 w-4" />}>
-                  Start Your First Mock Interview
-                </Button>
-              </Link>
-            </div>
-          )}
-        </div>
-      )}
+      {activeTab === 'interviews' && <InterviewHistory />}
 
       {/* Job Readiness Score Breakdown Modal */}
       <Modal

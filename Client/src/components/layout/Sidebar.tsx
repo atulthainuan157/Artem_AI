@@ -1,11 +1,15 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard, BookOpen, Sparkles, Code2, FileText,
+<<<<<<< HEAD
   TrendingUp, Map, User, ChevronLeft, Menu,
+=======
+  Database, TrendingUp, Map, User, ChevronLeft,
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
 } from 'lucide-react';
-import artemLogo from '@/public/Artem_Cosmic_Archer_Logo.png';
+import Brand from '@/components/Brand';
 
 const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -41,7 +45,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed top-0 left-0 h-full bg-surface/95 backdrop-blur-xl border-r border-border z-50 flex flex-col transition-all duration-300 ease-smooth',
+          'fixed top-0 left-0 h-full bg-surface border-r border-border z-50 flex flex-col transition-all duration-300 ease-smooth',
           'lg:relative lg:translate-x-0',
           isOpen ? 'translate-x-0' : '-translate-x-full',
           isCollapsed ? 'lg:w-[72px]' : 'lg:w-sidebar',
@@ -53,17 +57,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
           'flex items-center h-16 border-b border-border px-4',
           isCollapsed ? 'justify-center' : 'justify-between',
         )}>
-          {!isCollapsed && (
-            <Link to="/dashboard" className="flex items-center gap-2.5">
-              <img src={artemLogo} alt="Artem" className="w-8 h-8 rounded-lg object-contain" />
-              <span className="text-heading-3 font-bold artem-gradient-text">Artem</span>
-            </Link>
-          )}
-          {isCollapsed && (
-            <Link to="/dashboard" className="flex items-center justify-center">
-              <img src={artemLogo} alt="Artem" className="w-8 h-8 rounded-lg object-contain" />
-            </Link>
-          )}
+          <Link to="/dashboard" aria-label="Artem dashboard"><Brand compact={isCollapsed} /></Link>
           <button
             onClick={onCollapse}
             className="hidden lg:flex p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft transition-colors"
@@ -111,11 +105,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
                       isActive ? 'text-primary' : 'group-hover:scale-110',
                     )} />
                     {!isCollapsed && <span>{item.label}</span>}
-                    {isActive && item.path === '/ai-interview' && !isCollapsed && (
-                      <span className="ml-auto px-1.5 py-0.5 text-[0.625rem] font-medium rounded artem-gradient text-white animate-pulse-soft">
-                        ✦ AI
-                      </span>
-                    )}
+
                   </Link>
                 </li>
               );
@@ -123,15 +113,6 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
           </ul>
         </nav>
 
-        {/* Bottom */}
-        {!isCollapsed && (
-          <div className="p-4 border-t border-border">
-            <div className="card-ai animated-gradient-border p-3 rounded-lg bg-ai-bg">
-              <p className="text-caption text-ai-text font-medium">✦ AI-Powered Prep</p>
-              <p className="text-[0.6875rem] text-text-muted mt-0.5">Smart interviews & feedback</p>
-            </div>
-          </div>
-        )}
       </aside>
     </>
   );

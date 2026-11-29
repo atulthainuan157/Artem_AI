@@ -1,7 +1,7 @@
-import React from 'react';
+import { ArrowUpRight, MessagesSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Mic } from 'lucide-react';
 
+<<<<<<< HEAD
 // Floating ambient particles for cosmic background
 const FloatingParticles: React.FC = () => (
   <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -148,3 +148,15 @@ const AIInterview: React.FC = () => {
 };
 
 export default AIInterview;
+=======
+export default function AIInterview() {
+  return <div className="interview-hub">
+    <header><span className="work-label">Interview preparation</span><h1>AI mock <em>interviews.</em></h1>
+      <p>Choose a role, set the difficulty, and practice answering technical or behavioral questions with an AI interviewer.</p></header>
+    <section className="interview-launch"><div><MessagesSquare size={30} aria-hidden="true" /><h2>Real-time voice interview</h2>
+      <p>Talk through your answers, follow the live transcript, and review feedback when the interview ends.</p></div>
+      <Link to="/ai-interview/live">Launch Voice Mode <ArrowUpRight size={17}/></Link></section>
+    <Link className="report-back mt-5" to="/progress?tab=interviews">View interview history <ArrowUpRight size={16} /></Link>
+  </div>;
+}
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)

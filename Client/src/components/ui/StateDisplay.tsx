@@ -13,7 +13,7 @@ interface EmptyStateProps {
 
 const EmptyState: React.FC<EmptyStateProps> = ({ icon, title, description, action, className }) => (
   <div className={cn('flex flex-col items-center justify-center py-16 px-4 text-center', className)}>
-    <div className="w-14 h-14 rounded-2xl bg-surface-soft flex items-center justify-center mb-4">
+    <div className="w-14 h-14 rounded-md bg-surface-soft flex items-center justify-center mb-4">
       {icon || <Inbox className="h-7 w-7 text-text-muted" />}
     </div>
     <h3 className="text-heading-3 text-text-primary mb-1.5">{title}</h3>
@@ -40,7 +40,7 @@ const ErrorState: React.FC<ErrorStateProps> = ({
   className,
 }) => (
   <div className={cn('flex flex-col items-center justify-center py-16 px-4 text-center', className)}>
-    <div className="w-14 h-14 rounded-2xl bg-error/10 flex items-center justify-center mb-4">
+    <div className="w-14 h-14 rounded-md bg-error/10 flex items-center justify-center mb-4">
       <AlertTriangle className="h-7 w-7 text-error" />
     </div>
     <h3 className="text-heading-3 text-text-primary mb-1.5">{title}</h3>
@@ -75,7 +75,7 @@ interface ScoreCardProps {
 }
 
 const ScoreCard: React.FC<ScoreCardProps> = ({ label, value, subtitle, icon, trend, className }) => (
-  <div className={cn('card-base p-5', className)}>
+  <div className={cn('score-cell card-base p-5', className)}>
     <div className="flex items-start justify-between mb-2">
       <span className="text-body-sm text-text-secondary">{label}</span>
       {icon && <span className="text-text-muted">{icon}</span>}

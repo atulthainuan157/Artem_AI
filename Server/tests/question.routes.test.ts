@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { ensureQuestionBank } from '../src/services/questionBank.js';
 import request from 'supertest';
 import app from '../src/app.js';
 import { Question, Progress } from '../src/models/index.js';
@@ -32,6 +33,19 @@ describe('Question Routes', () => {
     await Question.deleteMany({});
     await Progress.deleteMany({});
     vi.clearAllMocks();
+  });
+
+  it('restores missing catalog answers and preserves question identities and edited answers', async () => {
+    const title = 'Explain the difference between TCP and UDP';
+    const legacy = await Question.create({ title, description: 'Custom prompt', category: 'Computer Networks', topic: 'Protocols', difficulty: 'Easy' });
+    await Promise.all([ensureQuestionBank(), ensureQuestionBank()]);
+    const restored = await Question.findById(legacy._id);
+    expect(restored?.description).toBe('Custom prompt');
+    expect(restored?.answer).toContain('datagrams');
+    await Question.updateOne({ _id: legacy._id }, { answer: 'Editorial revision' });
+    await ensureQuestionBank();
+    expect(await Question.countDocuments()).toBe(12);
+    expect((await Question.findById(legacy._id))?.answer).toBe('Editorial revision');
   });
 
   it('GET /api/questions - should list questions with pagination', async () => {

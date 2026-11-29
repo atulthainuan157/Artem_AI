@@ -1,3 +1,4 @@
+import AuthLayout from '@/components/AuthLayout';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '@/components/ui/Button';
@@ -10,7 +11,7 @@ const ForgotPassword: React.FC = () => {
 
   if (sent) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <AuthLayout>
         <div className="w-full max-w-sm text-center">
           <div className="w-14 h-14 rounded-2xl bg-success/10 flex items-center justify-center mx-auto mb-4">
             <Mail className="h-7 w-7 text-success" />
@@ -23,12 +24,12 @@ const ForgotPassword: React.FC = () => {
             <ArrowLeft className="h-4 w-4" /> Back to sign in
           </Link>
         </div>
-      </div>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+    <AuthLayout>
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <h1 className="text-heading-2 text-text-primary">Reset your password</h1>
@@ -48,7 +49,7 @@ const ForgotPassword: React.FC = () => {
           </Link>
         </p>
       </div>
-    </div>
+    </AuthLayout>
   );
 };
 

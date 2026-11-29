@@ -10,11 +10,11 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, variant = 'default', padding = 'md', children, ...props }, ref) => {
     const variants = {
       default:
-        'bg-surface border border-border rounded-xl shadow-card transition-all duration-200 hover:border-border-strong hover:shadow-card-hover',
-      ai: 'card-ai ai-glow rounded-xl',
+        'bg-surface border border-border rounded-lg',
+      ai: 'card-ai rounded-lg',
       interactive:
-        'card-interactive rounded-xl transition-all duration-200 hover:border-border-strong hover:-translate-y-0.5 hover:shadow-card-hover active:translate-y-0 active:scale-[0.99]',
-      flat: 'bg-surface-soft border border-border/80 rounded-xl',
+        'bg-surface border border-border rounded-lg transition-colors hover:border-border-strong',
+      flat: 'bg-surface-soft border border-border rounded-lg',
     };
 
     const paddings = {
@@ -38,7 +38,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
 
 Card.displayName = 'Card';
 
-interface CardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {}
+type CardHeaderProps = React.HTMLAttributes<HTMLDivElement>;
 
 const CardHeader: React.FC<CardHeaderProps> = ({ className, children, ...props }) => (
   <div className={cn('flex items-center justify-between mb-4', className)} {...props}>
@@ -46,7 +46,7 @@ const CardHeader: React.FC<CardHeaderProps> = ({ className, children, ...props }
   </div>
 );
 
-interface CardTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {}
+type CardTitleProps = React.HTMLAttributes<HTMLHeadingElement>;
 
 const CardTitle: React.FC<CardTitleProps> = ({ className, children, ...props }) => (
   <h3 className={cn('text-heading-3 text-text-primary', className)} {...props}>

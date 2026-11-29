@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import AppLayout from '@/components/layout/AppLayout';
-import artemLogo from '@/public/Artem_Cosmic_Archer_Logo.png';
+import Brand from '@/components/Brand';
 import { Analytics } from "@vercel/analytics/react";
 
 // Pages (Lazy loaded for optimization)
@@ -10,6 +10,7 @@ const LandingPage = lazy(() => import('@/pages/LandingPage'));
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
 const Practice = lazy(() => import('@/pages/Practice'));
 const AIInterview = lazy(() => import('@/pages/AIInterview'));
+const InterviewReportPage = lazy(() => import('@/pages/InterviewReportPage'));
 const LiveVoiceInterview = lazy(() => import('@/pages/LiveVoiceInterview'));
 const Coding = lazy(() => import('@/pages/Coding'));
 const ResumeAnalyzer = lazy(() => import('@/pages/ResumeAnalyzer'));
@@ -30,8 +31,8 @@ const TermsConditions = lazy(() => import('@/pages/TermsConditions'));
 
 // 404
 const NotFound: React.FC = () => (
-  <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
-    <h1 className="text-display artem-gradient-text mb-2">404</h1>
+  <div className="min-h-screen bg-background flex flex-col items-center justify-center text-center">
+    <h1 className="workspace-heading artem-gradient-text mb-2">404</h1>
     <p className="text-body-lg text-text-secondary mb-6">Page not found</p>
     <a href="/" className="text-primary hover:text-primary-hover font-medium">
       Go Home
@@ -43,8 +44,7 @@ const NotFound: React.FC = () => (
 const FullScreenLoader: React.FC = () => (
   <div className="min-h-screen flex flex-col items-center justify-center bg-background">
     <div className="flex items-center gap-3 mb-6">
-      <img src={artemLogo} alt="Artem" className="w-10 h-10 rounded-xl object-contain" />
-      <span className="text-heading-1 font-bold artem-gradient-text">Artem</span>
+      <Brand />
     </div>
     <div className="animate-spin rounded-full h-8 w-8 border-2 border-transparent border-t-primary border-b-primary" />
   </div>
@@ -156,6 +156,7 @@ const App: React.FC = () => {
         <Route path="/verify-email" element={<VerifyEmail />} />
 
         {/* Dedicated Live Real-Time Voice Interview Experience */}
+        <Route path="/ai-interview/reports/:id" element={<ProtectedRoute><InterviewReportPage /></ProtectedRoute>} />
         <Route path="/ai-interview/live" element={<ProtectedRoute><LiveVoiceInterview /></ProtectedRoute>} />
 
         {/* App routes: protected */}

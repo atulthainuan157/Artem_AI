@@ -94,6 +94,7 @@ const Dashboard: React.FC = () => {
 
     return {
       id: interview._id,
+      finished: ['completed', 'incomplete', 'abandoned'].includes(interview.status),
       type: 'interview' as const,
       title: `${interview.type} Interview: ${interview.difficulty || 'Standard'}`,
       score: isIncomplete ? 0 : scoreVal,
@@ -178,12 +179,11 @@ const Dashboard: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Greeting + CTA */}
         <div className="lg:col-span-2">
-          <Card padding="lg" className="h-full flex flex-col justify-between">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <Card padding="lg" className="dashboard-intro h-full flex flex-col justify-between">
+            <div className="flex flex-col items-start gap-5">
               <div>
-                <h2 className="text-heading-1 text-text-primary mb-1">
-                  Welcome back, <span className="artem-gradient-text">{user?.name?.split(' ')[0] || 'there'}</span>
-                </h2>
+                <span className="work-label">Preparation overview</span>
+                <h1 className="welcome-heading">Welcome back, <em>{user?.name?.split(' ')[0] || 'there'}.</em></h1>
                 <p className="text-body text-text-secondary leading-relaxed">
                   {hasInterviews ? (
                     <>
@@ -196,7 +196,11 @@ const Dashboard: React.FC = () => {
                       {analytics.interviewsCompleted} completed session{analytics.interviewsCompleted > 1 ? 's' : ''}.
                     </>
                   ) : (
+<<<<<<< HEAD
                     'Start your interview prep by simulating an AI interview or solving coding challenges.'
+=======
+                    'Start a mock interview or choose a topic from the question bank.'
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
                   )}
                 </p>
               </div>
@@ -209,7 +213,7 @@ const Dashboard: React.FC = () => {
 
             {/* Preparation Milestone Progress Bar */}
             <div className="mt-5 pt-4 border-t border-border">
-              <div className="flex items-center justify-between text-caption mb-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-caption mb-1.5">
                 <span className="font-medium text-text-secondary">
                   Preparation Progress: <strong className="text-text-primary">{prepProgress}%</strong> of target milestones
                 </span>
@@ -258,7 +262,17 @@ const Dashboard: React.FC = () => {
       </div>
 
       {/* Metric Cards with Disambiguated Labels */}
+<<<<<<< HEAD
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+=======
+      <div className="metric-strip grid grid-cols-2 lg:grid-cols-4">
+        <ScoreCard
+          label="Question Bank Practice"
+          value={<AnimatedNumber value={analytics.practiceQuestionsAttempted ?? analytics.questionsAttempted ?? 0} />}
+          subtitle="Self-paced topic drills"
+          icon={<BookOpen className="h-4 w-4" />}
+        />
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
         <ScoreCard
           label="Mock Interviews"
           value={<AnimatedNumber value={analytics.interviewsCompleted || 0} />}
@@ -446,7 +460,9 @@ const Dashboard: React.FC = () => {
                     {activityIcons[activity.type] || <MessageSquare className="h-4 w-4" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-body-sm font-medium text-text-primary truncate">{activity.title}</p>
+                    {activity.finished
+                      ? <Link className="text-body-sm font-medium text-primary hover:underline" to={`/ai-interview/reports/${activity.id}`}>{activity.title} · View report</Link>
+                      : <p className="text-body-sm font-medium text-text-primary truncate">{activity.title}</p>}
                     <p className="text-caption text-text-muted">{formatTimeAgo(activity.date)}</p>
                   </div>
                   {activity.status === 'incomplete' ? (

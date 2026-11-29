@@ -50,11 +50,11 @@ export const clearAuthTokens = () => {
 
 /**
  * Resolves the base URL for API requests.
- * Uses VITE_API_URL or VITE_API_BASE_URL if set, falling back to '/api'.
+ * The development server proxies same-origin API requests. Published builds use the configured API URL.
  */
 export const getApiBaseUrl = (): string => {
   const envUrl = (import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || '').trim();
-  if (!envUrl) {
+  if (import.meta.env.DEV || !envUrl) {
     return '/api';
   }
   const clean = envUrl.replace(/\/+$/, '');
@@ -70,7 +70,7 @@ export const getAssetUrl = (assetPath?: string | null): string => {
     return assetPath;
   }
   const envUrl = (import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || '').trim();
-  if (envUrl) {
+  if (!import.meta.env.DEV && envUrl) {
     const origin = envUrl.replace(/\/api\/?$/, '').replace(/\/+$/, '');
     const cleanPath = assetPath.startsWith('/') ? assetPath : `/${assetPath}`;
     return `${origin}${cleanPath}`;

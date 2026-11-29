@@ -222,6 +222,8 @@ export function useGeminiLiveInterview() {
 
   // Fallback engine flag
   const useFallbackBridgeRef = useRef(false);
+  const systemEventRef = useRef<Promise<void>>(Promise.resolve());
+  const submittingRef = useRef(false);
 
   // Helper to append transcript message
   const appendTranscript = useCallback((speaker: 'interviewer' | 'candidate' | 'system', text: string, turnId?: string) => {
@@ -240,16 +242,22 @@ export function useGeminiLiveInterview() {
       return [...prev, entry];
     });
 
-    // Sync with backend if interview session is active
-    if (interviewIdRef.current) {
-      api.post(`/interviews/voice/${interviewIdRef.current}/events`, {
-        events: [{ speaker, text: text.trim(), turnId: entry.id, isFinal: true }],
-      }).catch((err) => console.warn('[Voice Interview] Failed to sync transcript event:', err));
+    // The start and message endpoints persist both speakers. Only UI notices use the event endpoint.
+    const activeId = interviewIdRef.current;
+    if (activeId && speaker === 'system') {
+      systemEventRef.current = systemEventRef.current.then(async () => {
+        await api.post(`/interviews/voice/${activeId}/events`, {
+          events: [{ speaker, text: entry.text, turnId: entry.id, isFinal: true }],
+        });
+      }).catch((err) => console.warn('[Voice Interview] Failed to sync system event:', err));
     }
   }, []);
 
   // Flush and cancel any playing interviewer audio (barge-in interruption)
+  const speechGenerationRef = useRef(0);
   const stopAudioPlayback = useCallback(() => {
+    speechGenerationRef.current++;
+    if (speechFallbackTimeoutRef.current) clearTimeout(speechFallbackTimeoutRef.current);
     try {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
@@ -273,17 +281,19 @@ export function useGeminiLiveInterview() {
 
   // Play spoken text through Web Speech API (fallback synthesizer) with safety timeout
   const speakWithSynthesis = useCallback((text: string, onEnd?: () => void) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      if (onEnd) onEnd();
+    if (audioModeRef.current === 'text-fallback' || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      setState('listening');
+      onEnd?.();
       return;
     }
 
     stopAudioPlayback();
+    const generation = speechGenerationRef.current;
     setState('speaking');
 
     let finished = false;
     const safeEnd = () => {
-      if (finished) return;
+      if (finished || generation !== speechGenerationRef.current) return;
       finished = true;
       if (speechFallbackTimeoutRef.current) {
         clearTimeout(speechFallbackTimeoutRef.current);
@@ -446,22 +456,55 @@ export function useGeminiLiveInterview() {
     console.log('[Voice Interview] All interview resources cleaned up.');
   }, [stopAudioPlayback, cleanupAudioHardware]);
 
+  const finalizingRef = useRef(false);
+  const roundRef = useRef({ questionNumber, totalQuestions });
+  roundRef.current = { questionNumber, totalQuestions };
+
+  // End Interview & request structured evaluation
+  const endInterview = useCallback(async () => {
+    const activeId = interviewIdRef.current;
+    if (!activeId || submittingRef.current || finalizingRef.current) return;
+    finalizingRef.current = true;
+
+    stopAudioPlayback();
+    setState('ending');
+
+    try {
+      await systemEventRef.current;
+      const response = await api.post(`/interviews/voice/${activeId}/end`);
+      const report = response.data?.data?.evaluation;
+      const updatedInterview = response.data?.data?.interview;
+
+      setEvaluationReport(report);
+      setInterviewDetails(updatedInterview);
+      setState('completed');
+    } catch (err: any) {
+      console.error('[Voice Interview] End interview evaluation error:', err);
+      setErrorMessage('Could not generate full evaluation. You can retry scoring below.');
+      setState('error');
+    } finally {
+      finalizingRef.current = false;
+      cleanupResources();
+    }
+  }, [stopAudioPlayback, cleanupResources]);
+
   // Submit candidate input (spoken or typed) to the backend turn generator
   const sendCandidateTurn = useCallback(async (text: string) => {
     const activeId = interviewIdRef.current;
-    if (!activeId || !text.trim() || stateRef.current === 'completed' || stateRef.current === 'ending') {
+    if (!activeId || !text.trim() || submittingRef.current || finalizingRef.current || !['listening', 'speaking'].includes(stateRef.current)) {
       return;
     }
 
+    submittingRef.current = true;
     stopAudioPlayback();
     setState('processing');
     appendTranscript('candidate', text);
 
     try {
+      await systemEventRef.current;
       const response = await api.post(`/interviews/voice/${activeId}/message`, {
         message: text.trim(),
-        questionNumber,
-        totalQuestions,
+        ...roundRef.current,
       });
 
       const data = response.data?.data;
@@ -471,20 +514,23 @@ export function useGeminiLiveInterview() {
         if (typeof data.questionNumber === 'number') setQuestionNumber(data.questionNumber);
         if (typeof data.totalQuestions === 'number') setTotalQuestions(data.totalQuestions);
 
-        // Speak the response aloud if audio mode permits
-        speakWithSynthesis(data.responseText, () => {
-          if (data.isFinalQuestion) {
-            appendTranscript('system', 'All interview questions completed. Preparing your structured evaluation report...');
-          }
-        });
+        if (data.isFinalQuestion) {
+          submittingRef.current = false;
+          await endInterview();
+        } else {
+          speakWithSynthesis(data.responseText);
+        }
       } else {
         setState('listening');
       }
     } catch (err: any) {
       console.error('[Voice Interview] Message submission error:', err);
+      setTranscript((entries) => [...entries, { id: crypto.randomUUID(), speaker: 'system', text: 'Your answer could not be saved. Please submit it again.', timestamp: new Date() }]);
       setState('listening');
+    } finally {
+      submittingRef.current = false;
     }
-  }, [appendTranscript, questionNumber, totalQuestions, stopAudioPlayback, speakWithSynthesis]);
+  }, [appendTranscript, endInterview, stopAudioPlayback, speakWithSynthesis]);
 
   // Setup local continuous speech recognition for speech-to-text
   const initSpeechRecognition = useCallback(() => {
@@ -565,9 +611,9 @@ export function useGeminiLiveInterview() {
   }, [stopAudioPlayback, sendCandidateTurn]);
 
   // Start microphone stream & setup audio analyser for live volume
-  const initAudioMedia = useCallback(async () => {
+  const initAudioMedia = useCallback(async (signal: AbortSignal) => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      const acquisition = navigator.mediaDevices.getUserMedia({
         audio: {
           channelCount: 1,
           sampleRate: 16000,
@@ -575,6 +621,17 @@ export function useGeminiLiveInterview() {
           noiseSuppression: true,
           autoGainControl: true,
         },
+      }).then((stream) => {
+        if (signal.aborted) {
+          stream.getTracks().forEach((track) => track.stop());
+          throw new DOMException('Microphone request cancelled', 'AbortError');
+        }
+        return stream;
+      });
+      const stream = await new Promise<MediaStream>((resolve, reject) => {
+        const cancel = () => reject(new DOMException('Microphone request cancelled', 'AbortError'));
+        signal.addEventListener('abort', cancel, { once: true });
+        acquisition.then(resolve, reject).finally(() => signal.removeEventListener('abort', cancel));
       });
       mediaStreamRef.current = stream;
 
@@ -611,7 +668,7 @@ export function useGeminiLiveInterview() {
 
       return { stream, audioCtx, sourceNode };
     } catch (err: any) {
-      console.error('[Voice Interview] Microphone acquisition error:', err);
+      if (!signal.aborted) console.warn('[Voice Interview] Microphone acquisition error:', err);
       throw err;
     }
   }, []);
@@ -675,8 +732,10 @@ export function useGeminiLiveInterview() {
           { signal: abortController.signal }
         );
 
+        if (connectionAbortControllerRef.current !== abortController) return;
         activeInterview = startRes.data?.data?.interview;
         const openingTurn = startRes.data?.data?.openingTurn;
+        setTotalQuestions(openingTurn?.totalQuestions || Math.max(3, Math.min(8, Math.floor((params.duration || 15) / 3))));
 
         if (!activeInterview?._id) {
           throw new Error('Failed to create interview session on server');
@@ -696,14 +755,17 @@ export function useGeminiLiveInterview() {
         openingText = currentQuestion || activeInterview.transcript?.[0]?.text || '';
       }
 
-      // Step 2: Initialize Audio if mode === 'voice'
-      if (mode === 'voice') {
+      // A user can choose text mode while the server is creating this session.
+      const needsAudio = audioModeRef.current === 'voice';
+      if (needsAudio) {
         try {
-          await initAudioMedia();
+          await initAudioMedia(abortController.signal);
+          if (abortController.signal.aborted) throw new DOMException('Connection cancelled', 'AbortError');
           initSpeechRecognition();
           setIsMicAvailable(true);
           setIsMuted(false);
         } catch (audioErr: any) {
+          if (abortController.signal.aborted) throw audioErr;
           console.warn('[Voice Interview] Microphone initialization failed:', audioErr.message);
           setIsMicAvailable(false);
           setIsMuted(true);
@@ -720,47 +782,52 @@ export function useGeminiLiveInterview() {
         setIsMuted(true);
       }
 
-      // Step 3: Issue Live session token (with timeout check)
-      try {
-        const sessionRes = await api.post(
-          '/interviews/voice/session',
-          { interviewId: activeInterview._id },
-          { signal: abortController.signal }
-        );
-        const sessionData = sessionRes.data?.data;
-        if (sessionData?.token && !sessionData?.fallback && mode === 'voice') {
-          const wsUrl = `${sessionData.wsEndpoint}?access_token=${sessionData.token}`;
-          const ws = new WebSocket(wsUrl);
-          websocketRef.current = ws;
-          ws.onopen = () => {
-            console.log('[Voice Interview] Connected to Gemini Live WebSocket');
-            ws.send(JSON.stringify({
-              setup: {
-                model: sessionData.model || 'models/gemini-2.0-flash-exp',
-                generationConfig: {
-                  responseModalities: ['AUDIO'],
-                  speechConfig: {
-                    voiceConfig: {
-                      prebuiltVoiceConfig: { voiceName: params.voiceName || 'Aoede' },
+      // Text sessions exchange turns through the message endpoint.
+      if (needsAudio) {
+        try {
+          const sessionRes = await api.post(
+            '/interviews/voice/session',
+            { interviewId: activeInterview._id },
+            { signal: abortController.signal }
+          );
+          if (connectionAbortControllerRef.current !== abortController) return;
+          const sessionData = sessionRes.data?.data;
+          if (sessionData?.token && !sessionData?.fallback) {
+            const wsUrl = `${sessionData.wsEndpoint}?access_token=${sessionData.token}`;
+            const ws = new WebSocket(wsUrl);
+            websocketRef.current = ws;
+            ws.onopen = () => {
+              console.log('[Voice Interview] Connected to Gemini Live WebSocket');
+              ws.send(JSON.stringify({
+                setup: {
+                  model: sessionData.model || 'models/gemini-2.0-flash-exp',
+                  generationConfig: {
+                    responseModalities: ['AUDIO'],
+                    speechConfig: {
+                      voiceConfig: {
+                        prebuiltVoiceConfig: { voiceName: params.voiceName || 'Aoede' },
+                      },
                     },
                   },
                 },
-              },
-            }));
-          };
-          ws.onerror = (err) => {
-            console.warn('[Voice Interview] Live WS error, fallback bridge active:', err);
+              }));
+            };
+            ws.onerror = (err) => {
+              console.warn('[Voice Interview] Live WS error, fallback bridge active:', err);
+              useFallbackBridgeRef.current = true;
+            };
+            ws.onclose = () => {
+              useFallbackBridgeRef.current = true;
+            };
+          } else {
             useFallbackBridgeRef.current = true;
-          };
-          ws.onclose = () => {
-            useFallbackBridgeRef.current = true;
-          };
-        } else {
+          }
+        } catch {
           useFallbackBridgeRef.current = true;
         }
-      } catch {
-        useFallbackBridgeRef.current = true;
       }
+      if (connectionAbortControllerRef.current !== abortController) return;
+      if (abortController.signal.aborted) throw new DOMException('Connection cancelled', 'AbortError');
 
       // Clear connection timeout since all setup calls succeeded
       if (connectionTimeoutRef.current) {
@@ -770,7 +837,7 @@ export function useGeminiLiveInterview() {
 
       // Successfully connected!
       setConnectionStatus('connected');
-      console.log(`[Voice Interview] Connection established successfully (Attempt ${attempt}/3) [Mode: ${mode}].`);
+      console.log(`[Voice Interview] Connection established successfully (Attempt ${attempt}/3) [Mode: ${audioModeRef.current}].`);
 
       // Step 4: Play opening prompt or transition to listening
       if (openingText) {
@@ -781,16 +848,13 @@ export function useGeminiLiveInterview() {
         setState('listening');
       }
     } catch (err: any) {
+      if (connectionAbortControllerRef.current !== abortController) return;
       if (connectionTimeoutRef.current) {
         clearTimeout(connectionTimeoutRef.current);
         connectionTimeoutRef.current = null;
       }
 
-      if (isTimedOut) {
-        err.isTimeout = true;
-      }
-
-      const diagnosis = diagnoseConnectionError(err);
+      const diagnosis = diagnoseConnectionError(isTimedOut ? { isTimeout: true } : err);
       console.warn(`[Voice Interview] Connection attempt ${attempt}/3 failed:`, {
         errorName: err.name,
         errorMessage: err.message,
@@ -815,7 +879,7 @@ export function useGeminiLiveInterview() {
         setState('error');
         setErrorMessage(diagnosis.message);
         setErrorDetails(diagnosis);
-        console.error('[Voice Interview] All connection attempts failed:', diagnosis);
+        console.warn('[Voice Interview] Connection unavailable:', diagnosis.type);
         cleanupAudioHardware();
       }
     }
@@ -825,6 +889,12 @@ export function useGeminiLiveInterview() {
   const startInterview = useCallback(async (params: StartInterviewParams) => {
     cleanupResources();
     currentParamsRef.current = params;
+    interviewIdRef.current = null;
+    interviewDetailsRef.current = null;
+    setInterviewId(null);
+    setInterviewDetails(null);
+    setIsPaused(false);
+    setCurrentQuestion('');
     setTranscript([]);
     setEvaluationReport(null);
     setQuestionNumber(1);
@@ -844,17 +914,16 @@ export function useGeminiLiveInterview() {
     setErrorDetails(null);
     setErrorMessage(null);
 
-    cleanupAudioHardware();
-
     if (interviewIdRef.current) {
+      cleanupResources();
       setConnectionStatus('connected');
       setState('listening');
       appendTranscript('system', 'Text mode enabled. You can type your responses in the box below.');
       console.log('[Voice Interview] Text mode activated for existing session.');
-    } else if (currentParamsRef.current) {
+    } else if (currentParamsRef.current && stateRef.current === 'error') {
       attemptConnection(1, 'text-fallback');
     }
-  }, [cleanupAudioHardware, appendTranscript, attemptConnection]);
+  }, [cleanupResources, appendTranscript, attemptConnection]);
 
   // Manual retry connection
   const retryConnection = useCallback(async () => {
@@ -870,31 +939,6 @@ export function useGeminiLiveInterview() {
       await attemptConnection(1, audioModeRef.current);
     }
   }, [cleanupResources, attemptConnection]);
-
-  // End Interview & request structured evaluation
-  const endInterview = useCallback(async () => {
-    const activeId = interviewIdRef.current;
-    if (!activeId) return;
-
-    stopAudioPlayback();
-    setState('ending');
-
-    try {
-      const response = await api.post(`/interviews/voice/${activeId}/end`);
-      const report = response.data?.data?.evaluation;
-      const updatedInterview = response.data?.data?.interview;
-
-      setEvaluationReport(report);
-      setInterviewDetails(updatedInterview);
-      setState('completed');
-    } catch (err: any) {
-      console.error('[Voice Interview] End interview evaluation error:', err);
-      setErrorMessage('Could not generate full evaluation. You can retry scoring below.');
-      setState('error');
-    } finally {
-      cleanupResources();
-    }
-  }, [stopAudioPlayback, cleanupResources]);
 
   // Toggle Mute
   const toggleMute = useCallback(() => {

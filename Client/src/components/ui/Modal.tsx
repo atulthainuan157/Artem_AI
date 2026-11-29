@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
 
@@ -36,7 +37,7 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, size = 
     xl: 'max-w-4xl',
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         className="fixed inset-0 bg-black/50 backdrop-blur-sm animate-fade-in"
@@ -45,7 +46,7 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, size = 
       />
       <div
         className={cn(
-          'relative w-full bg-surface border border-border rounded-xl shadow-modal animate-scale-in',
+          'relative w-full max-h-[90dvh] overflow-y-auto bg-surface border border-border-strong rounded-lg shadow-modal animate-scale-in',
           sizes[size],
           className,
         )}
@@ -67,7 +68,8 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, size = 
         )}
         <div className="px-6 py-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 
@@ -89,10 +91,10 @@ const Dialog: React.FC<DialogProps> = ({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm">
       <p className="text-body text-text-secondary mb-6">{message}</p>
-      <div className="flex justify-end gap-3">
+      <div className="mt-5 flex flex-wrap justify-end gap-3">
         <button
           onClick={onClose}
-          className="h-10 px-4 text-body font-medium text-text-secondary bg-surface border border-border rounded-lg hover:bg-surface-soft transition-colors"
+          className="min-h-11 px-4 py-2 text-body font-medium text-text-secondary bg-surface border border-border rounded-lg hover:bg-surface-soft transition-colors"
         >
           {cancelText}
         </button>

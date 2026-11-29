@@ -42,12 +42,13 @@ export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
     connectionStatus === 'connecting' ||
     connectionStatus === 'reconnecting' ||
     connectionStatus === 'failed' ||
+    state === 'paused' ||
     state === 'processing' ||
     state === 'ending' ||
     state === 'completed';
 
   return (
-    <div className={cn('flex flex-col h-full rounded-3xl bg-surface-dark/95 border border-border/80 backdrop-blur-xl overflow-hidden shadow-2xl', className)}>
+    <div className={cn('voice-transcript flex flex-col h-full overflow-hidden', className)}>
       {/* Panel Header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-border/60 bg-surface/30">
         <div className="flex items-center gap-2.5">
@@ -121,11 +122,11 @@ export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
 
                 <div
                   className={cn(
-                    'max-w-[85%] rounded-2xl px-4 py-3 text-body-sm leading-relaxed shadow-sm',
+                    'max-w-[85%] rounded-lg px-4 py-3 text-body-sm leading-relaxed shadow-sm',
                     isInterviewer
                       ? 'bg-surface/80 text-text-primary border border-border/60 rounded-tl-sm'
                       : isCandidate
-                      ? 'bg-gradient-to-r from-primary to-blue-600 text-white rounded-tr-sm shadow-[0_0_20px_rgba(37,99,235,0.2)]'
+                      ? 'bg-primary text-white rounded-tr-sm'
                       : 'bg-surface/40 text-text-muted border border-border/30 text-caption italic text-center w-full'
                   )}
                 >
@@ -153,9 +154,9 @@ export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
           <motion.div
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-surface border border-cyan-500/30 text-cyan-600 dark:text-cyan-300 text-caption w-fit"
+            className="flex items-center gap-2.5 px-4 py-2.5 rounded-lg bg-surface border border-cyan-500/30 text-cyan-600 dark:text-cyan-300 text-caption w-fit"
           >
-            <Sparkles className="w-3.5 h-3.5 animate-spin text-primary" />
+            <Sparkles className="w-3.5 h-3.5 text-primary" />
             <span>Analyzing your answer & preparing next question...</span>
           </motion.div>
         )}
@@ -165,7 +166,7 @@ export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
           <motion.div
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-surface border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-caption w-fit"
+            className="flex items-center gap-2.5 px-4 py-2 rounded-lg bg-surface border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-caption w-fit"
           >
             <Volume2 className="w-3.5 h-3.5 animate-pulse text-success" />
             <span>Interviewer is speaking...</span>
@@ -178,6 +179,7 @@ export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
         <div className="relative flex items-center">
           <input
             type="text"
+            aria-label="Your answer"
             value={typedMessage}
             onChange={(e) => setTypedMessage(e.target.value)}
             placeholder={
@@ -189,7 +191,7 @@ export const LiveTranscriptPanel: React.FC<LiveTranscriptPanelProps> = ({
             }
             disabled={isInputDisabled}
             className={cn(
-              'w-full pl-4 pr-12 py-3 rounded-2xl bg-surface-dark border border-border/70 text-text-primary text-body-sm',
+              'w-full pl-4 pr-12 py-3 rounded-lg bg-surface border border-border/70 text-text-primary text-body-sm',
               'placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary',
               'transition-all disabled:opacity-50'
             )}

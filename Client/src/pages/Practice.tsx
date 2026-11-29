@@ -538,7 +538,7 @@ const Practice: React.FC = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-heading-1 text-text-primary">Practice</h1>
+          <h1 className="workspace-heading text-text-primary">Practice</h1>
           <p className="text-body text-text-secondary mt-1">Choose a topic area to practice and improve your skills</p>
         </div>
         <Link to="/ai-interview" className="hidden sm:inline-flex">
@@ -548,18 +548,23 @@ const Practice: React.FC = () => {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
         {isLoading ? (
           Array.from({ length: 6 }).map((_, i) => (
             <SkeletonCard key={i} />
           ))
         ) : categories.length > 0 ? (
           categories.map((cat) => (
+<<<<<<< HEAD
             <Link key={cat.id} to={`/practice?category=${encodeURIComponent(cat.name)}`}>
               <Card variant="interactive" padding="none" className="group">
+=======
+            <Link key={cat.id} to={`/questions?category=${encodeURIComponent(cat.name)}`}>
+              <Card variant="interactive" padding="none" className="directory-item group">
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
                 <div className="p-5">
                   <div className="flex items-start justify-between mb-4">
-                    <div className={cn('w-11 h-11 rounded-xl flex items-center justify-center', colorMap[cat.color])}>
+                    <div className={cn('w-10 h-10 rounded-md flex items-center justify-center', colorMap[cat.color])}>
                       {iconMap[cat.icon]}
                     </div>
                     <ChevronRight className="h-4 w-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition-all" />

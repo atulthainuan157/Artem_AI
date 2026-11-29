@@ -1,26 +1,8 @@
-import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import {
-  Trophy,
-  CheckCircle,
-  AlertCircle,
-  Lightbulb,
-  BookOpen,
-  ArrowRight,
-  RotateCcw,
-  ChevronDown,
-  ChevronUp,
-  Download,
-  Share2,
-  Brain,
-  Code2,
-} from 'lucide-react';
+import { ArrowUpRight, Printer } from 'lucide-react';
 import Button from '@/components/ui/Button';
-import { CircularProgress } from '@/components/ui/ProgressBar';
-import { cn } from '@/lib/utils';
-import type { VoiceEvaluationReport } from '@/hooks/useGeminiLiveInterview';
 
+<<<<<<< HEAD
 interface VoiceInterviewReportProps {
   report: VoiceEvaluationReport;
   interviewDetails: any;
@@ -304,6 +286,138 @@ export const VoiceInterviewReport: React.FC<VoiceInterviewReportProps> = ({
       </div>
     </div>
   );
+=======
+type Dimension = { score?: number; feedback?: string };
+type Review = { question?: string; answerSummary?: string; score?: number; feedback?: string };
+type Evaluation = {
+  source?: string;
+  overallScore?: number;
+  summary?: string;
+  strengths?: string[];
+  weaknesses?: string[];
+  areasForImprovement?: string[];
+  recommendations?: string[];
+  actionableSuggestions?: string[];
+  actionableRecommendations?: string[];
+  recommendedPracticeTopics?: string[];
+  questionFeedback?: Review[];
+  perQuestionFeedback?: Review[];
+  dimensions?: Record<string, number | Dimension>;
+  dimensionScores?: Record<string, number | Dimension>;
+  technicalCorrectness?: Dimension;
+  explanationAndReasoning?: Dimension;
+  completeness?: Dimension;
+  relevance?: Dimension;
+  communicationClarity?: Dimension;
+  examplesAndExperience?: Dimension;
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
 };
 
-export default VoiceInterviewReport;
+export interface SavedInterview {
+  _id: string;
+  type: string;
+  mode?: string;
+  difficulty: string;
+  targetRole?: string;
+  status: string;
+  createdAt: string;
+  completedAt?: string;
+  score?: number;
+  evaluation?: Evaluation;
+  feedback?: Evaluation | string;
+  transcript?: { speaker: string; text: string }[];
+  questions?: { question: string }[];
+  answers?: { questionIndex: number; answer: string; evaluation?: { overallScore?: number } }[];
+}
+
+export function isPracticeEstimate(interview: SavedInterview) {
+  const report = interview.evaluation ?? (typeof interview.feedback === 'object' ? interview.feedback : undefined);
+  return report?.source === 'practice-estimate' || report?.technicalCorrectness?.feedback === 'Evaluated based on recorded candidate turns.';
+}
+
+function recordedAnswers(interview: SavedInterview) {
+  let question = '';
+  const turns: { question: string; answer: string; score?: number }[] = [];
+  for (const entry of interview.transcript || []) {
+    if (entry.speaker === 'interviewer') question = entry.text;
+    if (entry.speaker === 'candidate' && entry.text?.trim()) turns.push({ question, answer: entry.text });
+  }
+  if (turns.length) return turns;
+  return (interview.answers || []).filter((item) => item.answer?.trim()).map((item) => ({
+    question: interview.questions?.[item.questionIndex]?.question || '',
+    answer: item.answer,
+    score: item.evaluation?.overallScore,
+  }));
+}
+
+export default function VoiceInterviewReport({ interview }: { interview: SavedInterview }) {
+  const report: Evaluation = interview.evaluation ?? (typeof interview.feedback === 'object' ? interview.feedback : {}) ?? {};
+  const answers = recordedAnswers(interview);
+  const complete = interview.status === 'completed';
+  const estimate = isPracticeEstimate(interview);
+  const score = report.overallScore ?? interview.score;
+  const feedback = report.questionFeedback || report.perQuestionFeedback || [];
+  const rubric: [string, Dimension | number | undefined][] = [
+    ['Technical correctness', report.technicalCorrectness], ['Explanation and reasoning', report.explanationAndReasoning],
+    ['Completeness', report.completeness], ['Relevance', report.relevance],
+    ['Communication clarity', report.communicationClarity], ['Practical experience', report.examplesAndExperience],
+  ];
+  const dimensions = rubric.some(([, item]) => item != null) ? rubric : Object.entries(report.dimensions || report.dimensionScores || {});
+  const notes = [
+    { title: 'Strengths', items: report.strengths },
+    { title: 'Areas for improvement', items: report.weaknesses || report.areasForImprovement },
+    { title: 'Next steps', items: report.actionableSuggestions || report.recommendations || report.actionableRecommendations },
+  ];
+  return (
+    <article className="saved-report">
+      <header className="report-intro">
+        <div><span className="work-label">{complete ? 'Interview complete' : 'Session summary'}</span>
+          <h1>{complete ? 'Interview report' : interview.status === 'active' ? 'Interview in progress' : 'Session ended early'}</h1>
+          <p>{[interview.type, interview.targetRole, interview.difficulty].filter(Boolean).join(' · ')}</p>
+          <p>{new Date(interview.completedAt || interview.createdAt).toLocaleDateString()} · {answers.length} {answers.length === 1 ? 'answer' : 'answers'} recorded</p>
+        </div>
+        {complete && typeof score === 'number' && <div className="report-score">
+          <span className="work-label">{estimate ? 'Practice estimate' : 'Overall score'}</span>
+          <strong>{score}<small>/100</small></strong>
+        </div>}
+      </header>
+      {estimate && complete && <p className="report-notice">AI grading was unavailable. This practice estimate uses the length of your recorded answers.</p>}
+      {!complete && <p className="report-notice">{interview.status === 'active' ? 'This session has not been finalized.' : 'A scored report requires at least two substantive answers.'}</p>}
+      {report.summary && <p className="report-notice">{report.summary}</p>}
+      {typeof interview.feedback === 'string' && <p className="report-notice">{interview.feedback}</p>}
+
+      <section aria-labelledby="answers-heading"><h2 id="answers-heading">Your questions and answers</h2>
+        {answers.length ? answers.map((turn, index) => {
+          const detail = feedback.find((item) => item.question === turn.question) ?? feedback[index];
+          const grade = estimate ? undefined : detail?.score ?? turn.score;
+          return <details className="report-answer" key={index} open={index === 0}>
+            <summary><span className="work-label">Question {index + 1}</span>{turn.question || 'Recorded response'}</summary>
+            <p className="recorded-answer">{turn.answer}</p>
+            {!estimate && detail?.feedback && <p><strong>Feedback</strong> · {detail.feedback}</p>}
+            {complete && typeof grade === 'number' && <p>Answer score · {grade}/100</p>}
+          </details>;
+        }) : <p>{feedback.length ? 'Only the evaluation was saved for this session.' : 'No submitted answers were saved for this session.'}</p>}
+        {!answers.length && !estimate && feedback.map((item, index) => <div className="report-answer" key={index}>
+          <strong>{item.question}</strong><p>{item.answerSummary}</p><p>{item.feedback}</p>
+        </div>)}
+      </section>
+
+      {complete && !estimate && dimensions.some(([, item]) => item != null) && <section><h2>Scoring breakdown</h2>
+        <div className="report-dimensions">{dimensions.map(([label, value]) => {
+          if (value == null) return null;
+          const result = typeof value === 'number' ? { score: value } : value;
+          return <div key={label}><strong>{label}</strong>{typeof result.score === 'number' && <b>{result.score}/100</b>}<p>{result.feedback}</p></div>;
+        })}</div></section>}
+      {complete && !estimate && notes.map(({ title, items }) => Array.isArray(items) && items.length > 0 &&
+        <section key={title}><h2>{title}</h2><ul>{items.map((item, index) => <li key={index}>{item}</li>)}</ul></section>)}
+      {complete && !estimate && Boolean(report.recommendedPracticeTopics?.length) && <section><h2>Recommended topics</h2>
+        <div className="report-actions">{report.recommendedPracticeTopics?.map((topic) =>
+          <Link key={topic} to={`/questions?search=${encodeURIComponent(topic)}`}>{topic}</Link>)}</div></section>}
+      <footer className="report-actions">
+        <Link className="report-primary" to="/ai-interview/live">Start another interview <ArrowUpRight size={16} /></Link>
+        <Link className="report-secondary" to="/progress?tab=interviews">Interview history</Link>
+        <Button variant="secondary" onClick={() => window.print()} leftIcon={<Printer size={15} />}>Print report</Button>
+      </footer>
+    </article>
+  );
+}

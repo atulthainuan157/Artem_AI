@@ -356,14 +356,14 @@ const Coding: React.FC = () => {
       <div className="animate-fade-in max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-heading-1 text-text-primary mb-1">Coding Problems</h1>
+          <h1 className="workspace-heading text-text-primary">Coding <em>Problems</em></h1>
           <p className="text-body text-text-secondary">
             Sharpen your skills with curated coding challenges
           </p>
         </div>
 
         {/* Stats bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <div className="coding-stats grid grid-cols-2 sm:grid-cols-4 gap-0 mb-6">
           {[
             { label: 'Total', value: stats.total, color: 'text-primary', bg: 'bg-primary/8' },
             { label: 'Easy', value: stats.easy, color: 'text-success', bg: 'bg-success/8' },
@@ -687,7 +687,7 @@ const Coding: React.FC = () => {
                   )}
 
                   {/* Progressive Hints Section */}
-                  <div className="card-ai p-4 rounded-xl border border-ai-border/40 bg-gradient-to-br from-surface to-surface-soft shadow-card mb-6">
+                  <div className="card-ai p-4 rounded-xl border border-ai-border/40 bg-surface-soft shadow-card mb-6">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <AIBadge />
@@ -792,7 +792,7 @@ const Coding: React.FC = () => {
 
               {activeTab === 'coach' && (
                 <div className="animate-fade-in space-y-5">
-                  <div className="card-ai p-4 rounded-xl border border-ai-border/40 bg-gradient-to-br from-surface to-surface-soft">
+                  <div className="card-ai p-4 rounded-xl border border-ai-border/40 bg-surface-soft">
                     <div className="flex items-center gap-2 mb-1.5">
                       <AIBadge />
                       <h3 className="text-body font-semibold text-ai-text">Socratic AI Coding Coach</h3>
@@ -1121,7 +1121,11 @@ const Coding: React.FC = () => {
           <div
             className="border-t shrink-0"
             style={{
+<<<<<<< HEAD
               borderColor: 'var(--border)',
+=======
+              borderColor: 'var(--editor-border)',
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
               maxHeight: showResults ? '300px' : '0px',
               overflow: 'hidden',
               transition: 'max-height 250ms ease',

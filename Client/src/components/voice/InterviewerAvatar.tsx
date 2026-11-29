@@ -1,6 +1,5 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Mic, Volume2, Pause, WifiOff, AlertCircle, MessageSquare } from 'lucide-react';
+import { Sparkles, Mic, Volume2, Pause, WifiOff, MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { InterviewState, ConnectionStatus, AudioMode } from '@/hooks/useGeminiLiveInterview';
 
@@ -25,13 +24,10 @@ export const InterviewerAvatar: React.FC<InterviewerAvatarProps> = ({
   role = 'Senior Technical Interviewer',
   className,
 }) => {
-  // Volume scale clamped between 1.0 and 1.15 for subtle physical speaking vibration
-  const speechScale = 1 + Math.min(0.12, interviewerVolume * 0.15);
-
   const getStatusBadge = () => {
     if (connectionStatus === 'reconnecting') {
       return {
-        icon: <div className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping" />,
+        icon: <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />,
         label: `Reconnecting (Attempt ${connectionAttempt || 2}/3)...`,
         color: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30',
       };
@@ -39,7 +35,7 @@ export const InterviewerAvatar: React.FC<InterviewerAvatarProps> = ({
 
     if (connectionStatus === 'connecting') {
       return {
-        icon: <div className="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-ping" />,
+        icon: <div className="w-2.5 h-2.5 rounded-full bg-cyan-500" />,
         label: 'Connecting audio channel...',
         color: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-500/30',
       };
@@ -64,19 +60,19 @@ export const InterviewerAvatar: React.FC<InterviewerAvatarProps> = ({
     switch (state) {
       case 'speaking':
         return {
-          icon: <Volume2 className="w-3.5 h-3.5 text-emerald-500 animate-pulse" />,
+          icon: <Volume2 className="w-3.5 h-3.5 text-emerald-500" />,
           label: 'Speaking...',
           color: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30',
         };
       case 'processing':
         return {
-          icon: <Sparkles className="w-3.5 h-3.5 text-cyan-500 animate-spin" />,
+          icon: <Sparkles className="w-3.5 h-3.5 text-cyan-500" />,
           label: 'Thinking & analyzing...',
           color: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-500/30',
         };
       case 'listening':
         return {
-          icon: <Mic className="w-3.5 h-3.5 text-primary animate-bounce" />,
+          icon: <Mic className="w-3.5 h-3.5 text-primary" />,
           label: 'Listening to your answer...',
           color: 'bg-primary/15 text-primary border-primary/30',
         };
@@ -88,7 +84,7 @@ export const InterviewerAvatar: React.FC<InterviewerAvatarProps> = ({
         };
       case 'connecting':
         return {
-          icon: <div className="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-ping" />,
+          icon: <div className="w-2.5 h-2.5 rounded-full bg-cyan-500" />,
           label: 'Connecting audio channel...',
           color: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-500/30',
         };
@@ -108,6 +104,7 @@ export const InterviewerAvatar: React.FC<InterviewerAvatarProps> = ({
   };
 
   const badge = getStatusBadge();
+<<<<<<< HEAD
 
   return (
     <div className={cn('relative flex flex-col items-center justify-center select-none', className)}>
@@ -253,6 +250,14 @@ export const InterviewerAvatar: React.FC<InterviewerAvatarProps> = ({
       </div>
     </div>
   );
+=======
+  return <div className={cn('flex flex-col items-center gap-3 text-center', className)}>
+    <div className="interviewer-portrait"><img src="/interviewer_avatar.jpg" alt={interviewerName} />
+      {state === 'speaking' && <meter className="absolute inset-x-2 bottom-2" min={0} max={1} value={Math.min(1,Math.max(0,interviewerVolume))} aria-label="Interviewer volume" />}</div>
+    <div><strong className="block text-text-primary">{interviewerName}</strong><span className="text-caption text-text-secondary">{role}</span></div>
+    <div role="status" className={cn('inline-flex items-center gap-2 rounded-md px-3 py-1 text-caption border',badge.color)}>{badge.icon}{badge.label}</div>
+  </div>;
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
 };
 
 export default InterviewerAvatar;

@@ -14,7 +14,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', isLoading, leftIcon, rightIcon, children, disabled, ...props }, ref) => {
     const variants = {
       primary:
-        'bg-primary text-white hover:bg-primary-hover active:bg-primary-hover shadow-soft hover:shadow-glow-sm border border-transparent',
+        'bg-primary text-white hover:bg-primary-hover active:bg-primary-hover border border-transparent',
       secondary:
         'bg-surface border border-border text-text-primary hover:bg-surface-hover hover:border-border-strong',
       ghost:
@@ -22,7 +22,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       danger:
         'bg-error text-white hover:opacity-90 hover:shadow-lg border border-transparent',
       gradient:
-        'bg-primary text-white hover:bg-primary-hover shadow-soft border border-transparent',
+        'bg-primary text-white hover:bg-primary-hover border border-transparent',
       outline:
         'bg-transparent border border-border-strong text-text-primary hover:bg-surface-hover hover:border-primary/50',
     };
@@ -36,9 +36,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
+        data-variant={variant}
         className={cn(
-          'inline-flex items-center justify-center font-medium transition-all duration-200 ease-spring',
-          'hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]',
+          'product-button inline-flex items-center justify-center font-medium transition-all duration-200 ease-spring',
+          'active:opacity-90',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
           'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:transform-none select-none',
           variants[variant],

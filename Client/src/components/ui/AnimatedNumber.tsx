@@ -22,17 +22,18 @@ export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
     isReducedMotion() ? value : 0,
   );
   const startTimestamp = useRef<number | null>(null);
-  const startValue = useRef<number>(0);
+  const currentValue = useRef(displayValue);
   const targetValue = useRef<number>(value);
 
   useEffect(() => {
     targetValue.current = value;
-    if (isReducedMotion()) {
+    if (isReducedMotion() || duration <= 0) {
+      currentValue.current = value;
       setDisplayValue(value);
       return;
     }
 
-    startValue.current = displayValue;
+    const startValue = currentValue.current;
     startTimestamp.current = null;
 
     let rafId: number;
@@ -44,8 +45,9 @@ export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
 
       // Ease out cubic
       const easeProgress = 1 - Math.pow(1 - progress, 3);
-      const current = startValue.current + (targetValue.current - startValue.current) * easeProgress;
+      const current = startValue + (targetValue.current - startValue) * easeProgress;
 
+      currentValue.current = current;
       setDisplayValue(current);
 
       if (progress < 1) {

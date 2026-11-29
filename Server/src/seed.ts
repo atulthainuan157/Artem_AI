@@ -3,7 +3,8 @@ dotenv.config();
 
 import mongoose from 'mongoose';
 import config from './config/index.js';
-import { Question, CodingProblem, Progress } from './models/index.js';
+import { ensureQuestionBank } from './services/questionBank.js';
+import { CodingProblem } from './models/index.js';
 
 async function seed() {
   console.log('Connecting to MongoDB...');
@@ -11,27 +12,7 @@ async function seed() {
   console.log('✓ Connected\n');
 
   // ── Seed Questions ──
-  const existingQuestions = await Question.countDocuments();
-  if (existingQuestions > 0) {
-    console.log(`⏭ Questions already seeded (${existingQuestions} found)`);
-  } else {
-    const questions = [
-      { title: 'Explain the difference between TCP and UDP', description: 'Compare and contrast TCP and UDP protocols, including use cases for each.', category: 'Computer Networks', topic: 'Protocols', difficulty: 'Easy', tags: ['networking', 'protocols', 'tcp', 'udp'], company: 'Amazon' },
-      { title: 'What is the Virtual DOM in React?', description: 'Explain how the Virtual DOM works and why React uses it for rendering.', category: 'Web Development', topic: 'React', difficulty: 'Easy', tags: ['react', 'virtual-dom', 'frontend'], company: 'Meta' },
-      { title: 'Design a URL Shortener', description: 'Design a system that converts long URLs into short unique aliases.', category: 'System Design', topic: 'URL Shortening', difficulty: 'Medium', tags: ['system-design', 'hashing', 'scalability'], company: 'Google' },
-      { title: 'Implement LRU Cache', description: 'Design and implement a data structure for Least Recently Used cache.', category: 'DSA', topic: 'Data Structures', difficulty: 'Medium', tags: ['cache', 'linked-list', 'hashmap'], company: 'Microsoft' },
-      { title: 'Explain ACID Properties', description: 'Explain the ACID properties in the context of database transactions.', category: 'DBMS', topic: 'Transactions', difficulty: 'Easy', tags: ['database', 'transactions', 'acid'], company: 'Oracle' },
-      { title: 'What are the four pillars of OOP?', description: 'Explain encapsulation, abstraction, inheritance and polymorphism with examples.', category: 'OOP', topic: 'Fundamentals', difficulty: 'Easy', tags: ['oop', 'fundamentals', 'java', 'cpp'] },
-      { title: 'Design a Rate Limiter', description: 'Design a rate limiter that handles millions of requests per second.', category: 'System Design', topic: 'Rate Limiting', difficulty: 'Hard', tags: ['system-design', 'rate-limiting', 'distributed'], company: 'Stripe' },
-      { title: 'Tell me about a time you handled conflict', description: 'Behavioral question about conflict resolution in a team setting.', category: 'HR', topic: 'Behavioral', difficulty: 'Medium', tags: ['behavioral', 'star', 'teamwork'] },
-      { title: 'Explain how the Event Loop works in Node.js', description: 'Describe the phases of the event loop and how asynchronous operations are handled.', category: 'Web Development', topic: 'Node.js', difficulty: 'Medium', tags: ['nodejs', 'event-loop', 'async'], company: 'Netflix' },
-      { title: 'What is a Binary Search Tree?', description: 'Explain the properties of BST and common operations with their time complexities.', category: 'DSA', topic: 'Trees', difficulty: 'Easy', tags: ['bst', 'trees', 'data-structures'] },
-      { title: 'Design a Chat Application', description: 'Design a real-time chat system supporting 1-on-1 and group conversations.', category: 'System Design', topic: 'Real-time Systems', difficulty: 'Hard', tags: ['system-design', 'websockets', 'real-time'], company: 'Slack' },
-      { title: 'Explain the difference between SQL and NoSQL', description: 'Compare relational and non-relational databases with use cases.', category: 'DBMS', topic: 'Database Types', difficulty: 'Easy', tags: ['sql', 'nosql', 'mongodb', 'postgres'] },
-    ];
-    await Question.insertMany(questions);
-    console.log(`✓ Seeded ${questions.length} questions`);
-  }
+  await ensureQuestionBank();
 
   // ── Seed Coding Problems ──
   const existingProblems = await CodingProblem.countDocuments();

@@ -23,7 +23,7 @@ export const AudioWaveform: React.FC<AudioWaveformProps> = ({
   const activeVolume = isInterviewerSpeaking ? interviewerVolume : isCandidateSpeaking ? candidateVolume : 0.05;
 
   return (
-    <div className={cn('flex items-center justify-center gap-1.5 h-12 px-4 py-2 rounded-2xl bg-surface/40 border border-border/40 backdrop-blur-md', className)}>
+    <div className={cn('flex items-center justify-center gap-1.5 h-12 px-4 py-2 rounded-md bg-surface-soft border border-border', className)}>
       {Array.from({ length: barCount }).map((_, i) => {
         // Distribute curve (higher in middle, lower on ends)
         const distanceCenter = Math.abs(i - barCount / 2) / (barCount / 2);
@@ -48,9 +48,13 @@ export const AudioWaveform: React.FC<AudioWaveformProps> = ({
             className={cn(
               'w-1 rounded-full transition-colors duration-200',
               isInterviewerSpeaking
-                ? 'bg-gradient-to-t from-emerald-500 to-cyan-400'
+                ? 'bg-success'
                 : isCandidateSpeaking
+<<<<<<< HEAD
                 ? 'bg-gradient-to-t from-blue-600 to-cyan-400'
+=======
+                ? 'bg-primary'
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
                 : 'bg-border-strong/70'
             )}
           />

@@ -8,6 +8,7 @@
 
 :root,
 [data-theme="dark"] {
+<<<<<<< HEAD
   /* Surfaces — Deep tech obsidian canvas & elevated slate cards */
   --background: #090D16;
   --surface: #111827;
@@ -34,12 +35,41 @@
   --accent: #0EA5E9;
   --cyan: #06B6D4;
   --purple: #0284C7;
+=======
+  /* Surfaces — Main deep obsidian canvas & slate cards */
+  --background: #191A17;
+  --surface: #22231F;
+  --surface-soft: #32342D;
+  --surface-hover: #32342D;
+  --surface-elevated: #32342D;
+
+  /* Typography — Crisp Alabaster heading & Cool Slate Grey body */
+  --text-primary: #F4F2E9;
+  --text-secondary: #C1C2B6;
+  --text-muted: #A6A89B;
+  --heading: #F4F2E9;
+  --body: #C1C2B6;
+
+  /* Borders — Subtle card border & active outline */
+  --border: #32342D;
+  --border-strong: #57594F;
+  --border-focus: #7487FF;
+  --border-active: #7487FF;
+
+  /* Brand — Electric Indigo & Cyber Violet */
+  --primary: #7487FF;
+  --primary-hover: #A4AFFF;
+  --accent: #96A1EA;
+  --cyan: #93A3FF;
+  --purple: #96A1EA;
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
 
   /* Semantic — Emerald live & Amber warning */
   --electric: #10B981;
   --success: #10B981;
   --warning: #F59E0B;
   --error: #EF4444;
+<<<<<<< HEAD
   --info: #0EA5E9;
 
   /* AI Card */
@@ -50,6 +80,18 @@
   /* Readiness */
   --readiness-excellent: #10B981;
   --readiness-good: #3B82F6;
+=======
+  --info: #93A3FF;
+
+  /* AI Card */
+  --ai-bg: #22231F;
+  --ai-border: #32342D;
+  --ai-text: #A4AFFF;
+
+  /* Readiness */
+  --readiness-excellent: #10B981;
+  --readiness-good: #7487FF;
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
   --readiness-moderate: #F59E0B;
   --readiness-weak: #F97316;
   --readiness-critical: #EF4444;
@@ -58,13 +100,21 @@
   --shadow-color: 222 47% 3%;
 
   /* Scrollbar */
+<<<<<<< HEAD
   --scrollbar-bg: #090D16;
   --scrollbar-thumb: #1E293B;
 
   /* Coding workspace (always dark) */
   --editor-bg: #090D16;
+=======
+  --scrollbar-bg: #191A17;
+  --scrollbar-thumb: #32342D;
+
+  /* Coding workspace (always dark) */
+  --editor-bg: #191A17;
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
   --editor-text: #E2E8F0;
-  --editor-border: #1E293B;
+  --editor-border: #32342D;
 
   /* Micro-interactions */
   --hover-lift-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.65);
@@ -73,6 +123,7 @@
 }
 
 [data-theme="light"] {
+<<<<<<< HEAD
   /* Surfaces — Crisp white cards on cool slate-neutral background */
   --background: #F1F5F9;
   --surface: #FFFFFF;
@@ -116,6 +167,51 @@
   --readiness-excellent: #059669;
   --readiness-good: #2563EB;
   --readiness-moderate: #D97706;
+=======
+  /* Surfaces — Pure white card surface on cool light background */
+  --background: #F3F1E9;
+  --surface: #FCFBF6;
+  --surface-soft: #EAE9DF;
+  --surface-hover: #EAE9DF;
+  --surface-elevated: #FCFBF6;
+
+  /* Typography — Deep Charcoal heading & Slate Grey body */
+  --text-primary: #171714;
+  --text-secondary: #505149;
+  --text-muted: #63655A;
+  --heading: #171714;
+  --body: #505149;
+
+  /* Borders — Soft Steel border & active outline */
+  --border: #D6D5C8;
+  --border-strong: #B6B7A9;
+  --border-focus: #2945EB;
+  --border-active: #2945EB;
+
+  /* Brand — Royal Indigo & Vivid Violet */
+  --primary: #2945EB;
+  --primary-hover: #2037BB;
+  --accent: #3247B9;
+  --cyan: #2A47BD;
+  --purple: #3247B9;
+
+  /* Semantic — Emerald electric & Warm Amber warning */
+  --electric: #49702E;
+  --success: #49702E;
+  --warning: #97600D;
+  --error: #DC2626;
+  --info: #2A47BD;
+
+  /* AI Card */
+  --ai-bg: #EAE9DF;
+  --ai-border: #D6D5C8;
+  --ai-text: #2945EB;
+
+  /* Readiness */
+  --readiness-excellent: #49702E;
+  --readiness-good: #2945EB;
+  --readiness-moderate: #97600D;
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
   --readiness-weak: #EA580C;
   --readiness-critical: #DC2626;
 
@@ -123,13 +219,13 @@
   --shadow-color: 220 13% 60%;
 
   /* Scrollbar */
-  --scrollbar-bg: #F1F5F9;
-  --scrollbar-thumb: #CBD5E1;
+  --scrollbar-bg: #F3F1E9;
+  --scrollbar-thumb: #B6B7A9;
 
   /* Coding workspace */
-  --editor-bg: #0F172A;
-  --editor-text: #E2E8F0;
-  --editor-border: #E2E8F0;
+  --editor-bg: #171714;
+  --editor-text: #D6D5C8;
+  --editor-border: #D6D5C8;
 
   /* Micro-interactions */
   --hover-lift-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.12);
@@ -214,6 +310,7 @@
 
 @layer components {
 
+<<<<<<< HEAD
   /* Brand color utility — Tech Blue to Sky Cyan gradient */
   .artem-gradient {
     background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
@@ -247,6 +344,11 @@
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
+=======
+  /* Brand color utility — Indigo to Cyber Violet gradient */
+  .artem-gradient { background: var(--primary); }
+  .artem-gradient-text, .artem-gradient-text-animated { color: var(--primary); }
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
 
   @keyframes gradientShift {
     0% {
@@ -262,6 +364,7 @@
     }
   }
 
+<<<<<<< HEAD
   /* AI glow effect */
   .ai-glow {
     box-shadow: 0 0 20px -5px rgba(37, 99, 235, 0.15),
@@ -273,6 +376,8 @@
       0 0 40px -10px rgba(6, 182, 212, 0.15);
   }
 
+=======
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
   /* ---- Card variants with enhanced interactions ---- */
   .card-base {
     @apply bg-surface border border-border rounded-lg;
@@ -281,37 +386,6 @@
       transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     overflow: hidden;
-  }
-
-  /* Subtle shimmer overlay on hover */
-  .card-base::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg,
-        transparent 40%,
-        var(--card-shimmer) 50%,
-        transparent 60%);
-    background-size: 250% 250%;
-    opacity: 0;
-    transition: opacity 500ms ease;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .card-base:hover::after {
-    opacity: 1;
-    animation: cardShimmer 1.5s ease forwards;
-  }
-
-  @keyframes cardShimmer {
-    0% {
-      background-position: 200% 200%;
-    }
-
-    100% {
-      background-position: -50% -50%;
-    }
   }
 
   .card-interactive {
@@ -335,43 +409,6 @@
     @apply rounded-lg;
     position: relative;
     overflow: hidden;
-  }
-
-  /* Animated border glow for AI cards */
-  .card-ai::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    background: linear-gradient(135deg,
-        var(--ai-border),
-        transparent,
-        var(--primary),
-        transparent,
-        var(--ai-border));
-    background-size: 300% 300%;
-    z-index: -1;
-    border-radius: inherit;
-    opacity: 0;
-    transition: opacity 400ms ease;
-    animation: borderShift 4s ease infinite;
-  }
-
-  .card-ai:hover::before {
-    opacity: 0.5;
-  }
-
-  @keyframes borderShift {
-    0% {
-      background-position: 0% 50%;
-    }
-
-    50% {
-      background-position: 100% 50%;
-    }
-
-    100% {
-      background-position: 0% 50%;
-    }
   }
 
   /* Skeleton shimmer */
@@ -1281,6 +1318,7 @@
     filter: none !important;
   }
 }
+<<<<<<< HEAD
 
 /* ============================================================
    LANDING PAGE
@@ -1512,3 +1550,5 @@
     transform: none;
   }
 }
+=======
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)

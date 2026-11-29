@@ -52,7 +52,7 @@ const ToastItem: React.FC<{ toast: Toast; onRemove: (id: string) => void }> = ({
   return (
     <div
       className={cn(
-        'flex items-start gap-3 w-full max-w-sm p-4 bg-surface border border-border rounded-lg shadow-elevated animate-slide-up',
+        'flex items-start gap-3 w-full max-w-sm p-4 bg-surface border border-border-strong rounded-md shadow-soft animate-slide-up',
       )}
       role="alert"
     >

@@ -1,13 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { useThemeStore } from '@/stores/themeStore';
+import ThemeToggle from '@/components/ui/ThemeToggle';
 import { useAuthStore } from '@/stores/authStore';
 import {
   Menu,
   Bell,
-  Sun,
-  Moon,
   Search,
   ChevronRight,
   Sparkles,
@@ -50,7 +48,7 @@ const SEARCH_ITEMS: SearchItem[] = [
   },
   {
     id: 'ai-interview',
-    title: 'AI Interview Studio',
+    title: 'AI Mock Interviews',
     category: 'Pages',
     path: '/ai-interview',
     icon: <Mic className="w-4 h-4 text-primary" />,
@@ -167,7 +165,6 @@ const INITIAL_NOTIFICATIONS = [
 
 const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useThemeStore();
   const user = useAuthStore((s) => s.user);
 
   // Search Modal state
@@ -240,7 +237,7 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-16 bg-surface/80 backdrop-blur-xl border-b border-border flex items-center justify-between px-4 lg:px-6 transition-all duration-300">
+      <header className="app-bar sticky top-0 z-30 h-16 bg-surface/80 backdrop-blur-xl border-b border-border flex items-center justify-between px-4 lg:px-6 transition-all duration-300">
         {/* Left */}
         <div className="flex items-center gap-3">
           <button
@@ -251,9 +248,9 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
             <Menu className="h-5 w-5" />
           </button>
           {title && (
-            <h1 className="text-heading-3 font-semibold text-text-primary hidden sm:block animate-fade-in">
+            <span className="app-bar-title text-heading-3 font-semibold text-text-primary">
               {title}
-            </h1>
+            </span>
           )}
         </div>
 
@@ -274,19 +271,7 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
             </kbd>
           </button>
 
-          {/* Theme toggle */}
-          <button
-            onClick={toggleTheme}
-            className="p-2.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft transition-all duration-200 ease-spring active:scale-95 tooltip-trigger"
-            data-tooltip={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-          >
-            {theme === 'light' ? (
-              <Moon className="h-[18px] w-[18px] transition-transform duration-300 hover:rotate-12" />
-            ) : (
-              <Sun className="h-[18px] w-[18px] transition-transform duration-300 hover:rotate-45" />
-            )}
-          </button>
+          <ThemeToggle className="p-2.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft transition-all duration-200 ease-spring active:scale-95" />
 
           {/* Notifications Popover */}
           <div className="relative" ref={notifRef}>

@@ -1,0 +1,937 @@
+{
+  "checks": [
+    {
+      "size": "desktop",
+      "route": "/ai-interview/live",
+      "final": "/ai-interview/live",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440
+      },
+      "file": "desktop-ai-interview-live.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/ai-interview/live",
+      "final": "/ai-interview/live",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280
+      },
+      "file": "laptop-ai-interview-live.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/ai-interview/live",
+      "final": "/ai-interview/live",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768
+      },
+      "file": "tablet-ai-interview-live.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/ai-interview/live",
+      "final": "/ai-interview/live",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390
+      },
+      "file": "mobile-ai-interview-live.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/",
+      "final": "/",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440
+      },
+      "file": "desktop-home.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/privacy",
+      "final": "/privacy",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440
+      },
+      "file": "desktop-privacy.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/terms",
+      "final": "/terms",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440
+      },
+      "file": "desktop-terms.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/register",
+      "final": "/register",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440
+      },
+      "file": "desktop-register.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/forgot-password",
+      "final": "/forgot-password",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440
+      },
+      "file": "desktop-forgot-password.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/reset-password",
+      "final": "/reset-password",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440
+      },
+      "file": "desktop-reset-password.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/verify-email",
+      "final": "/verify-email",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440
+      },
+      "file": "desktop-verify-email.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/missing-page",
+      "final": "/missing-page",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440
+      },
+      "file": "desktop-missing-page.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/login",
+      "final": "/login",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440
+      },
+      "file": "desktop-login.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/dashboard",
+      "final": "/dashboard",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440,
+        "main": 1170,
+        "mainWidth": 1170
+      },
+      "file": "desktop-dashboard.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/practice",
+      "final": "/practice",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440,
+        "main": 1170,
+        "mainWidth": 1170
+      },
+      "file": "desktop-practice.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/questions",
+      "final": "/questions",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440,
+        "main": 1170,
+        "mainWidth": 1170
+      },
+      "file": "desktop-questions.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/coding",
+      "final": "/coding",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440,
+        "main": 1170,
+        "mainWidth": 1170
+      },
+      "file": "desktop-coding.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/resume",
+      "final": "/resume",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440,
+        "main": 1170,
+        "mainWidth": 1170
+      },
+      "file": "desktop-resume.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/progress",
+      "final": "/progress",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440,
+        "main": 1170,
+        "mainWidth": 1170
+      },
+      "file": "desktop-progress.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/roadmap",
+      "final": "/roadmap",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440,
+        "main": 1170,
+        "mainWidth": 1170
+      },
+      "file": "desktop-roadmap.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/profile",
+      "final": "/profile",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440,
+        "main": 1170,
+        "mainWidth": 1170
+      },
+      "file": "desktop-profile.jpg"
+    },
+    {
+      "size": "desktop",
+      "route": "/ai-interview",
+      "final": "/ai-interview",
+      "bounds": {
+        "actual": 1440,
+        "viewport": 1440,
+        "main": 1170,
+        "mainWidth": 1170
+      },
+      "file": "desktop-ai-interview.jpg"
+    },
+    {
+      "size": "desktop",
+      "alias": "/settings",
+      "final": "/profile"
+    },
+    {
+      "size": "desktop",
+      "alias": "/interview",
+      "final": "/ai-interview"
+    },
+    {
+      "size": "desktop",
+      "alias": "/voice",
+      "final": "/ai-interview/live"
+    },
+    {
+      "size": "desktop",
+      "alias": "/resume-analyzer",
+      "final": "/resume"
+    },
+    {
+      "size": "desktop",
+      "alias": "/question-bank",
+      "final": "/questions"
+    },
+    {
+      "size": "laptop",
+      "route": "/",
+      "final": "/",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280
+      },
+      "file": "laptop-home.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/privacy",
+      "final": "/privacy",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280
+      },
+      "file": "laptop-privacy.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/terms",
+      "final": "/terms",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280
+      },
+      "file": "laptop-terms.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/register",
+      "final": "/register",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280
+      },
+      "file": "laptop-register.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/forgot-password",
+      "final": "/forgot-password",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280
+      },
+      "file": "laptop-forgot-password.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/reset-password",
+      "final": "/reset-password",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280
+      },
+      "file": "laptop-reset-password.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/verify-email",
+      "final": "/verify-email",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280
+      },
+      "file": "laptop-verify-email.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/missing-page",
+      "final": "/missing-page",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280
+      },
+      "file": "laptop-missing-page.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/login",
+      "final": "/login",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280
+      },
+      "file": "laptop-login.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/dashboard",
+      "final": "/dashboard",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280,
+        "main": 1010,
+        "mainWidth": 1010
+      },
+      "file": "laptop-dashboard.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/practice",
+      "final": "/practice",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280,
+        "main": 1010,
+        "mainWidth": 1010
+      },
+      "file": "laptop-practice.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/questions",
+      "final": "/questions",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280,
+        "main": 1010,
+        "mainWidth": 1010
+      },
+      "file": "laptop-questions.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/coding",
+      "final": "/coding",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280,
+        "main": 1010,
+        "mainWidth": 1010
+      },
+      "file": "laptop-coding.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/resume",
+      "final": "/resume",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280,
+        "main": 1010,
+        "mainWidth": 1010
+      },
+      "file": "laptop-resume.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/progress",
+      "final": "/progress",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280,
+        "main": 1010,
+        "mainWidth": 1010
+      },
+      "file": "laptop-progress.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/roadmap",
+      "final": "/roadmap",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280,
+        "main": 1010,
+        "mainWidth": 1010
+      },
+      "file": "laptop-roadmap.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/profile",
+      "final": "/profile",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280,
+        "main": 1010,
+        "mainWidth": 1010
+      },
+      "file": "laptop-profile.jpg"
+    },
+    {
+      "size": "laptop",
+      "route": "/ai-interview",
+      "final": "/ai-interview",
+      "bounds": {
+        "actual": 1280,
+        "viewport": 1280,
+        "main": 1010,
+        "mainWidth": 1010
+      },
+      "file": "laptop-ai-interview.jpg"
+    },
+    {
+      "size": "laptop",
+      "alias": "/settings",
+      "final": "/profile"
+    },
+    {
+      "size": "laptop",
+      "alias": "/interview",
+      "final": "/ai-interview"
+    },
+    {
+      "size": "laptop",
+      "alias": "/voice",
+      "final": "/ai-interview/live"
+    },
+    {
+      "size": "laptop",
+      "alias": "/resume-analyzer",
+      "final": "/resume"
+    },
+    {
+      "size": "laptop",
+      "alias": "/question-bank",
+      "final": "/questions"
+    },
+    {
+      "size": "tablet",
+      "route": "/",
+      "final": "/",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768
+      },
+      "file": "tablet-home.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/privacy",
+      "final": "/privacy",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768
+      },
+      "file": "tablet-privacy.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/terms",
+      "final": "/terms",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768
+      },
+      "file": "tablet-terms.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/register",
+      "final": "/register",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768
+      },
+      "file": "tablet-register.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/forgot-password",
+      "final": "/forgot-password",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768
+      },
+      "file": "tablet-forgot-password.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/reset-password",
+      "final": "/reset-password",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768
+      },
+      "file": "tablet-reset-password.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/verify-email",
+      "final": "/verify-email",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768
+      },
+      "file": "tablet-verify-email.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/missing-page",
+      "final": "/missing-page",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768
+      },
+      "file": "tablet-missing-page.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/login",
+      "final": "/login",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768
+      },
+      "file": "tablet-login.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/dashboard",
+      "final": "/dashboard",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768,
+        "main": 758,
+        "mainWidth": 758
+      },
+      "file": "tablet-dashboard.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/practice",
+      "final": "/practice",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768,
+        "main": 758,
+        "mainWidth": 758
+      },
+      "file": "tablet-practice.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/questions",
+      "final": "/questions",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768,
+        "main": 758,
+        "mainWidth": 758
+      },
+      "file": "tablet-questions.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/coding",
+      "final": "/coding",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768,
+        "main": 758,
+        "mainWidth": 758
+      },
+      "file": "tablet-coding.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/resume",
+      "final": "/resume",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768,
+        "main": 758,
+        "mainWidth": 758
+      },
+      "file": "tablet-resume.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/progress",
+      "final": "/progress",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768,
+        "main": 758,
+        "mainWidth": 758
+      },
+      "file": "tablet-progress.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/roadmap",
+      "final": "/roadmap",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768,
+        "main": 758,
+        "mainWidth": 758
+      },
+      "file": "tablet-roadmap.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/profile",
+      "final": "/profile",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768,
+        "main": 758,
+        "mainWidth": 758
+      },
+      "file": "tablet-profile.jpg"
+    },
+    {
+      "size": "tablet",
+      "route": "/ai-interview",
+      "final": "/ai-interview",
+      "bounds": {
+        "actual": 768,
+        "viewport": 768,
+        "main": 758,
+        "mainWidth": 758
+      },
+      "file": "tablet-ai-interview.jpg"
+    },
+    {
+      "size": "tablet",
+      "alias": "/settings",
+      "final": "/profile"
+    },
+    {
+      "size": "tablet",
+      "alias": "/interview",
+      "final": "/ai-interview"
+    },
+    {
+      "size": "tablet",
+      "alias": "/voice",
+      "final": "/ai-interview/live"
+    },
+    {
+      "size": "tablet",
+      "alias": "/resume-analyzer",
+      "final": "/resume"
+    },
+    {
+      "size": "tablet",
+      "alias": "/question-bank",
+      "final": "/questions"
+    },
+    {
+      "size": "mobile",
+      "route": "/",
+      "final": "/",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390
+      },
+      "file": "mobile-home.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/privacy",
+      "final": "/privacy",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390
+      },
+      "file": "mobile-privacy.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/terms",
+      "final": "/terms",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390
+      },
+      "file": "mobile-terms.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/register",
+      "final": "/register",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390
+      },
+      "file": "mobile-register.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/forgot-password",
+      "final": "/forgot-password",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390
+      },
+      "file": "mobile-forgot-password.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/reset-password",
+      "final": "/reset-password",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390
+      },
+      "file": "mobile-reset-password.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/verify-email",
+      "final": "/verify-email",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390
+      },
+      "file": "mobile-verify-email.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/missing-page",
+      "final": "/missing-page",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390
+      },
+      "file": "mobile-missing-page.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/login",
+      "final": "/login",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390
+      },
+      "file": "mobile-login.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/dashboard",
+      "final": "/dashboard",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390,
+        "main": 380,
+        "mainWidth": 380
+      },
+      "file": "mobile-dashboard.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/practice",
+      "final": "/practice",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390,
+        "main": 380,
+        "mainWidth": 380
+      },
+      "file": "mobile-practice.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/questions",
+      "final": "/questions",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390,
+        "main": 380,
+        "mainWidth": 380
+      },
+      "file": "mobile-questions.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/coding",
+      "final": "/coding",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390,
+        "main": 380,
+        "mainWidth": 380
+      },
+      "file": "mobile-coding.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/resume",
+      "final": "/resume",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390,
+        "main": 380,
+        "mainWidth": 380
+      },
+      "file": "mobile-resume.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/progress",
+      "final": "/progress",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390,
+        "main": 380,
+        "mainWidth": 380
+      },
+      "file": "mobile-progress.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/roadmap",
+      "final": "/roadmap",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390,
+        "main": 380,
+        "mainWidth": 380
+      },
+      "file": "mobile-roadmap.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/profile",
+      "final": "/profile",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390,
+        "main": 380,
+        "mainWidth": 380
+      },
+      "file": "mobile-profile.jpg"
+    },
+    {
+      "size": "mobile",
+      "route": "/ai-interview",
+      "final": "/ai-interview",
+      "bounds": {
+        "actual": 390,
+        "viewport": 390,
+        "main": 380,
+        "mainWidth": 380
+      },
+      "file": "mobile-ai-interview.jpg"
+    },
+    {
+      "size": "mobile",
+      "alias": "/settings",
+      "final": "/profile"
+    },
+    {
+      "size": "mobile",
+      "alias": "/interview",
+      "final": "/ai-interview"
+    },
+    {
+      "size": "mobile",
+      "alias": "/voice",
+      "final": "/ai-interview/live"
+    },
+    {
+      "size": "mobile",
+      "alias": "/resume-analyzer",
+      "final": "/resume"
+    },
+    {
+      "size": "mobile",
+      "alias": "/question-bank",
+      "final": "/questions"
+    }
+  ],
+  "errors": []
+}

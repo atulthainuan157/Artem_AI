@@ -1,17 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FileCheck, ArrowLeft, ShieldAlert, Award, Scale } from 'lucide-react';
-import artemLogo from '@/public/Artem_Cosmic_Archer_Logo.png';
+import Brand from '@/components/Brand';
 
 const TermsConditions: React.FC = () => {
   return (
-    <div className="min-h-screen bg-background text-text-primary">
+    <div className="legal-page min-h-screen bg-background text-text-primary">
       {/* Navigation */}
       <header className="border-b border-border bg-surface/80 backdrop-blur sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5 group">
-            <img src={artemLogo} alt="Artem" className="w-8 h-8 rounded-lg object-contain" />
-            <span className="text-xl font-bold text-text-primary">Artem</span>
+            <Brand />
           </Link>
           <Link
             to="/"

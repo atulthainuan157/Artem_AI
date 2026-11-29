@@ -461,7 +461,7 @@ const ResumeAnalyzer: React.FC = () => {
   /* ================================================================ */
   if (!latestResume || showUploader) {
     return (
-      <div className="max-w-xl mx-auto animate-fade-in">
+      <div className="resume-upload max-w-4xl mx-auto animate-fade-in">
         {isOnboarding && (
           <div className="mb-6 p-4 rounded-xl border border-primary/40 bg-primary/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-fade-in text-left">
             <div className="flex items-center gap-3">
@@ -481,8 +481,8 @@ const ResumeAnalyzer: React.FC = () => {
           </div>
         )}
 
-        <div className="text-center mb-8">
-          <h1 className="text-heading-1 text-text-primary">Resume Analyzer</h1>
+        <div className="mb-8">
+          <h1 className="workspace-heading text-text-primary">Resume <em>Analyzer</em></h1>
           <p className="text-body text-text-secondary mt-1">
             Upload your resume for AI-powered analysis and transparent scoring
           </p>
@@ -513,7 +513,7 @@ const ResumeAnalyzer: React.FC = () => {
             onDrop={handleDrop}
             onClick={() => !selectedFile && !uploadMutation.isPending && fileInputRef.current?.click()}
             className={cn(
-              'border-2 border-dashed rounded-xl p-10 text-center transition-all duration-200 m-5',
+              'border border-dashed rounded-md p-6 sm:p-12 text-center transition-all duration-200 m-5',
               dragActive
                 ? 'border-primary bg-primary/5'
                 : selectedFile
@@ -715,7 +715,7 @@ const ResumeAnalyzer: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-heading-1 text-text-primary">Resume Analyzer</h1>
+          <h1 className="workspace-heading text-text-primary">Resume <em>Analyzer</em></h1>
           <p className="text-body text-text-secondary mt-1">
             Grounded resume audit with transparent scoring and verified template recommendations
           </p>

@@ -70,9 +70,14 @@ router.get('/', authenticate, async (req: AuthRequest, res: Response) => {
     const limit = Math.min(parseInt(req.query.limit as string) || 20, 50);
     const skip = (page - 1) * limit;
 
+    const filter = req.query.finished === 'true'
+      ? { userId: req.userId, status: { $in: ['completed', 'incomplete', 'abandoned'] } }
+      : { userId: req.userId };
+    const query = Interview.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit);
+    if (req.query.finished === 'true') query.select('type mode difficulty targetRole status createdAt completedAt score evaluation.source evaluation.technicalCorrectness.feedback');
     const [interviews, total] = await Promise.all([
-      Interview.find({ userId: req.userId }).sort({ createdAt: -1 }).skip(skip).limit(limit),
-      Interview.countDocuments({ userId: req.userId }),
+      query,
+      Interview.countDocuments(filter),
     ]);
 
     res.json({

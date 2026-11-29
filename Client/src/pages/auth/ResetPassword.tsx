@@ -1,3 +1,4 @@
+import AuthLayout from '@/components/AuthLayout';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Button from '@/components/ui/Button';
@@ -5,7 +6,7 @@ import Input from '@/components/ui/Input';
 import { Lock, ArrowRight } from 'lucide-react';
 
 const ResetPassword: React.FC = () => (
-  <div className="min-h-screen flex items-center justify-center bg-background p-4">
+  <AuthLayout>
     <div className="w-full max-w-sm">
       <div className="text-center mb-8">
         <h1 className="text-heading-2 text-text-primary">Set new password</h1>
@@ -21,7 +22,7 @@ const ResetPassword: React.FC = () => (
         </div>
       </div>
     </div>
-  </div>
+  </AuthLayout>
 );
 
 export default ResetPassword;

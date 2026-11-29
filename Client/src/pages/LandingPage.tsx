@@ -1,14 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Code2, FileText, Map, MessageSquare, TrendingUp,
-  ArrowRight, ChevronDown, Menu, X, Zap, Target, BarChart3,
-  Brain, CheckCircle2, Shield, Clock, Lightbulb,
-  Layers, MousePointerClick, GraduationCap, Star, Sparkles
-} from 'lucide-react';
-import artemLogo from '@/public/Artem_Cosmic_Archer_Logo.png';
+import { ArrowDown, ArrowRight, ArrowUpRight, AudioLines, Code2, FileText, Menu, Plus, X } from 'lucide-react';
+import Brand from '@/components/Brand';
+import ThemeToggle from '@/components/ui/ThemeToggle';
+import InterviewPreview from '@/components/landing/InterviewPreview';
+import SessionSample from '@/components/landing/SessionSample';
+import './LandingPage.css';
 
+<<<<<<< HEAD
 /* ------------------------------------------------------------------ */
 /* Motion Helpers                                                     */
 /* ------------------------------------------------------------------ */
@@ -436,35 +435,29 @@ const platformHighlights = [
   { icon: MousePointerClick, label: 'Monaco Code Editor', description: 'In-browser editor with multiple languages, auto-indentation, and test evaluation.' },
   { icon: GraduationCap, label: 'ATS Resume Analyzer', description: 'Detailed keyword coverage, ATS score metrics, and job description matching.' },
   { icon: Star, label: 'Deterministic Scoring Rubrics', description: 'Consistent evaluations based on clarity, correctness, and edge-case handling.' },
+=======
+const methods = [
+  { title: 'Mock interviews', label: 'Voice & text', icon: AudioLines, description: 'Talk through a technical problem or rehearse a behavioral answer. Artem asks follow-up questions about the choices you make.', action: 'Explore a session' },
+  { title: 'Coding practice', label: 'Editor & test cases', icon: Code2, description: 'Work through algorithms in the coding workspace. Run test cases, inspect the output, and try another approach.', action: 'Open coding practice', path: '/coding' },
+  { title: 'Resume review', label: 'Role alignment', icon: FileText, description: 'See how your projects and skills line up with the role you want. Review the gaps and decide what to revise.', action: 'Open resume review', path: '/resume' },
+];
+
+const steps = [
+  ['Pick your role', 'Set up your profile and add your resume so your practice reflects the work you want to do.'],
+  ['Work through a round', 'Choose a topic, try a coding problem, or take a mock interview by voice or text.'],
+  ['Review and repeat', 'Read your feedback, track your progress, and choose your next topic from your roadmap.'],
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
 ];
 
 const faqs = [
-  {
-    q: 'What is Artem AI and how does it evaluate interview readiness?',
-    a: 'Artem AI is a full-stack technical interview preparation platform. It combines coding challenges, AI-driven mock interviews, resume analysis, and structured roadmaps to evaluate readiness across computer science fundamentals, system design, and behavioral questions.',
-  },
-  {
-    q: 'How are coding submissions evaluated?',
-    a: 'Coding problems are executed in a Monaco-based editor against standardized test cases. Submissions are assessed for algorithmic correctness, time complexity, and memory utilization.',
-  },
-  {
-    q: 'Is candidate data used to train public AI models?',
-    a: 'No. Resumes, code submissions, and interview answers are processed strictly to return feedback to the user. We do not sell user data or train public generative models on user submissions.',
-  },
-  {
-    q: 'What roles does Artem AI cover?',
-    a: 'The platform covers Software Engineering (Frontend, Backend, Full-Stack), Systems Engineering, Data Structures and Algorithms, Database Management, and Computer Networks.',
-  },
-  {
-    q: 'Can I export my performance history?',
-    a: 'Yes. All interview scores, roadmap milestones, and solved problem histories are saved in your account dashboard and can be reviewed or exported at any time.',
-  },
+  ['Can I practice without a microphone?', 'Yes. You can type your answers in a text-fallback interview, or practice in the question bank and coding workspace.'],
+  ['What can I practice?', 'Practice behavioral and technical interviews, coding problems, and topics including databases, networks, system design, and object-oriented programming.'],
+  ['Where can I see my feedback?', 'Open a completed interview to review your answers and feedback. Your dashboard and Progress page track performance across sessions.'],
 ];
 
-/* ------------------------------------------------------------------ */
-/* Main Landing Page Component                                        */
-/* ------------------------------------------------------------------ */
+const links = [['Practice tools', '#features'], ['How it works', '#how-it-works'], ['FAQ', '#faq']];
 
+<<<<<<< HEAD
 const LandingPage: React.FC = () => {
   return (
     <div className="landing-root bg-background text-text-primary min-h-screen">
@@ -715,8 +708,82 @@ const LandingPage: React.FC = () => {
           </div>
         </div>
       </footer>
+=======
+function Navigation() {
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setOpen(false); toggle.current?.focus(); }
+    };
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !nav.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOutside);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOutside);
+    };
+  }, [open]);
+  return <header className="studio-header" ref={nav}>
+    <div className="studio-wrap nav-row">
+      <a href="#hero" aria-label="Artem home" onClick={() => setOpen(false)}><Brand /></a>
+      <nav className="studio-nav" aria-label="Main menu">{links.map(([name, href]) => <a key={href} href={href}>{name}</a>)}</nav>
+      <div className="nav-actions">
+        <ThemeToggle className="studio-theme-toggle" />
+        <Link className="nav-login" to="/login">Log in</Link>
+        <Link className="studio-action" to="/register">Start practicing <ArrowUpRight size={15} /></Link>
+        <button className="menu-toggle" ref={toggle} aria-controls="mobile-menu" aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
+      </div>
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
     </div>
-  );
-};
+    {open && <nav id="mobile-menu" className="mobile-menu" aria-label="Mobile menu">{links.map(([name, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{name}<ArrowDown size={15}/></a>)}<Link to="/login">Log in <ArrowUpRight size={15}/></Link></nav>}
+  </header>;
+}
 
-export default LandingPage;
+export default function LandingPage() {
+  const [sampleOpen, setSampleOpen] = useState(false);
+  const [activeMethod, setActiveMethod] = useState<number | null>(0);
+  const openSample = () => setSampleOpen(true);
+  return <div className="studio">
+    <a href="#content" className="skip-content">Skip to content</a>
+    <Navigation />
+    <main id="content">
+      <section id="hero" className="studio-wrap hero-layout" aria-labelledby="hero-title">
+        <div className="hero-copy">
+          <p className="mono hero-kicker"><i /> AI interview preparation</p>
+          <h1 id="hero-title">Your next<br />interview,<br /><em>rehearsed.</em></h1>
+          <p className="hero-deck">Rehearse real interview questions, talk through your thinking, and get feedback you can use in your next round.</p>
+          <div className="hero-actions"><Link className="studio-action" to="/register">Start practicing <ArrowUpRight size={18}/></Link>
+            <button className="text-action" onClick={openSample}>Preview a session <ArrowRight size={16}/></button></div>
+        </div>
+        <InterviewPreview openSample={openSample} />
+      </section>
+      <div className="studio-index"><div className="studio-wrap index-inner"><span className="mono">Practice index</span>
+        {methods.map(({title, icon: Icon}, index) => <a key={title} href="#features" onClick={() => setActiveMethod(index)}><Icon size={20} />{title}<ArrowDown size={13}/></a>)}
+      </div></div>
+      <section id="features" className="studio-wrap editorial-section">
+        <div className="section-intro"><div><p className="mono section-label">Interview preparation</p><h2>Your practice <em>tools.</em></h2></div>
+          <p>Pick the part of the interview you want to work on today.</p></div>
+        <div className="method-list">{methods.map(({title,label,description,action,path}, index) => <div className="method" key={title}>
+          <h3><button aria-expanded={activeMethod === index} aria-controls={'method-' + index} onClick={() => setActiveMethod(activeMethod === index ? null : index)}>
+            <span className="method-number mono">{String(index + 1).padStart(2, '0')}</span><span>{title}</span><small className="mono">{label}</small><Plus className="method-plus" /></button></h3>
+          <div id={'method-' + index} hidden={activeMethod !== index} className="method-detail"><p>{description}</p>
+            {path ? <Link className="text-action" to={path}>{action}<ArrowUpRight size={16}/></Link> : <button className="text-action" onClick={openSample}>{action}<ArrowUpRight size={16}/></button>}</div>
+        </div>)}</div>
+      </section>
+      <section id="how-it-works" className="process-section"><div className="studio-wrap">
+        <p className="mono section-label">How it works</p><h2>Prepare for your <em>next round.</em></h2>
+        <ol className="process-list">{steps.map(([title,detail], i) => <li key={title}><span className="process-num" aria-hidden="true">0{i+1}<b>.</b></span><h3>{title}</h3><p>{detail}</p></li>)}</ol>
+      </div></section>
+      <section id="faq" className="studio-wrap faq-section"><div><p className="mono section-label">FAQ</p><h2>Before you <em>start.</em></h2></div>
+        <div>{faqs.map(([q,a]) => <details key={q}><summary>{q}<Plus size={18}/></summary><p>{a}</p></details>)}</div></section>
+      <section className="closing"><div className="studio-wrap closing-inner"><h2>Ready to <em>practice?</em></h2><Link className="studio-action" to="/register">Start practicing <ArrowUpRight size={18}/></Link></div></section>
+    </main>
+    <footer className="studio-wrap studio-footer"><Link to="/" aria-label="Artem home"><Brand /></Link><span>© {new Date().getFullYear()} Artem</span><nav aria-label="Legal"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></nav></footer>
+    {sampleOpen && <SessionSample onClose={() => setSampleOpen(false)} />}
+  </div>;
+}

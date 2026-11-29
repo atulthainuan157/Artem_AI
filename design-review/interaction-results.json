@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Homepage sample, feedback, FAQ, and mobile menu",
+    "pass": true
+  },
+  {
+    "name": "Guest guard and invalid sign-in",
+    "pass": true
+  },
+  {
+    "name": "Registration, validation and profile onboarding",
+    "pass": true
+  },
+  {
+    "name": "Valid DOCX upload and provider-unavailable recovery",
+    "pass": true
+  },
+  {
+    "name": "Dashboard readiness explanation, theme, search and notifications",
+    "pass": true
+  },
+  {
+    "name": "Question bank and model answer",
+    "pass": true
+  },
+  {
+    "name": "Coding filters, problem detail and editor",
+    "pass": true
+  },
+  {
+    "name": "Progress tabs and profile settings",
+    "pass": true
+  },
+  {
+    "name": "Interview configuration, text fallback, answers and report",
+    "pass": true
+  },
+  {
+    "name": "Early skip, single start request, unscored report and retake",
+    "pass": true
+  },
+  {
+    "name": "Question bookmarks, practice submission and provider-error feedback",
+    "pass": true
+  },
+  {
+    "name": "Roadmap task persistence and role settings dialog",
+    "pass": true
+  }
+]

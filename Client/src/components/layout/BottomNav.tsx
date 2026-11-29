@@ -18,7 +18,7 @@ export const BottomNav: React.FC = () => {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-xl border-t border-border px-2 py-1.5 shadow-modal"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-border px-1 py-1.5"
       aria-label="Mobile bottom navigation"
     >
       <div className="flex items-center justify-around max-w-md mx-auto">
@@ -31,7 +31,7 @@ export const BottomNav: React.FC = () => {
               key={item.path}
               to={item.path}
               className={cn(
-                'flex flex-col items-center justify-center py-1 px-3 rounded-lg text-caption font-medium transition-all duration-200 select-none',
+                'flex flex-col items-center justify-center py-1 px-2 rounded-md text-caption font-medium transition-all duration-200 select-none',
                 isActive
                   ? 'text-primary'
                   : 'text-text-muted hover:text-text-secondary active:scale-95',

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId } from 'react';
 import { cn } from '@/lib/utils';
 
 interface Tab {
@@ -17,7 +17,7 @@ interface TabsProps {
 
 const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className }) => {
   return (
-    <div className={cn('flex border-b border-border', className)} role="tablist">
+    <div className={cn('flex overflow-x-auto border-b border-border', className)} role="tablist">
       {tabs.map((tab) => (
         <button
           key={tab.id}
@@ -25,7 +25,7 @@ const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className }) => 
           aria-selected={activeTab === tab.id}
           onClick={() => onChange(tab.id)}
           className={cn(
-            'flex items-center gap-2 px-4 py-2.5 text-body font-medium border-b-2 -mb-px transition-colors duration-200',
+            'shrink-0 flex items-center gap-2 px-4 py-2.5 text-body font-medium border-b-2 -mb-px transition-colors duration-200',
             activeTab === tab.id
               ? 'border-primary text-primary'
               : 'border-transparent text-text-muted hover:text-text-secondary hover:border-border-strong',
@@ -64,14 +64,15 @@ interface DropdownProps {
 }
 
 const Dropdown: React.FC<DropdownProps> = ({ options, value, onChange, label, placeholder, className }) => {
+  const id = useId();
   return (
     <div className={cn('w-full', className)}>
       {label && (
-        <label className="block text-body-sm font-medium text-text-primary mb-1.5">
+        <label htmlFor={id} className="block text-body-sm font-medium text-text-primary mb-1.5">
           {label}
         </label>
       )}
-      <select
+      <select id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="w-full h-10 px-3 bg-surface border border-border rounded-lg text-body text-text-primary transition-colors duration-200 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary appearance-none cursor-pointer"

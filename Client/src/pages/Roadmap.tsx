@@ -281,7 +281,7 @@ const Roadmap: React.FC = () => {
       <div className="space-y-6 animate-fade-in">
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-heading-1 text-text-primary">Personalized Learning Roadmap</h1>
+            <h1 className="workspace-heading text-text-primary">Personalized Learning <em>Roadmap</em></h1>
             <p className="text-body text-text-secondary mt-1">
               Could not load your roadmap. Please try generating a new one.
             </p>
@@ -311,7 +311,7 @@ const Roadmap: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-heading-1 text-text-primary">Personalized Learning Roadmap</h1>
+            <h1 className="workspace-heading text-text-primary">Personalized Learning <em>Roadmap</em></h1>
             <AIBadge />
             <Badge variant="outline" className="border-primary/30 text-primary bg-primary/5">
               <Briefcase className="h-3 w-3 mr-1" />
@@ -561,7 +561,9 @@ const Roadmap: React.FC = () => {
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2.5 flex-wrap mb-1">
-                        <h3 className="text-heading-3 text-text-primary truncate">{week.focusTitle}</h3>
+                        <h3 className="text-heading-3 text-text-primary truncate">
+                          <button type="button" aria-expanded={isExpanded} className="text-left">{week.focusTitle}</button>
+                        </h3>
                         {isWeekComplete && (
                           <Badge variant="outline" className="bg-success/10 text-success border-success/20">
                             Completed

@@ -325,17 +325,18 @@ const Profile: React.FC = () => {
       )}
 
       <div>
-        <h1 className="text-heading-1 text-text-primary">Profile</h1>
+        <h1 className="workspace-heading text-text-primary">Profile</h1>
         <p className="text-body text-text-secondary mt-1">Manage your account and preferences</p>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Sidebar nav */}
         <div className="lg:w-56 shrink-0">
-          <nav className="space-y-0.5">
+          <nav className="profile-navigation" aria-label="Profile settings">
             {sections.map((s) => (
               <button
                 key={s.id}
+                aria-current={activeSection === s.id ? "page" : undefined}
                 onClick={() => setActiveSection(s.id)}
                 className={cn(
                   'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-body-sm font-medium transition-colors',

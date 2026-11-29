@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
-import { Mail, Lock, ArrowRight, Sparkles } from 'lucide-react';
-import artemLogo from '@/public/Artem_Cosmic_Archer_Logo.png';
+import { Mail, Lock, ArrowRight } from 'lucide-react';
+import AuthLayout from '@/components/AuthLayout';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -31,6 +31,7 @@ const Login: React.FC = () => {
   };
 
   return (
+<<<<<<< HEAD
     <div className="min-h-screen flex items-center justify-center bg-background p-4 relative overflow-hidden">
       {/* Aurora background */}
       <div className="aurora-bg" aria-hidden="true" />
@@ -52,12 +53,17 @@ const Login: React.FC = () => {
             <img src={artemLogo} alt="Artem" className="w-10 h-10 rounded-xl object-contain shadow-lg shadow-blue-500/20 group-hover:shadow-blue-500/30 transition-shadow duration-300" />
             <span className="text-heading-1 font-bold artem-gradient-text-animated">Artem</span>
           </div>
+=======
+    <AuthLayout>
+      <div>
+        <div className="mb-6">
+>>>>>>> 282a04d (Enhance ARTEM AI UI and interview experience)
           <h1 className="text-heading-2 text-text-primary">Welcome back</h1>
           <p className="text-body text-text-secondary mt-1">Sign in to continue your preparation</p>
         </div>
 
         {/* Form */}
-        <form className="card-base animated-gradient-border p-6 bg-surface" onSubmit={handleSubmit}>
+        <form className="auth-form" onSubmit={handleSubmit}>
           <div className="space-y-4">
             {error && (
               <div className="p-3 rounded-lg bg-error/10 text-error text-body-sm font-medium animate-fade-in-up">
@@ -91,7 +97,7 @@ const Login: React.FC = () => {
               type="submit"
               variant="gradient"
               size="lg"
-              className="w-full btn-ripple group"
+              className="w-full group"
               rightIcon={<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
               disabled={isLoading || !email || !password}
             >
@@ -105,7 +111,7 @@ const Login: React.FC = () => {
           <Link to="/register" className="text-primary hover:text-primary-hover font-medium transition-colors">Create one</Link>
         </p>
       </div>
-    </div>
+    </AuthLayout>
   );
 };
 
