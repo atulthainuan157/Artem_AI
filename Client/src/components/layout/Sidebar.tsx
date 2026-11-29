@@ -3,19 +3,19 @@ import { useLocation, Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard, BookOpen, Sparkles, Code2, FileText,
-  TrendingUp, Map, User, ChevronLeft, Menu,
+  Database, TrendingUp, Map, User, ChevronLeft, Menu,
 } from 'lucide-react';
-import artemLogo from '@/public/Artem_Cosmic_Archer_Logo.png';
 
 const navItems = [
-  { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { path: '/practice', label: 'Practice', icon: BookOpen },
-  { path: '/ai-interview', label: 'AI Interview', icon: Sparkles },
-  { path: '/coding', label: 'Coding', icon: Code2 },
-  { path: '/resume', label: 'Resume Analyzer', icon: FileText },
-  { path: '/progress', label: 'Progress', icon: TrendingUp },
-  { path: '/roadmap', label: 'Roadmap', icon: Map },
-  { path: '/profile', label: 'Profile', icon: User },
+  { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, activeCls: 'bg-cobalt/15 text-text-primary border-cobalt/40', barCls: 'bg-cobalt', iconCls: 'text-accent' },
+  { path: '/practice', label: 'Practice', icon: BookOpen, activeCls: 'bg-amber-accent/15 text-text-primary border-amber-accent/40', barCls: 'bg-amber-accent', iconCls: 'text-amber-accent' },
+  { path: '/ai-interview', label: 'AI Interview', icon: Sparkles, activeCls: 'bg-cyan/15 text-text-primary border-cyan/40', barCls: 'bg-cyan', iconCls: 'text-cyan' },
+  { path: '/coding', label: 'Coding', icon: Code2, activeCls: 'bg-emerald/15 text-text-primary border-emerald/40', barCls: 'bg-emerald', iconCls: 'text-emerald' },
+  { path: '/resume', label: 'Resume Analyzer', icon: FileText, activeCls: 'bg-coral/15 text-text-primary border-coral/40', barCls: 'bg-coral', iconCls: 'text-coral' },
+  { path: '/questions', label: 'Question Bank', icon: Database, activeCls: 'bg-teal/15 text-text-primary border-teal/40', barCls: 'bg-teal', iconCls: 'text-teal' },
+  { path: '/progress', label: 'Progress', icon: TrendingUp, activeCls: 'bg-emerald/15 text-text-primary border-emerald/40', barCls: 'bg-emerald', iconCls: 'text-emerald' },
+  { path: '/roadmap', label: 'Roadmap', icon: Map, activeCls: 'bg-lime-accent/15 text-text-primary border-lime-accent/40', barCls: 'bg-lime-accent', iconCls: 'text-lime-accent' },
+  { path: '/profile', label: 'Profile', icon: User, activeCls: 'bg-cobalt/15 text-text-primary border-cobalt/40', barCls: 'bg-cobalt', iconCls: 'text-accent' },
 ];
 
 interface SidebarProps {
@@ -50,30 +50,37 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
       >
         {/* Logo */}
         <div className={cn(
-          'flex items-center h-16 border-b border-border px-4',
+          'flex items-center h-16 border-b border-border px-4 relative',
           isCollapsed ? 'justify-center' : 'justify-between',
         )}>
+          <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-cobalt via-cyan to-lime-accent" />
           {!isCollapsed && (
-            <Link to="/dashboard" className="flex items-center gap-2.5">
-              <img src={artemLogo} alt="Artem" className="w-8 h-8 rounded-lg object-contain" />
-              <span className="text-heading-3 font-bold artem-gradient-text">Artem</span>
+            <Link to="/dashboard" className="flex items-center gap-2.5 select-none">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-cobalt to-cyan text-white font-display text-sm font-bold tracking-tight">
+                A
+              </span>
+              <span className="font-syne text-lg font-bold tracking-tight text-text-primary">
+                Artem<span className="text-lime-accent">.</span>
+              </span>
             </Link>
           )}
           {isCollapsed && (
-            <Link to="/dashboard" className="flex items-center justify-center">
-              <img src={artemLogo} alt="Artem" className="w-8 h-8 rounded-lg object-contain" />
+            <Link to="/dashboard" className="flex items-center justify-center select-none" aria-label="Artem Dashboard">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-cobalt to-cyan text-white font-display text-sm font-bold tracking-tight">
+                A
+              </span>
             </Link>
           )}
           <button
             onClick={onCollapse}
-            className="hidden lg:flex p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft transition-colors"
+            className="hidden lg:flex p-1.5 rounded-md text-text-muted hover:text-text-primary hover:bg-surface-soft transition-colors"
             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             <ChevronLeft className={cn('h-4 w-4 transition-transform', isCollapsed && 'rotate-180')} />
           </button>
           <button
             onClick={onToggle}
-            className="lg:hidden p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft transition-colors"
+            className="lg:hidden p-1.5 rounded-md text-text-muted hover:text-text-primary hover:bg-surface-soft transition-colors"
             aria-label="Close sidebar"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -82,7 +89,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto py-3 px-2.5" aria-label="Main navigation">
-          <ul className="space-y-0.5">
+          <ul className="space-y-1">
             {navItems.map((item) => {
               const isActive = location.pathname === item.path;
               const Icon = item.icon;
@@ -93,27 +100,27 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
                     to={item.path}
                     onClick={() => { if (window.innerWidth < 1024) onToggle(); }}
                     className={cn(
-                      'flex items-center gap-3 px-3 py-2.5 rounded-lg text-body font-medium transition-all duration-200 ease-smooth relative group',
+                      'flex items-center gap-3 px-3 py-2.5 rounded-md text-body font-medium transition-colors duration-150 relative group border',
                       isCollapsed && 'justify-center px-0',
                       isActive
-                        ? 'bg-primary/10 text-primary'
-                        : 'text-text-secondary hover:text-text-primary hover:bg-surface-soft hover:translate-x-0.5',
+                        ? item.activeCls
+                        : 'border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-hover hover:border-border/60',
                     )}
                     title={isCollapsed ? item.label : undefined}
                     aria-current={isActive ? 'page' : undefined}
                   >
-                    {/* Animated active indicator */}
+                    {/* Active indicator */}
                     {isActive && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[60%] rounded-r-full bg-primary animate-scale-in" />
+                      <span className={cn('absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[55%] rounded-r-full', item.barCls)} />
                     )}
                     <Icon className={cn(
-                      'h-[18px] w-[18px] shrink-0 transition-transform duration-200',
-                      isActive ? 'text-primary' : 'group-hover:scale-110',
+                      'h-[18px] w-[18px] shrink-0 transition-colors duration-150',
+                      isActive ? item.iconCls : cn('opacity-70 group-hover:opacity-100', item.iconCls),
                     )} />
                     {!isCollapsed && <span>{item.label}</span>}
                     {isActive && item.path === '/ai-interview' && !isCollapsed && (
-                      <span className="ml-auto px-1.5 py-0.5 text-[0.625rem] font-medium rounded artem-gradient text-white animate-pulse-soft">
-                        ✦ AI
+                      <span className="ml-auto inline-flex items-center gap-1 px-1.5 py-0.5 text-[0.625rem] font-mono uppercase font-semibold rounded bg-gradient-to-r from-cobalt to-cyan text-white">
+                        AI
                       </span>
                     )}
                   </Link>
@@ -126,9 +133,12 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
         {/* Bottom */}
         {!isCollapsed && (
           <div className="p-4 border-t border-border">
-            <div className="card-ai animated-gradient-border p-3 rounded-lg bg-ai-bg">
-              <p className="text-caption text-ai-text font-medium">✦ AI-Powered Prep</p>
-              <p className="text-[0.6875rem] text-text-muted mt-0.5">Smart interviews & feedback</p>
+            <div className="p-3 rounded-md bg-gradient-to-br from-cobalt/15 via-surface-soft to-cyan/10 border border-cyan/30">
+              <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-gradient-cobalt-cyan font-semibold flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-lime-accent shrink-0" />
+                <span>AI Interview Prep</span>
+              </p>
+              <p className="text-[0.6875rem] text-text-secondary mt-1">Voice rounds, code arena &amp; feedback</p>
             </div>
           </div>
         )}

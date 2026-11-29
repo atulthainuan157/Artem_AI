@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
+import AuthLayout from '@/components/layout/AuthLayout';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
-import { Mail, Lock, User, ArrowRight, Sparkles } from 'lucide-react';
-import artemLogo from '@/public/Artem_Cosmic_Archer_Logo.png';
+import { Mail, Lock, User, ArrowRight } from 'lucide-react';
 
 const Register: React.FC = () => {
   const [name, setName] = useState('');
@@ -34,62 +34,99 @@ const Register: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4 relative overflow-hidden">
-      {/* Aurora background */}
-      <div className="aurora-bg" aria-hidden="true" />
-
-      {/* Particle field */}
-      <div className="particle-field" aria-hidden="true">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="particle-dot" />
-        ))}
-      </div>
-
-      {/* Noise texture */}
-      <div className="noise-overlay" aria-hidden="true" />
-
-      <div className="w-full max-w-sm relative z-10">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2.5 mb-6 group">
-            <img src={artemLogo} alt="Artem" className="w-10 h-10 rounded-xl object-contain shadow-lg shadow-blue-500/20 group-hover:shadow-blue-500/30 transition-shadow duration-300" />
-            <span className="text-heading-1 font-bold artem-gradient-text-animated">Artem</span>
-          </div>
-          <h1 className="text-heading-2 text-text-primary">Create your account</h1>
-          <p className="text-body text-text-secondary mt-1">Start your interview preparation journey</p>
-        </div>
-
-        <form className="card-base animated-gradient-border p-6 bg-surface" onSubmit={handleSubmit}>
-          <div className="space-y-4">
-            {error && (
-              <div className="p-3 rounded-lg bg-error/10 text-error text-body-sm font-medium animate-fade-in-up">
-                {error}
-              </div>
-            )}
-            <Input label="Full Name" placeholder="Alex Morgan" value={name} onChange={(e) => { setName(e.target.value); clearError(); }} leftIcon={<User className="h-4 w-4" />} required />
-            <Input label="Email" type="email" placeholder="you@example.com" value={email} onChange={(e) => { setEmail(e.target.value); clearError(); }} leftIcon={<Mail className="h-4 w-4" />} required />
-            <Input label="Password" type="password" placeholder="••••••••" value={password} onChange={(e) => { setPassword(e.target.value); clearError(); }} leftIcon={<Lock className="h-4 w-4" />} hint="At least 8 characters" required />
-            <Input label="Confirm Password" type="password" placeholder="••••••••" value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); clearError(); }} leftIcon={<Lock className="h-4 w-4" />} required />
-            <Button
-              type="submit"
-              variant="gradient"
-              size="lg"
-              className="w-full btn-ripple group"
-              rightIcon={<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
-              disabled={isLoading || !name || !email || !password || !confirmPassword}
-            >
-              {isLoading ? 'Creating account...' : 'Create Account'}
-            </Button>
-          </div>
-        </form>
-
-        <p className="text-center text-body-sm text-text-secondary mt-5">
+    <AuthLayout
+      title={
+        <>
+          Create your{' '}
+          <span className="font-editorial-serif text-gradient-lime-emerald font-normal text-[1.12em]">
+            account.
+          </span>
+        </>
+      }
+      subtitle="Create a profile for your interview practice."
+      footer={
+        <p className="text-xs sm:text-body-sm text-text-secondary">
           Already have an account?{' '}
-          <Link to="/login" className="text-primary hover:text-primary-hover font-medium transition-colors">Sign in</Link>
+          <Link to="/login" className="text-cyan hover:underline font-medium transition-colors">
+            Sign in
+          </Link>
         </p>
-      </div>
-    </div>
+      }
+    >
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        {error && (
+          <div className="p-3 rounded-md bg-error/10 border border-error/25 text-error text-body-sm font-medium">
+            {error}
+          </div>
+        )}
+
+        <Input
+          label="Full Name"
+          placeholder="Alex Morgan"
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            clearError();
+          }}
+          leftIcon={<User className="h-4 w-4" />}
+          required
+        />
+
+        <Input
+          label="Email"
+          type="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            clearError();
+          }}
+          leftIcon={<Mail className="h-4 w-4" />}
+          required
+        />
+
+        <Input
+          label="Password"
+          type="password"
+          placeholder="••••••••"
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            clearError();
+          }}
+          leftIcon={<Lock className="h-4 w-4" />}
+          hint="At least 8 characters"
+          required
+        />
+
+        <Input
+          label="Confirm Password"
+          type="password"
+          placeholder="••••••••"
+          value={confirmPassword}
+          onChange={(e) => {
+            setConfirmPassword(e.target.value);
+            clearError();
+          }}
+          leftIcon={<Lock className="h-4 w-4" />}
+          required
+        />
+
+        <div className="pt-1">
+          <Button
+            type="submit"
+            variant="gradient"
+            size="lg"
+            className="w-full group"
+            rightIcon={<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
+            disabled={isLoading || !name || !email || !password || !confirmPassword}
+          >
+            {isLoading ? 'Creating account...' : 'Create Account'}
+          </Button>
+        </div>
+      </form>
+    </AuthLayout>
   );
 };
 
 export default Register;
-

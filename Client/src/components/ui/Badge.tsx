@@ -18,21 +18,21 @@ const Badge: React.FC<BadgeProps> = ({
 }) => {
   const variants = {
     default: 'bg-surface-soft text-text-secondary border border-border',
-    success: 'bg-success/15 text-success border border-success/30',
-    warning: 'bg-warning/15 text-warning border border-warning/30',
-    error: 'bg-error/15 text-error border border-error/30',
-    info: 'bg-info/15 text-info border border-info/30',
-    ai: 'bg-primary/15 text-primary border border-primary/30',
+    success: 'bg-emerald/15 text-emerald border border-emerald/35',
+    warning: 'bg-amber-accent/15 text-amber-accent border border-amber-accent/35',
+    error: 'bg-coral/15 text-coral border border-coral/35',
+    info: 'bg-cyan/15 text-cyan border border-cyan/35',
+    ai: 'bg-gradient-to-r from-cobalt/20 to-cyan/20 text-cyan border border-cyan/35 font-mono tracking-[0.05em]',
     outline: 'bg-transparent text-text-secondary border border-border-strong',
   };
 
   const dotColors = {
     default: 'bg-text-muted',
-    success: 'bg-success',
-    warning: 'bg-warning',
-    error: 'bg-error',
-    info: 'bg-info',
-    ai: 'bg-primary',
+    success: 'bg-emerald',
+    warning: 'bg-amber-accent',
+    error: 'bg-coral',
+    info: 'bg-cyan',
+    ai: 'bg-lime-accent',
     outline: 'bg-text-secondary',
   };
 
@@ -64,7 +64,7 @@ const Badge: React.FC<BadgeProps> = ({
 
 const AIBadge: React.FC<{ className?: string }> = ({ className }) => (
   <Badge variant="ai" className={cn('gap-1', className)}>
-    <Sparkles className="w-3 h-3 text-primary" /> AI
+    <Sparkles className="w-3 h-3 text-accent" /> AI
   </Badge>
 );
 

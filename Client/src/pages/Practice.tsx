@@ -1,20 +1,38 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { motion, AnimatePresence } from 'framer-motion';
+import { staggerContainer, fadeUp } from '@/lib/motion';
 import api from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
-import Modal from '@/components/ui/Modal';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Badge, DifficultyBadge, AIBadge } from '@/components/ui/Badge';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import EmptyState from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
 import {
-  Code2, Globe, Layers, Database, Cpu, Users, ChevronRight, Sparkles, BookOpen,
-  ArrowLeft, Search, CheckCircle, Circle, Brain, Send,
+  Code2,
+  Globe,
+  Layers,
+  Database,
+  Cpu,
+  Users,
+  ChevronRight,
+  Sparkles,
+  BookOpen,
+  ArrowLeft,
+  ArrowRight,
+  Search,
+  CheckCircle,
+  Circle,
+  Send,
+  RotateCcw,
+  Award,
+  Check,
+  AlertCircle,
 } from 'lucide-react';
 
 interface QuestionItem {
@@ -41,6 +59,7 @@ interface PracticeEvaluation {
   strengths: string[];
   weaknesses: string[];
   improvedAnswer: string;
+  followUp?: string;
 }
 
 const iconMap: Record<string, React.ReactNode> = {
@@ -54,22 +73,40 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 const colorMap: Record<string, string> = {
-  primary: 'bg-primary/10 text-primary',
-  cyan: 'bg-cyan/10 text-cyan',
-  sky: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
-  success: 'bg-success/10 text-success',
-  warning: 'bg-warning/10 text-warning',
-  info: 'bg-info/10 text-info',
+  primary: 'bg-cobalt/15 text-accent border border-cobalt/35',
+  cyan: 'bg-cyan/15 text-cyan border border-cyan/35',
+  sky: 'bg-teal/15 text-teal border border-teal/35',
+  success: 'bg-emerald/15 text-emerald border border-emerald/35',
+  warning: 'bg-amber-accent/15 text-amber-accent border border-amber-accent/35',
+  info: 'bg-coral/15 text-coral border border-coral/35',
 };
 
-// Category configuration for icons and colors
+const topBarMap: Record<string, string> = {
+  primary: 'bg-gradient-to-r from-cobalt to-accent',
+  cyan: 'bg-gradient-to-r from-cyan to-teal',
+  sky: 'bg-gradient-to-r from-teal to-emerald',
+  success: 'bg-gradient-to-r from-emerald to-lime-accent',
+  warning: 'bg-gradient-to-r from-amber-accent to-coral',
+  info: 'bg-gradient-to-r from-coral to-amber-accent',
+};
+
+const cssColorMap: Record<string, string> = {
+  primary: 'var(--accent)',
+  cyan: 'var(--cyan)',
+  sky: 'var(--teal)',
+  success: 'var(--emerald)',
+  warning: 'var(--amber)',
+  info: 'var(--coral)',
+};
+
 const categoryConfig: Record<string, { icon: string; color: string }> = {
-  'DSA': { icon: 'code', color: 'primary' },
+  DSA: { icon: 'code', color: 'primary' },
   'Web Development': { icon: 'globe', color: 'cyan' },
   'System Design': { icon: 'layers', color: 'sky' },
-  'DBMS': { icon: 'database', color: 'success' },
-  'OOP': { icon: 'cpu', color: 'warning' },
-  'HR': { icon: 'users', color: 'info' },
+  DBMS: { icon: 'database', color: 'success' },
+  OOP: { icon: 'cpu', color: 'warning' },
+  HR: { icon: 'users', color: 'info' },
+  'Computer Networks': { icon: 'layers', color: 'cyan' },
 };
 
 const DEFAULT_CATEGORIES = [
@@ -87,15 +124,20 @@ const Practice: React.FC = () => {
   const queryClient = useQueryClient();
   const toast = useToast();
 
-  // Interactive drill state when inside a category
+  // Workspace state inside a selected practice category
   const [searchQuery, setSearchQuery] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState('');
-  const [selectedQuestion, setSelectedQuestion] = useState<QuestionItem | null>(null);
-  const [modalMode, setModalMode] = useState<'practice' | 'explanation'>('practice');
+  const [activeIndex, setActiveIndex] = useState(0);
   const [practiceAnswer, setPracticeAnswer] = useState('');
   const [practiceEvaluation, setPracticeEvaluation] = useState<PracticeEvaluation | null>(null);
 
-  // Fetch all questions to aggregate by category & display category drills
+  // Reset stepper & editor when switching categories
+  useEffect(() => {
+    setActiveIndex(0);
+    setPracticeAnswer('');
+    setPracticeEvaluation(null);
+  }, [selectedCategory]);
+
   const { data: questionsData, isLoading } = useQuery({
     queryKey: ['questions', 'all'],
     queryFn: async () => {
@@ -104,7 +146,6 @@ const Practice: React.FC = () => {
     },
   });
 
-  // Fetch progress for completion tracking
   const { data: progressData } = useQuery({
     queryKey: ['progress'],
     queryFn: async () => {
@@ -113,7 +154,6 @@ const Practice: React.FC = () => {
     },
   });
 
-  // AI Practice Evaluation Mutation
   const practiceMutation = useMutation({
     mutationFn: async ({ questionId, answer }: { questionId: string; answer: string }) => {
       const res = await api.post(`/questions/${questionId}/practice`, { answer });
@@ -122,16 +162,16 @@ const Practice: React.FC = () => {
     onSuccess: (data) => {
       setPracticeEvaluation(data.data.evaluation);
       queryClient.invalidateQueries({ queryKey: ['questions'] });
+      queryClient.invalidateQueries({ queryKey: ['question-user-state'] });
       queryClient.invalidateQueries({ queryKey: ['progress'] });
       queryClient.invalidateQueries({ queryKey: ['analytics'] });
-      toast.success('Evaluation Ready', `Scored ${data.data.score}/100 on your practice answer.`);
+      toast.success('AI Evaluation Complete', `Scored ${data.data.score}/100 on your response.`);
     },
     onError: () => {
       toast.error('Evaluation Failed', 'Could not evaluate your practice answer. Please try again.');
     },
   });
 
-  // Toggle completed state mutation
   const toggleCompleteMutation = useMutation({
     mutationFn: async (questionId: string) => {
       const res = await api.post(`/questions/${questionId}/toggle-completed`);
@@ -139,6 +179,7 @@ const Practice: React.FC = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['questions'] });
+      queryClient.invalidateQueries({ queryKey: ['question-user-state'] });
       queryClient.invalidateQueries({ queryKey: ['progress'] });
     },
     onError: () => {
@@ -147,12 +188,15 @@ const Practice: React.FC = () => {
   });
 
   const questions: QuestionItem[] = questionsData?.data || [];
-  const progressByTopic = (progressData?.data?.byTopic || []).reduce((acc: Record<string, any>, p: any) => {
-    acc[p.topic] = p;
-    return acc;
-  }, {});
+  const progressByTopic = (progressData?.data?.byTopic || []).reduce(
+    (acc: Record<string, any>, p: any) => {
+      acc[p.topic] = p;
+      return acc;
+    },
+    {},
+  );
 
-  // Aggregate questions by category
+  // Aggregate categories dynamically from DB + defaults
   const categoryMap = new Map<string, { topics: Set<string>; total: number; completed: number }>();
   for (const q of questions) {
     const cat = q.category || 'Other';
@@ -160,24 +204,25 @@ const Practice: React.FC = () => {
       categoryMap.set(cat, { topics: new Set(), total: 0, completed: 0 });
     }
     const entry = categoryMap.get(cat)!;
-    entry.total++;
-    if (q.completed) entry.completed++;
+    entry.total += 1;
+    if (q.completed) entry.completed += 1;
     if (q.topic) entry.topics.add(q.topic);
   }
 
-  // Merge default categories with dynamic categories found in questions
-  const allCategoryNames = new Set([
-    ...DEFAULT_CATEGORIES.map((c) => c.name),
-    ...Array.from(categoryMap.keys()),
-  ]);
+  const allCategoryNames = Array.from(
+    new Set([...DEFAULT_CATEGORIES.map((c) => c.name), ...Array.from(categoryMap.keys())]),
+  );
 
-  const categories = Array.from(allCategoryNames).map((name) => {
+  const categories = allCategoryNames.map((name) => {
     const dynamicData = categoryMap.get(name);
     const defaultData = DEFAULT_CATEGORIES.find((c) => c.name === name);
-    const cfg = categoryConfig[name] || { icon: defaultData?.icon || 'book', color: defaultData?.color || 'primary' };
+    const cfg = categoryConfig[name] || {
+      icon: defaultData?.icon || 'book',
+      color: defaultData?.color || 'primary',
+    };
     const completed = dynamicData?.completed || progressByTopic[name]?.questionsCorrect || 0;
     const dynamicTopics = dynamicData ? Array.from(dynamicData.topics) : [];
-    const topics = dynamicTopics.length > 0 ? dynamicTopics : (defaultData?.topics || []);
+    const topics = dynamicTopics.length > 0 ? dynamicTopics : defaultData?.topics || [];
     const totalQuestions = dynamicData ? dynamicData.total : Math.max(topics.length * 3, 10);
 
     return {
@@ -191,23 +236,6 @@ const Practice: React.FC = () => {
     };
   });
 
-  const handleOpenQuestion = (q: QuestionItem, mode: 'practice' | 'explanation' = 'practice') => {
-    setSelectedQuestion(q);
-    setModalMode(mode);
-    setPracticeAnswer('');
-    setPracticeEvaluation(null);
-  };
-
-  const handleSubmitPractice = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedQuestion || !practiceAnswer.trim()) return;
-    practiceMutation.mutate({
-      questionId: selectedQuestion._id,
-      answer: practiceAnswer.trim(),
-    });
-  };
-
-  // Filtered drills for the selected category
   const categoryQuestions = selectedCategory
     ? questions.filter((q) => {
         const matchesCat = (q.category || '').toLowerCase() === selectedCategory.toLowerCase();
@@ -221,8 +249,27 @@ const Practice: React.FC = () => {
       })
     : [];
 
+  const safeIndex =
+    categoryQuestions.length > 0 ? Math.min(activeIndex, categoryQuestions.length - 1) : 0;
+  const currentQuestion = categoryQuestions[safeIndex] || null;
+
+  const selectQuestionByIndex = (idx: number) => {
+    setActiveIndex(idx);
+    setPracticeAnswer('');
+    setPracticeEvaluation(null);
+  };
+
+  const handleSubmitPractice = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentQuestion || !practiceAnswer.trim()) return;
+    practiceMutation.mutate({
+      questionId: currentQuestion._id,
+      answer: practiceAnswer.trim(),
+    });
+  };
+
   // ------------------------------------------------------------------
-  // View A: Specific Category Drill Workspace (/practice?category=...)
+  // View A: Written Practice & AI Evaluation Workspace (/practice?category=...)
   // ------------------------------------------------------------------
   if (selectedCategory) {
     const activeCatMeta = categories.find(
@@ -240,56 +287,69 @@ const Practice: React.FC = () => {
 
     return (
       <div className="space-y-6 animate-fade-in">
+        {/* Top Navigation Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-2">
             <button
+              type="button"
               onClick={() => {
                 setSearchParams({});
                 setSearchQuery('');
                 setDifficultyFilter('');
               }}
-              className="inline-flex items-center gap-1.5 text-body-sm font-medium text-text-secondary hover:text-primary transition-colors"
+              className="inline-flex items-center gap-1.5 text-body-sm font-medium text-text-secondary hover:text-amber-accent transition-colors"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>Back to Practice</span>
+              <span>All Practice Categories</span>
             </button>
 
             <div className="flex items-center gap-3">
-              <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center shrink-0', colorMap[catColor])}>
+              <div className={cn('w-10 h-10 rounded-md flex items-center justify-center shrink-0', colorMap[catColor])}>
                 {iconMap[catIcon]}
               </div>
               <div>
-                <h1 className="text-heading-1 text-text-primary">{selectedCategory} Practice</h1>
+                <h1 className="font-display text-heading-1 text-text-primary">
+                  {selectedCategory}{' '}
+                  <span className="font-editorial-serif text-gradient-amber-coral font-normal text-[1.12em]">
+                    Practice.
+                  </span>
+                </h1>
                 <p className="text-body-sm text-text-secondary">
-                  Practice concept explanations with instant AI rubric evaluation
+                  Read the prompt, write your own response, and get graded immediately by AI
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            {selectedCategory === 'DSA' && (
-              <Link to="/coding">
-                <Button variant="secondary" leftIcon={<Code2 className="h-4 w-4" />}>
-                  Coding Arena
-                </Button>
-              </Link>
-            )}
+          <div className="flex items-center gap-2 flex-wrap">
+            <Link to={`/questions?subject=${encodeURIComponent(selectedCategory)}`}>
+              <Button variant="secondary" size="sm" leftIcon={<BookOpen className="h-4 w-4 text-cyan" />}>
+                Study Q&amp;A in Bank
+              </Button>
+            </Link>
             <Link to={voiceInterviewLink}>
-              <Button variant="gradient" leftIcon={<Sparkles className="h-4 w-4" />}>
-                Live {selectedCategory} Interview
+              <Button
+                variant="primary"
+                size="sm"
+                className="bg-gradient-to-r from-cobalt to-cyan border-0 hover:opacity-95"
+                leftIcon={<Sparkles className="h-4 w-4 text-lime-accent" />}
+              >
+                Live Voice Round
               </Button>
             </Link>
           </div>
         </div>
 
-        {/* Filters Bar */}
+        {/* Filter Bar */}
         <Card padding="sm" className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <div className="flex-1">
             <Input
-              placeholder={`Search ${selectedCategory} topics or prompts...`}
+              placeholder={`Filter ${selectedCategory} questions...`}
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setActiveIndex(0);
+              }}
               leftIcon={<Search className="h-4 w-4 text-text-muted" />}
             />
           </div>
@@ -297,11 +357,15 @@ const Practice: React.FC = () => {
             {['', 'Easy', 'Medium', 'Hard'].map((diff) => (
               <button
                 key={diff || 'All'}
-                onClick={() => setDifficultyFilter(diff)}
+                type="button"
+                onClick={() => {
+                  setDifficultyFilter(diff);
+                  setActiveIndex(0);
+                }}
                 className={cn(
-                  'px-3 py-1.5 rounded-lg text-caption font-medium transition-colors border',
+                  'px-3 py-1.5 rounded-md text-caption font-medium transition-colors border',
                   difficultyFilter === diff
-                    ? 'bg-primary text-white border-primary'
+                    ? 'bg-cobalt text-white border-cobalt font-semibold'
                     : 'bg-surface-soft text-text-secondary border-border hover:text-text-primary',
                 )}
               >
@@ -311,297 +375,396 @@ const Practice: React.FC = () => {
           </div>
         </Card>
 
-        {/* Category Prompts List */}
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <SkeletonCard key={i} />
-            ))}
+          <div className="space-y-4">
+            <SkeletonCard />
+            <SkeletonCard />
           </div>
-        ) : categoryQuestions.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {categoryQuestions.map((q) => (
-              <Card key={q._id} variant="interactive" className="flex flex-col justify-between gap-4">
-                <div>
-                  <div className="flex items-start justify-between gap-3 mb-2">
+        ) : currentQuestion ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* LEFT / MAIN: Active Question + Answer Textarea + AI Evaluation */}
+            <div className="lg:col-span-8 space-y-5">
+              <Card padding="none" className="overflow-hidden relative">
+                <div className={cn('h-[3px] w-full', topBarMap[catColor] || topBarMap.primary)} />
+
+                <div className="p-5 sm:p-6 space-y-5">
+                  {/* Question Header + Stepper */}
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <DifficultyBadge difficulty={q.difficulty} />
-                      {q.topic && <Badge variant="outline" size="sm">{q.topic}</Badge>}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => toggleCompleteMutation.mutate(q._id)}
-                      className="text-text-muted hover:text-success transition-colors shrink-0"
-                      title={q.completed ? 'Completed' : 'Mark as completed'}
-                    >
-                      {q.completed ? (
-                        <CheckCircle className="h-5 w-5 text-success" />
-                      ) : (
-                        <Circle className="h-5 w-5" />
+                      <span className="font-mono text-xs px-2 py-0.5 rounded bg-surface-soft border border-border text-text-secondary">
+                        Question {safeIndex + 1} / {categoryQuestions.length}
+                      </span>
+                      <DifficultyBadge difficulty={currentQuestion.difficulty} />
+                      {currentQuestion.topic && (
+                        <Badge variant="info" size="sm">{currentQuestion.topic}</Badge>
                       )}
-                    </button>
+                      <AIBadge />
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleCompleteMutation.mutate(currentQuestion._id)}
+                        className={cn(
+                          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors',
+                          currentQuestion.completed
+                            ? 'bg-emerald/15 text-emerald border-emerald/35'
+                            : 'border-border text-text-muted hover:text-emerald',
+                        )}
+                      >
+                        {currentQuestion.completed ? (
+                          <>
+                            <CheckCircle className="h-3.5 w-3.5" />
+                            <span>Completed</span>
+                          </>
+                        ) : (
+                          <>
+                            <Circle className="h-3.5 w-3.5" />
+                            <span>Mark Done</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={safeIndex === 0}
+                        onClick={() => selectQuestionByIndex(safeIndex - 1)}
+                        className="p-1.5 rounded-md border border-border text-text-secondary hover:text-text-primary disabled:opacity-35 disabled:pointer-events-none"
+                        aria-label="Previous question"
+                      >
+                        <ArrowLeft className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={safeIndex >= categoryQuestions.length - 1}
+                        onClick={() => selectQuestionByIndex(safeIndex + 1)}
+                        className="p-1.5 rounded-md border border-border text-text-secondary hover:text-text-primary disabled:opacity-35 disabled:pointer-events-none"
+                        aria-label="Next question"
+                      >
+                        <ArrowRight className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
-                  <h3 className="text-body font-semibold text-text-primary mb-1.5">{q.title}</h3>
-                  <p className="text-body-sm text-text-secondary line-clamp-2">{q.description}</p>
-                </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-border/60">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenQuestion(q, 'explanation')}
-                    className="text-caption font-medium text-text-secondary hover:text-primary transition-colors"
-                  >
-                    View Reference Answer
-                  </button>
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => handleOpenQuestion(q, 'practice')}
-                    leftIcon={<Brain className="h-3.5 w-3.5" />}
-                  >
-                    Practice &rarr;
-                  </Button>
-                </div>
-              </Card>
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            icon={<BookOpen className="h-6 w-6" />}
-            title={`Practice ${selectedCategory} with Live AI`}
-            description="No filtered written drills match right now. Start a real-time conversational AI interview or clear your search filters."
-            action={
-              <div className="flex items-center gap-3">
-                {(searchQuery || difficultyFilter) && (
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      setSearchQuery('');
-                      setDifficultyFilter('');
-                    }}
-                  >
-                    Clear Filters
-                  </Button>
-                )}
-                <Link to={voiceInterviewLink}>
-                  <Button variant="gradient" leftIcon={<Sparkles className="h-4 w-4" />}>
-                    Start {selectedCategory} AI Session
-                  </Button>
-                </Link>
-              </div>
-            }
-          />
-        )}
+                  {/* Question Prompt */}
+                  <div>
+                    <h2 className="font-display text-heading-2 font-bold text-text-primary mb-2">
+                      {currentQuestion.title}
+                    </h2>
+                    <div className="p-4 rounded-md bg-surface-soft border border-border text-body-sm text-text-secondary leading-relaxed">
+                      {currentQuestion.description}
+                    </div>
+                  </div>
 
-        {/* Interactive Practice Modal */}
-        <Modal
-          isOpen={!!selectedQuestion}
-          onClose={() => {
-            setSelectedQuestion(null);
-            setPracticeEvaluation(null);
-            setPracticeAnswer('');
-          }}
-          title={selectedQuestion?.title || 'Topic Practice'}
-          size="lg"
-        >
-          {selectedQuestion && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 flex-wrap">
-                <DifficultyBadge difficulty={selectedQuestion.difficulty} />
-                {selectedQuestion.topic && <Badge variant="outline">{selectedQuestion.topic}</Badge>}
-                <AIBadge />
-              </div>
-
-              <p className="text-body-sm text-text-secondary leading-relaxed bg-surface-soft p-3.5 rounded-xl border border-border">
-                {selectedQuestion.description}
-              </p>
-
-              {/* Mode Switcher */}
-              <div className="flex items-center gap-2 border-b border-border pb-2">
-                <button
-                  type="button"
-                  onClick={() => setModalMode('practice')}
-                  className={cn(
-                    'px-3 py-1.5 rounded-lg text-body-sm font-medium transition-colors',
-                    modalMode === 'practice'
-                      ? 'bg-primary/10 text-primary'
-                      : 'text-text-muted hover:text-text-primary',
-                  )}
-                >
-                  Practice &amp; AI Evaluation
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setModalMode('explanation')}
-                  className={cn(
-                    'px-3 py-1.5 rounded-lg text-body-sm font-medium transition-colors',
-                    modalMode === 'explanation'
-                      ? 'bg-primary/10 text-primary'
-                      : 'text-text-muted hover:text-text-primary',
-                  )}
-                >
-                  Reference Answer
-                </button>
-              </div>
-
-              {modalMode === 'practice' ? (
-                <div className="space-y-4">
+                  {/* Written Answer Form */}
                   <form onSubmit={handleSubmitPractice} className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor="practice-answer-box"
+                        className="font-mono text-xs uppercase tracking-[0.08em] text-amber-accent font-semibold"
+                      >
+                        Your Written Answer
+                      </label>
+                      <span className="font-mono text-[11px] text-text-muted">
+                        {practiceAnswer.trim() ? `${practiceAnswer.trim().split(/\s+/).length} words` : '0 words'}
+                      </span>
+                    </div>
+
                     <textarea
-                      rows={5}
+                      id="practice-answer-box"
+                      rows={7}
                       value={practiceAnswer}
                       onChange={(e) => setPracticeAnswer(e.target.value)}
-                      placeholder="Write your technical explanation or structured answer here..."
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-soft border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary text-body-sm resize-y"
+                      placeholder="Write your clear technical explanation here. Explain the core concept, trade-offs, edge cases, or STAR example..."
+                      className="w-full px-4 py-3 rounded-md bg-background border border-border-strong text-text-primary placeholder:text-text-muted focus:outline-none focus:border-cyan focus:ring-1 focus:ring-cyan/30 text-body-sm leading-relaxed resize-y"
                     />
-                    <div className="flex justify-end">
+
+                    <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPracticeAnswer('');
+                          setPracticeEvaluation(null);
+                        }}
+                        disabled={!practiceAnswer && !practiceEvaluation}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-text-primary disabled:opacity-40"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        <span>Clear Response</span>
+                      </button>
+
                       <Button
                         type="submit"
-                        variant="gradient"
+                        variant="primary"
+                        size="md"
+                        className="bg-gradient-to-r from-cobalt to-cyan border-0 hover:opacity-95"
                         isLoading={practiceMutation.isPending}
                         disabled={!practiceAnswer.trim()}
                         leftIcon={<Send className="h-4 w-4" />}
                       >
-                        Evaluate Answer with AI
+                        {practiceMutation.isPending ? 'Evaluating with AI...' : 'Evaluate Answer with AI'}
                       </Button>
                     </div>
                   </form>
 
+                  {/* AI Evaluation Result */}
                   {practiceEvaluation && (
-                    <div className="space-y-3 pt-3 border-t border-border">
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-primary/10 border border-primary/20">
-                        <span className="text-body-sm font-semibold text-text-primary">Overall Practice Score</span>
-                        <span className="text-heading-3 font-bold text-primary">
-                          {practiceEvaluation.overallScore}/100
+                    <div className="space-y-4 pt-5 border-t border-border animate-fade-in">
+                      <div className="flex items-center justify-between p-4 rounded-md bg-gradient-to-r from-cobalt/15 via-surface-soft to-cyan/15 border border-cyan/35">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-md bg-cobalt/20 text-accent border border-cobalt/35 flex items-center justify-center shrink-0">
+                            <Award className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-cyan font-semibold">
+                              AI Rubric Evaluation
+                            </p>
+                            <p className="text-body-sm font-semibold text-text-primary">
+                              {practiceEvaluation.overallScore >= 70
+                                ? 'Strong response recorded to your progress'
+                                : 'Review feedback and refine your explanation'}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="font-display text-heading-1 font-bold text-gradient-lime-emerald">
+                          {practiceEvaluation.overallScore}
+                          <span className="text-body-sm font-normal text-text-muted">/100</span>
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-                        <div className="p-2 rounded-lg bg-surface-soft border border-border">
-                          <span className="text-[11px] text-text-muted block">Correctness</span>
-                          <span className="text-body-sm font-bold text-text-primary">
-                            {practiceEvaluation.dimensions.correctness}%
-                          </span>
-                        </div>
-                        <div className="p-2 rounded-lg bg-surface-soft border border-border">
-                          <span className="text-[11px] text-text-muted block">Tech Depth</span>
-                          <span className="text-body-sm font-bold text-text-primary">
-                            {practiceEvaluation.dimensions.technicalDepth}%
-                          </span>
-                        </div>
-                        <div className="p-2 rounded-lg bg-surface-soft border border-border">
-                          <span className="text-[11px] text-text-muted block">Clarity</span>
-                          <span className="text-body-sm font-bold text-text-primary">
-                            {practiceEvaluation.dimensions.communication}%
-                          </span>
-                        </div>
-                        <div className="p-2 rounded-lg bg-surface-soft border border-border">
-                          <span className="text-[11px] text-text-muted block">Completeness</span>
-                          <span className="text-body-sm font-bold text-text-primary">
-                            {practiceEvaluation.dimensions.completeness}%
-                          </span>
-                        </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                        {[
+                          { label: 'Correctness', val: practiceEvaluation.dimensions.correctness, cls: 'text-accent border-cobalt/30' },
+                          { label: 'Tech Depth', val: practiceEvaluation.dimensions.technicalDepth, cls: 'text-cyan border-cyan/30' },
+                          { label: 'Clarity', val: practiceEvaluation.dimensions.communication, cls: 'text-emerald border-emerald/30' },
+                          { label: 'Completeness', val: practiceEvaluation.dimensions.completeness, cls: 'text-amber-accent border-amber-accent/30' },
+                        ].map((dim) => (
+                          <div key={dim.label} className={cn('p-3 rounded-md bg-surface-soft border', dim.cls.split(' ')[1])}>
+                            <span className="font-mono text-[11px] uppercase text-text-muted block mb-1">
+                              {dim.label}
+                            </span>
+                            <span className={cn('font-display text-heading-3 font-bold', dim.cls.split(' ')[0])}>
+                              {dim.val}%
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {practiceEvaluation.strengths?.length > 0 && (
+                          <div className="p-3.5 rounded-md bg-emerald/10 border border-emerald/30 space-y-1.5">
+                            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-emerald font-semibold flex items-center gap-1.5">
+                              <Check className="h-3.5 w-3.5" />
+                              <span>What You Covered Well</span>
+                            </p>
+                            <ul className="space-y-1 text-caption text-text-secondary">
+                              {practiceEvaluation.strengths.map((s, idx) => (
+                                <li key={idx}>• {s}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {practiceEvaluation.weaknesses?.length > 0 && (
+                          <div className="p-3.5 rounded-md bg-amber-accent/10 border border-amber-accent/30 space-y-1.5">
+                            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-amber-accent font-semibold flex items-center gap-1.5">
+                              <AlertCircle className="h-3.5 w-3.5" />
+                              <span>Missing Points to Improve</span>
+                            </p>
+                            <ul className="space-y-1 text-caption text-text-secondary">
+                              {practiceEvaluation.weaknesses.map((w, idx) => (
+                                <li key={idx}>• {w}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
                       </div>
 
                       {practiceEvaluation.improvedAnswer && (
-                        <div className="p-3 rounded-xl bg-surface-soft border border-border text-caption text-text-secondary">
-                          <strong className="text-text-primary block mb-1">Suggested Model Refinement:</strong>
+                        <div className="p-4 rounded-md bg-surface-soft border border-border border-l-2 border-l-lime-accent text-body-sm text-text-secondary leading-relaxed">
+                          <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-lime-accent font-semibold block mb-1.5">
+                            AI Suggested Model Refinement
+                          </span>
                           {practiceEvaluation.improvedAnswer}
                         </div>
                       )}
                     </div>
                   )}
                 </div>
-              ) : (
-                <div className="space-y-3">
-                  <div className="p-4 rounded-xl bg-surface-soft border border-border text-body-sm text-text-secondary leading-relaxed">
-                    {selectedQuestion.answer || 'No reference answer recorded for this prompt yet. Use Practice mode for an AI-generated model answer.'}
-                  </div>
-                  <div className="flex justify-end">
-                    <Button variant="primary" size="sm" onClick={() => setModalMode('practice')}>
-                      Practice This Topic Now
-                    </Button>
-                  </div>
-                </div>
-              )}
+              </Card>
             </div>
-          )}
-        </Modal>
+
+            {/* RIGHT SIDEBAR: Question Selector Queue */}
+            <div className="lg:col-span-4 space-y-3">
+              <div className="flex items-center justify-between px-1">
+                <span className="font-mono text-xs uppercase tracking-[0.08em] text-text-muted font-semibold">
+                  Topic Questions ({categoryQuestions.length})
+                </span>
+              </div>
+
+              <div className="space-y-2 max-h-[640px] overflow-y-auto pr-1">
+                {categoryQuestions.map((q, idx) => {
+                  const isActive = q._id === currentQuestion._id;
+                  return (
+                    <button
+                      key={q._id}
+                      type="button"
+                      onClick={() => selectQuestionByIndex(idx)}
+                      className={cn(
+                        'w-full text-left p-3.5 rounded-md border transition-colors',
+                        isActive
+                          ? 'bg-cobalt/15 border-cobalt text-text-primary'
+                          : 'bg-surface border-border hover:border-border-strong text-text-secondary hover:text-text-primary',
+                      )}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="font-mono text-[11px] text-text-muted">
+                          #{String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <DifficultyBadge difficulty={q.difficulty} />
+                          {q.completed && (
+                            <CheckCircle className="h-3.5 w-3.5 text-emerald shrink-0" />
+                          )}
+                        </div>
+                      </div>
+                      <p className="font-display text-body-sm font-semibold text-text-primary line-clamp-2">
+                        {q.title}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <EmptyState
+            icon={<BookOpen className="h-6 w-6 text-amber-accent" />}
+            title={`Practice ${selectedCategory} with Live AI`}
+            description="No written questions match your current filter. Clear filters or launch a live voice AI round."
+            action={
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                onClick={() => {
+                  setSearchQuery('');
+                  setDifficultyFilter('');
+                }}
+              >
+                Reset Filters
+              </Button>
+            }
+          />
+        )}
       </div>
     );
   }
 
   // ------------------------------------------------------------------
-  // View B: Default Practice Category Cards Grid (/practice)
+  // View B: Default Practice Category Grid (/practice)
   // ------------------------------------------------------------------
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-heading-1 text-text-primary">Practice</h1>
-          <p className="text-body text-text-secondary mt-1">Choose a topic area to practice and improve your skills</p>
+          <p className="landing-mono-label text-amber-accent mb-2 flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-amber-accent" />
+            <span>WRITTEN AI EVALUATION</span>
+          </p>
+          <h1 className="font-display text-heading-1 text-text-primary">
+            Topic{' '}
+            <span className="font-editorial-serif text-gradient-amber-coral font-normal text-[1.12em]">
+              Practice.
+            </span>
+          </h1>
+          <p className="text-body text-text-secondary mt-1">
+            Pick a topic, write your own answer to each question, and receive instant AI rubric grading
+          </p>
         </div>
-        <Link to="/ai-interview" className="hidden sm:inline-flex">
-          <Button variant="gradient" leftIcon={<Sparkles className="h-4 w-4" />}>
-            Quick AI Interview
-          </Button>
-        </Link>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <Link to="/questions">
+            <Button variant="secondary" leftIcon={<Database className="h-4 w-4 text-teal" />}>
+              Question Bank Q&amp;A
+            </Button>
+          </Link>
+          <Link to="/ai-interview" className="hidden sm:inline-flex">
+            <Button
+              variant="primary"
+              className="bg-gradient-to-r from-cobalt to-cyan border-0 hover:opacity-95"
+              leftIcon={<Sparkles className="h-4 w-4 text-lime-accent" />}
+            >
+              Quick AI Interview
+            </Button>
+          </Link>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <motion.div
+        variants={staggerContainer(0.05)}
+        initial="initial"
+        animate="animate"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+      >
         {isLoading ? (
-          Array.from({ length: 6 }).map((_, i) => (
-            <SkeletonCard key={i} />
-          ))
+          Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
         ) : categories.length > 0 ? (
           categories.map((cat) => (
-            <Link key={cat.id} to={`/practice?category=${encodeURIComponent(cat.name)}`}>
-              <Card variant="interactive" padding="none" className="group">
+            <motion.div key={cat.id} variants={fadeUp}>
+              <Link to={`/practice?category=${encodeURIComponent(cat.name)}`} className="block h-full">
+                <Card variant="interactive" padding="none" className="group relative overflow-hidden h-full interactive-lift">
+                <div className={cn('h-[3px] w-full', topBarMap[cat.color] || topBarMap.primary)} />
                 <div className="p-5">
                   <div className="flex items-start justify-between mb-4">
-                    <div className={cn('w-11 h-11 rounded-xl flex items-center justify-center', colorMap[cat.color])}>
+                    <div
+                      className={cn(
+                        'w-11 h-11 rounded-md flex items-center justify-center',
+                        colorMap[cat.color] || colorMap.primary,
+                      )}
+                    >
                       {iconMap[cat.icon]}
                     </div>
                     <ChevronRight className="h-4 w-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition-all" />
                   </div>
-                  <h3 className="text-heading-3 text-text-primary mb-1">{cat.name}</h3>
+                  <h3 className="font-display text-heading-3 text-text-primary mb-1 group-hover:text-gradient-spectrum transition-colors">
+                    {cat.name}
+                  </h3>
                   <p className="text-body-sm text-text-secondary mb-4">
-                    {cat.completed} of {cat.totalQuestions} completed
+                    <span className="font-mono font-semibold text-text-primary">{cat.completed}</span> of{' '}
+                    <span className="font-mono">{cat.totalQuestions}</span> completed
                   </p>
                   <ProgressBar
                     value={cat.completed}
                     max={cat.totalQuestions}
                     size="sm"
-                    color={`var(--${cat.color})`}
+                    color={cssColorMap[cat.color] || 'var(--cobalt)'}
                   />
                   <div className="flex flex-wrap gap-1.5 mt-4">
                     {cat.topics.slice(0, 4).map((topic) => (
-                      <Badge key={topic} variant="outline" size="sm">{topic}</Badge>
+                      <Badge key={topic} variant="outline" size="sm">
+                        {topic}
+                      </Badge>
                     ))}
                     {cat.topics.length > 4 && (
-                      <Badge variant="outline" size="sm">+{cat.topics.length - 4}</Badge>
+                      <Badge variant="outline" size="sm">
+                        +{cat.topics.length - 4}
+                      </Badge>
                     )}
                   </div>
                 </div>
               </Card>
-            </Link>
+              </Link>
+            </motion.div>
           ))
         ) : (
           <div className="col-span-full">
             <EmptyState
               title="No Practice Categories Found"
               description="Practice categories will appear here once topics are populated."
-              action={
-                <Link to="/ai-interview">
-                  <Button variant="primary" size="md">
-                    Start AI Interview
-                  </Button>
-                </Link>
-              }
             />
           </div>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 };

@@ -355,29 +355,52 @@ const Coding: React.FC = () => {
     return (
       <div className="animate-fade-in max-w-6xl mx-auto">
         {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-heading-1 text-text-primary mb-1">Coding Problems</h1>
-          <p className="text-body text-text-secondary">
-            Sharpen your skills with curated coding challenges
-          </p>
+        <div className="mb-6 p-5 sm:p-6 rounded-md bg-surface border border-border-strong relative overflow-hidden">
+          <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-cyan via-emerald to-cobalt" />
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <p className="landing-mono-label text-emerald mb-2 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-cyan" />
+                <span>CODING ARENA</span>
+              </p>
+              <h1 className="font-display text-3xl sm:text-[2.4rem] text-text-primary font-bold tracking-tight mb-1.5">
+                Coding{' '}
+                <span className="font-editorial-serif text-gradient-cobalt-cyan font-normal text-[1.12em]">
+                  Problems.
+                </span>
+              </h1>
+              <p className="text-body text-text-secondary max-w-lg">
+                Sharpen algorithmic mastery across multi-language test suites and complexity analysis
+              </p>
+            </div>
+
+            <div className="hidden md:block w-52 aspect-video rounded-md overflow-hidden border border-border-strong bg-[#161614] shrink-0">
+              <img
+                src="/images/coding-arena.jpg"
+                alt="Algorithmic cubes workspace illustration"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
         </div>
 
         {/* Stats bar */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           {[
-            { label: 'Total', value: stats.total, color: 'text-primary', bg: 'bg-primary/8' },
-            { label: 'Easy', value: stats.easy, color: 'text-success', bg: 'bg-success/8' },
-            { label: 'Medium', value: stats.medium, color: 'text-warning', bg: 'bg-warning/8' },
-            { label: 'Hard', value: stats.hard, color: 'text-error', bg: 'bg-error/8' },
+            { label: 'Total', value: stats.total, color: 'text-accent', bg: 'bg-cobalt/15 border border-cobalt/30', bar: 'bg-gradient-to-r from-cobalt to-cyan' },
+            { label: 'Easy', value: stats.easy, color: 'text-emerald', bg: 'bg-emerald/15 border border-emerald/30', bar: 'bg-gradient-to-r from-emerald to-lime-accent' },
+            { label: 'Medium', value: stats.medium, color: 'text-amber-accent', bg: 'bg-amber-accent/15 border border-amber-accent/30', bar: 'bg-gradient-to-r from-amber-accent to-coral' },
+            { label: 'Hard', value: stats.hard, color: 'text-coral', bg: 'bg-coral/15 border border-coral/30', bar: 'bg-gradient-to-r from-coral to-error' },
           ].map((s) => (
             <div
               key={s.label}
-              className={cn('card-base px-4 py-3 flex items-center gap-3')}
+              className="card-base px-4 py-3 flex items-center gap-3 relative overflow-hidden interactive-lift"
             >
-              <div className={cn('w-10 h-10 rounded-lg flex items-center justify-center text-heading-3 font-bold', s.bg, s.color)}>
+              <div className={cn('absolute top-0 inset-x-0 h-[2px]', s.bar)} />
+              <div className={cn('w-10 h-10 rounded-md flex items-center justify-center font-display text-heading-3 font-bold', s.bg, s.color)}>
                 {s.value}
               </div>
-              <span className="text-body-sm text-text-secondary font-medium">{s.label}</span>
+              <span className="font-mono text-xs uppercase tracking-[0.08em] text-text-secondary font-medium">{s.label}</span>
             </div>
           ))}
         </div>

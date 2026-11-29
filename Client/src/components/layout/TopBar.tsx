@@ -69,8 +69,8 @@ const SEARCH_ITEMS: SearchItem[] = [
     title: 'Practice Arena',
     category: 'Pages',
     path: '/practice',
-    icon: <BookOpen className="w-4 h-4 text-cyan" />,
-    desc: 'Topic-based practice modules across DSA, System Design, DBMS & HR',
+    icon: <BookOpen className="w-4 h-4 text-amber-accent" />,
+    desc: 'Write your own answers and receive instant AI rubric grading',
   },
   {
     id: 'coding',
@@ -85,8 +85,16 @@ const SEARCH_ITEMS: SearchItem[] = [
     title: 'Resume Analyzer',
     category: 'Pages',
     path: '/resume',
-    icon: <FileText className="w-4 h-4 text-success" />,
+    icon: <FileText className="w-4 h-4 text-coral" />,
     desc: 'ATS score, skill gap breakdown, and JD matcher',
+  },
+  {
+    id: 'questions',
+    title: 'Question Bank',
+    category: 'Pages',
+    path: '/questions',
+    icon: <Database className="w-4 h-4 text-teal" />,
+    desc: 'Browse interview questions and model answers across CS & HR subjects',
   },
   {
     id: 'progress',
@@ -240,7 +248,8 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-16 bg-surface/80 backdrop-blur-xl border-b border-border flex items-center justify-between px-4 lg:px-6 transition-all duration-300">
+      <header className="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur-xl border-b border-border flex items-center justify-between px-4 lg:px-6 transition-all duration-300 relative">
+        <div className="hidden lg:block absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-cobalt via-cyan to-lime-accent" />
         {/* Left */}
         <div className="flex items-center gap-3">
           <button
@@ -251,25 +260,27 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
             <Menu className="h-5 w-5" />
           </button>
           {title && (
-            <h1 className="text-heading-3 font-semibold text-text-primary hidden sm:block animate-fade-in">
+            <h1 className="font-display text-heading-3 font-bold tracking-tight text-gradient-spectrum hidden sm:block animate-fade-in">
               {title}
             </h1>
           )}
         </div>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-1.5">
-          {/* Quick Search Button with Shortcut badge */}
+        <div className="flex items-center gap-2">
+          {/* Quick Search Bar */}
           <button
             onClick={() => setIsSearchOpen(true)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft border border-transparent hover:border-border transition-all duration-200 ease-spring active:scale-95"
+            className="flex items-center justify-between gap-3 sm:min-w-[220px] px-3 py-1.5 rounded-md text-text-muted hover:text-text-primary bg-surface-soft hover:bg-surface-hover border border-border hover:border-border-strong transition-colors"
             aria-label="Search website"
           >
-            <Search className="h-4 w-4" />
-            <span className="hidden sm:inline text-body-sm font-medium text-text-secondary">
-              Search...
+            <span className="flex items-center gap-2">
+              <Search className="h-3.5 w-3.5 text-text-muted" />
+              <span className="hidden sm:inline text-body-sm font-medium text-text-secondary">
+                Search...
+              </span>
             </span>
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-semibold text-text-muted bg-surface-soft border border-border rounded">
+            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-text-muted bg-surface border border-border rounded">
               ⌘K
             </kbd>
           </button>
@@ -277,14 +288,14 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
           {/* Theme toggle */}
           <button
             onClick={toggleTheme}
-            className="p-2.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft transition-all duration-200 ease-spring active:scale-95 tooltip-trigger"
+            className="w-9 h-9 rounded-md border border-border bg-surface-soft hover:bg-surface-hover text-text-secondary hover:text-text-primary inline-flex items-center justify-center transition-colors tooltip-trigger"
             data-tooltip={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
           >
             {theme === 'light' ? (
-              <Moon className="h-[18px] w-[18px] transition-transform duration-300 hover:rotate-12" />
+              <Moon className="h-4 w-4" />
             ) : (
-              <Sun className="h-[18px] w-[18px] transition-transform duration-300 hover:rotate-45" />
+              <Sun className="h-4 w-4" />
             )}
           </button>
 
@@ -292,13 +303,13 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
           <div className="relative" ref={notifRef}>
             <button
               onClick={() => setIsNotifOpen((prev) => !prev)}
-              className="relative p-2.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-soft transition-all duration-200 ease-spring active:scale-95 tooltip-trigger"
+              className="relative w-9 h-9 rounded-md border border-border bg-surface-soft hover:bg-surface-hover text-text-secondary hover:text-text-primary inline-flex items-center justify-center transition-colors tooltip-trigger"
               data-tooltip="Notifications"
               aria-label="Notifications"
             >
-              <Bell className="h-[18px] w-[18px]" />
+              <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-electric text-white text-[0.6rem] font-bold flex items-center justify-center animate-bounce-in">
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-cobalt text-white text-[0.6rem] font-bold flex items-center justify-center">
                   {unreadCount}
                 </span>
               )}
@@ -306,7 +317,7 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
 
             {/* Notifications Dropdown Panel */}
             {isNotifOpen && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-surface border border-border shadow-modal z-50 overflow-hidden animate-scale-in">
+              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-surface-elevated border border-border-strong shadow-modal z-50 overflow-hidden animate-scale-in">
                 <div className="p-3.5 border-b border-border flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-body-sm text-text-primary">
@@ -408,12 +419,12 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in"
+            className="fixed inset-0 bg-black/75 backdrop-blur-md animate-fade-in"
             onClick={() => setIsSearchOpen(false)}
           />
 
           {/* Modal Container */}
-          <div className="relative w-full max-w-xl bg-surface border border-border shadow-modal rounded-2xl overflow-hidden z-10 animate-scale-in">
+          <div className="relative w-full max-w-xl bg-surface-elevated border border-border-strong shadow-modal rounded-xl overflow-hidden z-10 animate-scale-in">
             {/* Search Input Bar */}
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border">
               <Search className="w-5 h-5 text-text-muted shrink-0" />

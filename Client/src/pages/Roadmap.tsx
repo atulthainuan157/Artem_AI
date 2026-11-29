@@ -92,14 +92,14 @@ const proficiencyStyles: Record<string, string> = {
 };
 
 const categoryStyles: Record<string, string> = {
-  DSA: 'bg-cyan/10 text-cyan border-cyan/20',
-  'System Design': 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
-  Backend: 'bg-primary/10 text-primary border-primary/20',
-  Frontend: 'bg-info/10 text-info border-info/20',
-  Database: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-  DevOps: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-  Technical: 'bg-primary/10 text-primary border-primary/20',
-  HR: 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20',
+  DSA: 'bg-cyan/15 text-cyan border-cyan/30',
+  'System Design': 'bg-teal/15 text-teal border-teal/30',
+  Backend: 'bg-cobalt/15 text-accent border-cobalt/30',
+  Frontend: 'bg-amber-accent/15 text-amber-accent border-amber-accent/30',
+  Database: 'bg-emerald/15 text-emerald border-emerald/30',
+  DevOps: 'bg-coral/15 text-coral border-coral/30',
+  Technical: 'bg-cobalt/15 text-accent border-cobalt/30',
+  HR: 'bg-lime-accent/15 text-lime-accent border-lime-accent/30',
 };
 
 const arenaConfig: Record<string, { label: string; icon: React.ReactNode; link: string; color: string }> = {
@@ -310,10 +310,19 @@ const Roadmap: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
         <div>
+          <p className="landing-mono-label text-lime-accent mb-2 flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-cobalt" />
+            <span>CAREER CURRICULUM</span>
+          </p>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-heading-1 text-text-primary">Personalized Learning Roadmap</h1>
+            <h1 className="font-display text-heading-1 text-text-primary">
+              Learning{' '}
+              <span className="font-editorial-serif text-gradient-cobalt-cyan font-normal text-[1.12em]">
+                Roadmap.
+              </span>
+            </h1>
             <AIBadge />
-            <Badge variant="outline" className="border-primary/30 text-primary bg-primary/5">
+            <Badge variant="outline" className="border-cyan/35 text-cyan bg-cyan/10">
               <Briefcase className="h-3 w-3 mr-1" />
               {roadmap.targetRole}
             </Badge>

@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import { staggerContainer, fadeUp } from '@/lib/motion';
 import api from '@/lib/api';
 import { cn, getReadinessClass, formatTimeAgo } from '@/lib/utils';
 import { useAuthStore } from '@/stores/authStore';
@@ -178,11 +180,19 @@ const Dashboard: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Greeting + CTA */}
         <div className="lg:col-span-2">
-          <Card padding="lg" className="h-full flex flex-col justify-between">
+          <Card padding="lg" className="h-full flex flex-col justify-between relative overflow-hidden">
+            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-cobalt via-cyan to-lime-accent" />
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-heading-1 text-text-primary mb-1">
-                  Welcome back, <span className="artem-gradient-text">{user?.name?.split(' ')[0] || 'there'}</span>
+                <p className="landing-mono-label text-cyan mb-2 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-lime-accent" />
+                  <span>WORKSPACE OVERVIEW</span>
+                </p>
+                <h2 className="font-display text-3xl sm:text-[2.25rem] font-bold text-text-primary mb-1.5 tracking-tight">
+                  Welcome back,{' '}
+                  <span className="font-editorial-serif text-gradient-lime-emerald font-normal text-[1.15em]">
+                    {user?.name?.split(' ')[0] || 'there'}.
+                  </span>
                 </h2>
                 <p className="text-body text-text-secondary leading-relaxed">
                   {hasInterviews ? (
@@ -192,7 +202,7 @@ const Dashboard: React.FC = () => {
                         {readinessScore}% ({readinessScore >= 80 ? 'Strong' : readinessScore >= 65 ? 'Competitive' : 'Developing'})
                       </span>
                       . Interview average is{' '}
-                      <span className="font-semibold text-text-primary">{analytics.averageInterviewScore}/100</span> across{' '}
+                      <span className="font-semibold text-cyan">{analytics.averageInterviewScore}/100</span> across{' '}
                       {analytics.interviewsCompleted} completed session{analytics.interviewsCompleted > 1 ? 's' : ''}.
                     </>
                   ) : (
@@ -201,7 +211,12 @@ const Dashboard: React.FC = () => {
                 </p>
               </div>
               <Link to="/ai-interview" className="shrink-0">
-                <Button variant="gradient" size="lg" leftIcon={<Sparkles className="h-4.5 w-4.5" />}>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="bg-gradient-to-r from-cobalt to-cyan border-0 hover:opacity-95"
+                  leftIcon={<Sparkles className="h-4 w-4 text-lime-accent" />}
+                >
                   Start AI Interview
                 </Button>
               </Link>
@@ -258,31 +273,48 @@ const Dashboard: React.FC = () => {
       </div>
 
       {/* Metric Cards with Disambiguated Labels */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <ScoreCard
-          label="Mock Interviews"
-          value={<AnimatedNumber value={analytics.interviewsCompleted || 0} />}
-          subtitle={analytics.interviewQuestionsAnswered ? `${analytics.interviewQuestionsAnswered} responses recorded` : 'Simulated rounds'}
-          icon={<MessageSquare className="h-4 w-4" />}
-        />
-        <ScoreCard
-          label="Coding Problems"
-          value={<AnimatedNumber value={analytics.codingProblemsSolved || 0} />}
-          subtitle="Accepted solutions"
-          icon={<Code2 className="h-4 w-4" />}
-        />
-        <ScoreCard
-          label="Interview Avg Score"
-          value={hasInterviews ? (
-            <span>
-              <AnimatedNumber value={analytics.averageInterviewScore || 0} />
-              <span className="text-body-sm font-normal text-text-muted">/100</span>
-            </span>
-          ) : '—'}
-          subtitle={hasInterviews ? 'Conversational AI score' : 'No scored interviews yet'}
-          icon={<Target className="h-4 w-4" />}
-        />
-      </div>
+      <motion.div
+        variants={staggerContainer(0.06)}
+        initial="initial"
+        animate="animate"
+        className="grid grid-cols-1 sm:grid-cols-3 gap-5"
+      >
+        <motion.div variants={fadeUp}>
+          <ScoreCard
+            accent="cobalt"
+            label="Mock Interviews"
+            value={<AnimatedNumber value={analytics.interviewsCompleted || 0} />}
+            subtitle={analytics.interviewQuestionsAnswered ? `${analytics.interviewQuestionsAnswered} responses recorded` : 'Simulated rounds'}
+            icon={<MessageSquare className="h-4 w-4" />}
+            className="interactive-lift h-full"
+          />
+        </motion.div>
+        <motion.div variants={fadeUp}>
+          <ScoreCard
+            accent="cyan"
+            label="Coding Problems"
+            value={<AnimatedNumber value={analytics.codingProblemsSolved || 0} />}
+            subtitle="Accepted solutions"
+            icon={<Code2 className="h-4 w-4" />}
+            className="interactive-lift h-full"
+          />
+        </motion.div>
+        <motion.div variants={fadeUp}>
+          <ScoreCard
+            accent="amber"
+            label="Interview Avg Score"
+            value={hasInterviews ? (
+              <span>
+                <AnimatedNumber value={analytics.averageInterviewScore || 0} />
+                <span className="text-body-sm font-normal text-text-muted">/100</span>
+              </span>
+            ) : '-'}
+            subtitle={hasInterviews ? 'Conversational AI score' : 'No scored interviews yet'}
+            icon={<Target className="h-4 w-4" />}
+            className="interactive-lift h-full"
+          />
+        </motion.div>
+      </motion.div>
 
       {/* Middle Section: Performance Trend + Skills */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -303,8 +335,8 @@ const Dashboard: React.FC = () => {
                 <AreaChart data={recentInterviewScores}>
                   <defs>
                     <linearGradient id="scoreGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.15} />
-                      <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
+                      <stop offset="5%" stopColor="var(--cyan)" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="var(--cobalt)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
@@ -315,17 +347,17 @@ const Dashboard: React.FC = () => {
                       if (active && payload && payload.length) {
                         const data = payload[0].payload;
                         return (
-                          <div className="p-3 bg-surface border border-border rounded-xl shadow-modal text-body-sm">
+                          <div className="p-3 bg-surface border border-cyan/35 rounded-md shadow-modal text-body-sm">
                             <p className="font-semibold text-text-primary mb-0.5">{data.fullDate}</p>
                             <p className="text-caption text-text-secondary mb-1.5">{data.type} Interview ({data.difficulty})</p>
-                            <p className="text-primary font-bold">Score: {data.score}/100</p>
+                            <p className="text-cyan font-mono font-bold">Score: {data.score}/100</p>
                           </div>
                         );
                       }
                       return null;
                     }}
                   />
-                  <Area type="monotone" dataKey="score" stroke="var(--primary)" strokeWidth={2.5} fill="url(#scoreGradient)" />
+                  <Area type="monotone" dataKey="score" stroke="var(--cyan)" strokeWidth={2.5} fill="url(#scoreGradient)" />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (

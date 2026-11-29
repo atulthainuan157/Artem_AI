@@ -2,7 +2,6 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import AppLayout from '@/components/layout/AppLayout';
-import artemLogo from '@/public/Artem_Cosmic_Archer_Logo.png';
 import { Analytics } from "@vercel/analytics/react";
 
 // Pages (Lazy loaded for optimization)
@@ -13,6 +12,7 @@ const AIInterview = lazy(() => import('@/pages/AIInterview'));
 const LiveVoiceInterview = lazy(() => import('@/pages/LiveVoiceInterview'));
 const Coding = lazy(() => import('@/pages/Coding'));
 const ResumeAnalyzer = lazy(() => import('@/pages/ResumeAnalyzer'));
+const QuestionBank = lazy(() => import('@/pages/QuestionBank'));
 const Progress = lazy(() => import('@/pages/Progress'));
 const Roadmap = lazy(() => import('@/pages/Roadmap'));
 const Profile = lazy(() => import('@/pages/Profile'));
@@ -42,11 +42,15 @@ const NotFound: React.FC = () => (
 // Full-screen loading: shown while restoring session
 const FullScreenLoader: React.FC = () => (
   <div className="min-h-screen flex flex-col items-center justify-center bg-background">
-    <div className="flex items-center gap-3 mb-6">
-      <img src={artemLogo} alt="Artem" className="w-10 h-10 rounded-xl object-contain" />
-      <span className="text-heading-1 font-bold artem-gradient-text">Artem</span>
+    <div className="flex items-center gap-2.5 mb-6 select-none">
+      <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-gradient-to-br from-cobalt to-cyan text-white font-display text-sm font-bold tracking-tight">
+        A
+      </span>
+      <span className="font-syne text-xl font-bold tracking-tight text-text-primary">
+        Artem<span className="text-lime-accent">.</span>
+      </span>
     </div>
-    <div className="animate-spin rounded-full h-8 w-8 border-2 border-transparent border-t-primary border-b-primary" />
+    <div className="animate-spin rounded-full h-7 w-7 border-2 border-transparent border-t-cobalt border-b-cyan" />
   </div>
 );
 
@@ -165,12 +169,14 @@ const App: React.FC = () => {
           <Route path="/ai-interview" element={<AIInterview />} />
           <Route path="/coding" element={<Coding />} />
           <Route path="/resume" element={<ResumeAnalyzer />} />
+          <Route path="/questions" element={<QuestionBank />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/roadmap" element={<Roadmap />} />
           <Route path="/profile" element={<Profile />} />
 
           {/* Route aliases */}
           <Route path="/resume-analyzer" element={<Navigate to="/resume" replace />} />
+          <Route path="/question-bank" element={<Navigate to="/questions" replace />} />
           <Route path="/interview" element={<Navigate to="/ai-interview" replace />} />
           <Route path="/settings" element={<Navigate to="/profile" replace />} />
           <Route path="/voice" element={<Navigate to="/ai-interview/live" replace />} />

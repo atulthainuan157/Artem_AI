@@ -481,8 +481,14 @@ const ResumeAnalyzer: React.FC = () => {
           </div>
         )}
 
-        <div className="text-center mb-8">
-          <h1 className="text-heading-1 text-text-primary">Resume Analyzer</h1>
+        <div className="text-center mb-6">
+          <p className="landing-mono-label text-amber-accent mb-2">ATS &amp; ROLE ALIGNMENT</p>
+          <h1 className="font-display text-3xl sm:text-[2.4rem] font-bold tracking-tight text-text-primary">
+            Resume{' '}
+            <span className="font-editorial-serif text-gradient-amber-coral font-normal text-[1.12em]">
+              Analyzer.
+            </span>
+          </h1>
           <p className="text-body text-text-secondary mt-1">
             Upload your resume for AI-powered analysis and transparent scoring
           </p>
@@ -498,14 +504,22 @@ const ResumeAnalyzer: React.FC = () => {
                 setFileValidationError(null);
                 setUploadProgress(0);
               }}
-              className="text-body-sm text-primary hover:text-primary-hover font-medium transition-colors flex items-center gap-1.5"
+              className="text-body-sm text-accent hover:text-cyan font-medium transition-colors flex items-center gap-1.5"
             >
               ← Back to current analysis
             </button>
           </div>
         )}
 
-        <Card padding="none">
+        <Card padding="none" className="overflow-hidden">
+          <div className="h-[2px] w-full bg-gradient-to-r from-amber-accent via-coral to-emerald" />
+          <div className="aspect-[21/7] w-full bg-[#161614] border-b border-border overflow-hidden">
+            <img
+              src="/images/resume-audit.jpg"
+              alt="Resume analysis visual blueprint"
+              className="w-full h-full object-cover"
+            />
+          </div>
           <div
             onDragEnter={handleDrag}
             onDragLeave={handleDrag}
@@ -715,7 +729,16 @@ const ResumeAnalyzer: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-heading-1 text-text-primary">Resume Analyzer</h1>
+          <p className="landing-mono-label text-coral mb-2 flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-amber-accent" />
+            <span>ATS &amp; ROLE ALIGNMENT</span>
+          </p>
+          <h1 className="font-display text-heading-1 text-text-primary">
+            Resume{' '}
+            <span className="font-editorial-serif text-gradient-amber-coral font-normal text-[1.12em]">
+              Analyzer.
+            </span>
+          </h1>
           <p className="text-body text-text-secondary mt-1">
             Grounded resume audit with transparent scoring and verified template recommendations
           </p>

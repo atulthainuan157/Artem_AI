@@ -325,8 +325,17 @@ const Profile: React.FC = () => {
       )}
 
       <div>
-        <h1 className="text-heading-1 text-text-primary">Profile</h1>
-        <p className="text-body text-text-secondary mt-1">Manage your account and preferences</p>
+        <p className="landing-mono-label text-accent mb-2 flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-cyan" />
+          <span>ACCOUNT &amp; PREFERENCES</span>
+        </p>
+        <h1 className="font-display text-heading-1 text-text-primary">
+          Profile &amp;{' '}
+          <span className="font-editorial-serif text-gradient-cobalt-cyan font-normal text-[1.12em]">
+            Settings.
+          </span>
+        </h1>
+        <p className="text-body text-text-secondary mt-1">Manage your identity, security, and interview role targets</p>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-6">
@@ -376,10 +385,10 @@ const Profile: React.FC = () => {
               <Card padding="lg">
                 <div className="flex items-center gap-5">
                   <div className="relative">
-                    <div className="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center">
-                      <span className="text-display font-bold text-primary">{profile.name.charAt(0)}</span>
+                    <div className="w-20 h-20 rounded-md bg-gradient-to-br from-cobalt/20 via-surface-soft to-cyan/20 border border-cyan/35 flex items-center justify-center">
+                      <span className="font-display text-display font-bold text-gradient-cobalt-cyan">{profile.name.charAt(0)}</span>
                     </div>
-                    <button className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center shadow-soft" aria-label="Upload photo">
+                    <button className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-cobalt text-white flex items-center justify-center shadow-soft" aria-label="Upload photo">
                       <Camera className="h-3.5 w-3.5" />
                     </button>
                   </div>

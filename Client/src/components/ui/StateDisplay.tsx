@@ -65,36 +65,93 @@ const LoadingState: React.FC<LoadingStateProps> = ({ text = 'Loading...', classN
   </div>
 );
 
+type ScoreAccent = 'cobalt' | 'cyan' | 'emerald' | 'amber' | 'coral' | 'lime';
+
+const scoreAccentStyles: Record<
+  ScoreAccent,
+  { bar: string; iconBox: string; valueCls: string }
+> = {
+  cobalt: {
+    bar: 'bg-gradient-to-r from-cobalt to-accent',
+    iconBox: 'bg-cobalt/15 text-accent border-cobalt/35',
+    valueCls: 'text-gradient-cobalt-cyan',
+  },
+  cyan: {
+    bar: 'bg-gradient-to-r from-cyan to-teal',
+    iconBox: 'bg-cyan/15 text-cyan border-cyan/35',
+    valueCls: 'text-cyan',
+  },
+  emerald: {
+    bar: 'bg-gradient-to-r from-emerald to-lime-accent',
+    iconBox: 'bg-emerald/15 text-emerald border-emerald/35',
+    valueCls: 'text-gradient-lime-emerald',
+  },
+  amber: {
+    bar: 'bg-gradient-to-r from-amber-accent to-coral',
+    iconBox: 'bg-amber-accent/15 text-amber-accent border-amber-accent/35',
+    valueCls: 'text-gradient-amber-coral',
+  },
+  coral: {
+    bar: 'bg-gradient-to-r from-coral to-amber-accent',
+    iconBox: 'bg-coral/15 text-coral border-coral/35',
+    valueCls: 'text-coral',
+  },
+  lime: {
+    bar: 'bg-gradient-to-r from-lime-accent to-emerald',
+    iconBox: 'bg-lime-accent/15 text-lime-accent border-lime-accent/35',
+    valueCls: 'text-lime-accent',
+  },
+};
+
 interface ScoreCardProps {
   label: string;
   value: React.ReactNode;
   subtitle?: string;
   icon?: React.ReactNode;
   trend?: { value: number; isPositive: boolean; label?: string };
+  accent?: ScoreAccent;
   className?: string;
 }
 
-const ScoreCard: React.FC<ScoreCardProps> = ({ label, value, subtitle, icon, trend, className }) => (
-  <div className={cn('card-base p-5', className)}>
-    <div className="flex items-start justify-between mb-2">
-      <span className="text-body-sm text-text-secondary">{label}</span>
-      {icon && <span className="text-text-muted">{icon}</span>}
-    </div>
-    <div className="flex items-baseline gap-2">
-      <span className="text-heading-1 font-bold text-text-primary">{value}</span>
-      {trend && (
-        <span className={cn(
-          'text-caption font-semibold mb-0.5',
-          trend.isPositive ? 'text-success' : 'text-error',
-        )}>
-          {trend.isPositive ? '↑' : '↓'} {trend.label || `${Math.abs(trend.value)}%`}
+const ScoreCard: React.FC<ScoreCardProps> = ({
+  label,
+  value,
+  subtitle,
+  icon,
+  trend,
+  accent = 'cobalt',
+  className,
+}) => {
+  const s = scoreAccentStyles[accent];
+  return (
+    <div className={cn('card-base p-5 relative overflow-hidden', className)}>
+      <div className={cn('absolute top-0 inset-x-0 h-[2px]', s.bar)} />
+      <div className="flex items-start justify-between mb-2">
+        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary">
+          {label}
         </span>
+        {icon && (
+          <span className={cn('w-7 h-7 rounded-md border flex items-center justify-center shrink-0', s.iconBox)}>
+            {icon}
+          </span>
+        )}
+      </div>
+      <div className="flex items-baseline gap-2">
+        <span className={cn('font-display text-heading-1 font-bold', s.valueCls)}>{value}</span>
+        {trend && (
+          <span className={cn(
+            'text-caption font-semibold mb-0.5',
+            trend.isPositive ? 'text-emerald' : 'text-error',
+          )}>
+            {trend.isPositive ? '↑' : '↓'} {trend.label || `${Math.abs(trend.value)}%`}
+          </span>
+        )}
+      </div>
+      {subtitle && (
+        <p className="text-caption text-text-muted mt-1 truncate">{subtitle}</p>
       )}
     </div>
-    {subtitle && (
-      <p className="text-caption text-text-muted mt-1 truncate">{subtitle}</p>
-    )}
-  </div>
-);
+  );
+};
 
 export { EmptyState, ErrorState, LoadingState, ScoreCard };

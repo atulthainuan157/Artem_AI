@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useId } from 'react';
+import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { transitions } from '@/lib/motion';
 
 interface Tab {
   id: string;
@@ -16,35 +18,47 @@ interface TabsProps {
 }
 
 const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className }) => {
+  const layoutGroupId = useId();
+
   return (
-    <div className={cn('flex border-b border-border', className)} role="tablist">
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          role="tab"
-          aria-selected={activeTab === tab.id}
-          onClick={() => onChange(tab.id)}
-          className={cn(
-            'flex items-center gap-2 px-4 py-2.5 text-body font-medium border-b-2 -mb-px transition-colors duration-200',
-            activeTab === tab.id
-              ? 'border-primary text-primary'
-              : 'border-transparent text-text-muted hover:text-text-secondary hover:border-border-strong',
-          )}
-        >
-          {tab.icon}
-          {tab.label}
-          {tab.count !== undefined && (
-            <span className={cn(
-              'px-1.5 py-0.5 text-[0.6875rem] rounded-md font-medium',
-              activeTab === tab.id
-                ? 'bg-primary/10 text-primary'
-                : 'bg-surface-soft text-text-muted',
-            )}>
-              {tab.count}
-            </span>
-          )}
-        </button>
-      ))}
+    <div className={cn('flex border-b border-border overflow-x-auto', className)} role="tablist">
+      {tabs.map((tab) => {
+        const isActive = activeTab === tab.id;
+        return (
+          <button
+            key={tab.id}
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => onChange(tab.id)}
+            className={cn(
+              'relative flex items-center gap-2 px-4 py-2.5 text-body font-medium transition-colors duration-200 whitespace-nowrap',
+              isActive
+                ? 'text-text-primary'
+                : 'text-text-muted hover:text-text-secondary',
+            )}
+          >
+            {tab.icon}
+            <span className={cn(isActive && 'font-display font-semibold')}>{tab.label}</span>
+            {tab.count !== undefined && (
+              <span className={cn(
+                'px-1.5 py-0.5 text-[0.6875rem] rounded font-mono font-medium',
+                isActive
+                  ? 'bg-cobalt/15 text-accent'
+                  : 'bg-surface-soft text-text-muted',
+              )}>
+                {tab.count}
+              </span>
+            )}
+            {isActive && (
+              <motion.span
+                layoutId={`tab-indicator-${layoutGroupId}`}
+                transition={transitions.spring}
+                className="absolute bottom-0 inset-x-0 h-[2px] bg-gradient-to-r from-cobalt via-cyan to-lime-accent"
+              />
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 };

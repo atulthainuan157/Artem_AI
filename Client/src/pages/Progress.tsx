@@ -123,14 +123,23 @@ const Progress: React.FC = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-heading-1 text-text-primary">Progress & Analytics</h1>
+          <p className="landing-mono-label text-teal mb-2 flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald" />
+            <span>PERFORMANCE ANALYTICS</span>
+          </p>
+          <h1 className="font-display text-heading-1 text-text-primary">
+            Progress &amp;{' '}
+            <span className="font-editorial-serif text-gradient-lime-emerald font-normal text-[1.12em]">
+              Analytics.
+            </span>
+          </h1>
           <p className="text-body text-text-secondary mt-1">
             Track your multi-factor improvement across mock interviews, coding, and readiness
           </p>
         </div>
         <button
           onClick={() => setShowReadinessModal(true)}
-          className="self-start sm:self-auto text-caption font-medium text-primary hover:underline flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20 transition-colors"
+          className="self-start sm:self-auto text-caption font-medium text-cyan hover:underline flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-cyan/15 border border-cyan/30 transition-colors"
         >
           <Info className="h-3.5 w-3.5" />
           <span>How readiness is calculated</span>
@@ -199,18 +208,21 @@ const Progress: React.FC = () => {
         {/* Key Metric Cards with Defined Meanings */}
         <div className="md:col-span-3 grid grid-cols-2 lg:grid-cols-3 gap-4">
           <ScoreCard
+            accent="cobalt"
             label="Mock Interviews"
             value={analytics.interviewsCompleted || 0}
             subtitle={analytics.interviewQuestionsAnswered ? `${analytics.interviewQuestionsAnswered} responses recorded` : 'Simulated rounds'}
             icon={<MessageSquare className="h-4 w-4" />}
           />
           <ScoreCard
+            accent="cyan"
             label="Coding Problems"
             value={analytics.codingProblemsSolved || 0}
             subtitle="Accepted solutions"
             icon={<Code2 className="h-4 w-4" />}
           />
           <ScoreCard
+            accent="amber"
             label="Interview Avg Score"
             value={hasInterviews ? `${analytics.averageInterviewScore}/100` : '-'}
             subtitle={hasInterviews ? 'Conversational AI score' : 'No scored interviews yet'}
@@ -226,12 +238,14 @@ const Progress: React.FC = () => {
             }
           />
           <ScoreCard
+            accent="coral"
             label="Weak Areas"
             value={hasTopicData ? (weakAreasCount === 0 ? '0 (All ≥60%)' : `${weakAreasCount} topics`) : 'Not enough data'}
             subtitle={hasTopicData ? 'Topics scoring below 60%' : 'Complete interviews or coding to diagnose'}
             icon={<Brain className="h-4 w-4" />}
           />
           <ScoreCard
+            accent="emerald"
             label="Preparation Progress"
             value={`${prepProgress}%`}
             subtitle="Target milestones achieved"

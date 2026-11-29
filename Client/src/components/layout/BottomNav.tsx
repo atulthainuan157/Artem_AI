@@ -6,11 +6,11 @@ import {
 } from 'lucide-react';
 
 const mobileNavItems = [
-  { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { path: '/practice', label: 'Practice', icon: BookOpen },
-  { path: '/ai-interview', label: 'Interview', icon: Sparkles },
-  { path: '/coding', label: 'Coding', icon: Code2 },
-  { path: '/profile', label: 'Profile', icon: User },
+  { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, activeTxt: 'text-accent', activeBg: 'bg-cobalt/15' },
+  { path: '/practice', label: 'Practice', icon: BookOpen, activeTxt: 'text-amber-accent', activeBg: 'bg-amber-accent/15' },
+  { path: '/ai-interview', label: 'Interview', icon: Sparkles, activeTxt: 'text-cyan', activeBg: 'bg-cyan/15' },
+  { path: '/coding', label: 'Coding', icon: Code2, activeTxt: 'text-emerald', activeBg: 'bg-emerald/15' },
+  { path: '/profile', label: 'Profile', icon: User, activeTxt: 'text-lime-accent', activeBg: 'bg-lime-accent/15' },
 ];
 
 export const BottomNav: React.FC = () => {
@@ -31,20 +31,20 @@ export const BottomNav: React.FC = () => {
               key={item.path}
               to={item.path}
               className={cn(
-                'flex flex-col items-center justify-center py-1 px-3 rounded-lg text-caption font-medium transition-all duration-200 select-none',
+                'flex flex-col items-center justify-center py-1 px-3 rounded-md text-caption font-medium transition-colors duration-150 select-none',
                 isActive
-                  ? 'text-primary'
-                  : 'text-text-muted hover:text-text-secondary active:scale-95',
+                  ? item.activeTxt
+                  : 'text-text-muted hover:text-text-secondary',
               )}
               aria-current={isActive ? 'page' : undefined}
             >
               <div
                 className={cn(
                   'p-1 rounded-md transition-colors',
-                  isActive ? 'bg-primary/10' : 'bg-transparent',
+                  isActive ? item.activeBg : 'bg-transparent',
                 )}
               >
-                <Icon className={cn('h-4.5 w-4.5', isActive && 'text-primary')} />
+                <Icon className={cn('h-4.5 w-4.5', isActive && item.activeTxt)} />
               </div>
               <span className="text-[0.6875rem] mt-0.5 tracking-tight">{item.label}</span>
             </Link>

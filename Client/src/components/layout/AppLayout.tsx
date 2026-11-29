@@ -7,10 +7,23 @@ import TopBar from './TopBar';
 import BottomNav from './BottomNav';
 import { ToastContainer } from '@/components/ui/Toast';
 
+const PAGE_TITLES: Record<string, string> = {
+  '/dashboard': 'Dashboard',
+  '/practice': 'Practice Arena',
+  '/ai-interview': 'AI Interview Studio',
+  '/coding': 'Coding Arena',
+  '/resume': 'Resume Analyzer',
+  '/questions': 'Question Bank',
+  '/progress': 'Progress & Analytics',
+  '/roadmap': 'Career Roadmap',
+  '/profile': 'Profile & Settings',
+};
+
 const AppLayout: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const location = useLocation();
+  const pageTitle = PAGE_TITLES[location.pathname];
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
@@ -25,7 +38,7 @@ const AppLayout: React.FC = () => {
       />
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <TopBar onMenuClick={() => setSidebarOpen(true)} />
+        <TopBar onMenuClick={() => setSidebarOpen(true)} title={pageTitle} />
 
         <main className="flex-1 overflow-y-auto pb-20 lg:pb-6">
           <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6">

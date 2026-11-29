@@ -14,23 +14,23 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', isLoading, leftIcon, rightIcon, children, disabled, ...props }, ref) => {
     const variants = {
       primary:
-        'bg-primary text-white hover:bg-primary-hover active:bg-primary-hover shadow-soft hover:shadow-glow-sm border border-transparent',
+        'bg-cobalt text-white hover:bg-primary-hover active:bg-primary-hover border border-cobalt',
       secondary:
-        'bg-surface border border-border text-text-primary hover:bg-surface-hover hover:border-border-strong',
+        'bg-surface-soft border border-border-strong text-text-primary hover:bg-surface-hover',
       ghost:
         'text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-transparent',
       danger:
-        'bg-error text-white hover:opacity-90 hover:shadow-lg border border-transparent',
+        'bg-error text-white hover:opacity-90 border border-transparent',
       gradient:
-        'bg-primary text-white hover:bg-primary-hover shadow-soft border border-transparent',
+        'bg-text-primary text-background hover:opacity-90 border border-text-primary font-semibold',
       outline:
-        'bg-transparent border border-border-strong text-text-primary hover:bg-surface-hover hover:border-primary/50',
+        'bg-transparent border border-border-strong text-text-primary hover:bg-surface-hover hover:border-text-primary/50',
     };
 
     const sizes = {
       sm: 'h-8 px-3 text-body-sm gap-1.5 rounded-md font-medium',
-      md: 'h-10 px-4 text-body gap-2 rounded-lg font-medium',
-      lg: 'h-12 px-6 text-body-lg gap-2.5 rounded-lg font-semibold',
+      md: 'h-10 px-4 text-body gap-2 rounded-md font-medium',
+      lg: 'h-12 px-6 text-body-lg gap-2.5 rounded-md font-semibold',
     };
 
     return (

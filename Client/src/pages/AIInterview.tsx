@@ -54,7 +54,7 @@ const AIOrb: React.FC<{ size?: 'sm' | 'md' | 'lg'; pulsing?: boolean }> = ({
         className="absolute inset-0 rounded-full"
         style={{
           background:
-            'conic-gradient(from 180deg at 50% 50%, #2563EB 0deg, #06B6D4 120deg, #38BDF8 240deg, #2563EB 360deg)',
+            'conic-gradient(from 180deg at 50% 50%, #2942FF 0deg, #5B73FF 120deg, #D4F379 240deg, #2942FF 360deg)',
           filter: `blur(${s * 0.08}px)`,
           animation: 'spin 6s linear infinite',
         }}
@@ -64,7 +64,7 @@ const AIOrb: React.FC<{ size?: 'sm' | 'md' | 'lg'; pulsing?: boolean }> = ({
         style={{
           inset: '12%',
           background:
-            'radial-gradient(circle at 35% 35%, rgba(255,255,255,0.25) 0%, transparent 60%), radial-gradient(circle, #090D16 0%, #111827 100%)',
+            'radial-gradient(circle at 35% 35%, rgba(242,241,236,0.18) 0%, transparent 60%), radial-gradient(circle, #111110 0%, #181816 100%)',
         }}
       />
       <div
@@ -72,7 +72,7 @@ const AIOrb: React.FC<{ size?: 'sm' | 'md' | 'lg'; pulsing?: boolean }> = ({
         style={{
           inset: '20%',
           background:
-            'radial-gradient(circle at 40% 30%, rgba(59,130,246,0.55) 0%, rgba(6,182,212,0.3) 40%, transparent 70%)',
+            'radial-gradient(circle at 40% 30%, rgba(41,66,255,0.65) 0%, rgba(91,115,255,0.28) 45%, transparent 70%)',
           animation: 'pulseSoft 3s ease-in-out infinite',
         }}
       />
@@ -90,57 +90,90 @@ const AIInterview: React.FC = () => {
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(59,130,246,0.08) 0%, rgba(6,182,212,0.035) 40%, transparent 65%)',
+              'radial-gradient(circle, rgba(41,66,255,0.1) 0%, rgba(91,115,255,0.03) 40%, transparent 65%)',
           }}
         />
       </div>
 
       {/* Full-page centered hero container */}
       <div className="flex-1 flex flex-col items-center justify-center gap-6 relative z-10 px-4 py-8 max-w-2xl mx-auto w-full text-center animate-fade-in">
-        {/* Glowing Cosmic AI Orb */}
+        {/* Glowing AI Orb */}
         <div className="transition-transform duration-700 hover:scale-105">
           <AIOrb size="lg" />
         </div>
 
         {/* Hero Title & Subtitle */}
-        <div className="space-y-2.5">
-          <h1 className="text-heading-2 sm:text-heading-1 text-text-primary font-bold tracking-tight">
-            Your AI Interview <span className="artem-gradient-text">Starts Here</span>
+        <div className="space-y-3">
+          <p className="landing-mono-label text-cyan">LIVE VOICE INTERVIEWER</p>
+          <h1 className="font-syne text-heading-2 sm:text-[2.35rem] text-text-primary font-bold tracking-[-0.03em] leading-tight">
+            Your AI Interview{' '}
+            <span className="font-editorial-serif text-gradient-cobalt-cyan font-normal text-[1.15em]">
+              Starts Here.
+            </span>
           </h1>
           <p className="text-body-sm sm:text-body text-text-secondary max-w-lg mx-auto leading-relaxed">
-            Let's get you interview-ready with real-time feedback, custom question tracks, and deep rubric evaluation.
+            Let&apos;s get you interview-ready with{' '}
+            <span className="text-text-primary text-underline-cyan font-medium">real-time feedback</span>,
+            custom question tracks, and{' '}
+            <span className="text-text-primary text-underline-lime font-medium">deep rubric evaluation</span>.
           </p>
         </div>
 
         {/* Real-Time Voice AI Interviewer Card */}
-        <div className="w-full max-w-xl p-5 sm:p-6 rounded-2xl bg-surface border border-border shadow-card hover:border-border-active/60 transition-all flex flex-col sm:flex-row items-center justify-between gap-5 text-left mt-1">
-          <div className="flex items-center gap-4">
-            <div className="relative p-3.5 rounded-xl bg-primary text-white shrink-0 shadow-soft">
-              <Mic className="w-6 h-6" />
-              <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-electric ring-2 ring-surface" />
+        <div className="w-full max-w-2xl rounded-md bg-surface border border-cyan/35 hover:border-cyan transition-colors overflow-hidden mt-1 interactive-lift text-left">
+          <div className="h-[3px] w-full bg-gradient-to-r from-cobalt via-cyan to-lime-accent" />
+          <div className="grid grid-cols-1 sm:grid-cols-12 items-stretch">
+            <div className="sm:col-span-4 bg-[#161614] border-b sm:border-b-0 sm:border-r border-border overflow-hidden min-h-[140px]">
+              <img
+                src="/images/voice-studio.jpg"
+                alt="Acoustic interview studio illustration"
+                className="w-full h-full object-cover"
+              />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-body-sm font-bold text-text-primary">
-                  Real-Time Voice AI Interviewer
-                </span>
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-electric/15 text-electric border border-electric/30">
-                  NEW
-                </span>
+            <div className="sm:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4">
+              <div className="flex items-start gap-3.5">
+                <div className="relative p-3 rounded-md bg-gradient-to-br from-cobalt to-cyan text-white shrink-0">
+                  <Mic className="w-5 h-5" />
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald ring-2 ring-surface" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="font-display text-body font-bold text-text-primary">
+                      Real-Time Voice AI Interviewer
+                    </span>
+                    <span className="text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded bg-lime-accent/15 text-lime-accent border border-lime-accent/35">
+                      LIVE
+                    </span>
+                  </div>
+                  <p className="text-caption text-text-secondary mt-1 leading-relaxed">
+                    Natural spoken conversation, animated avatar cues, low-latency interruption &amp; transcripts.
+                  </p>
+                </div>
               </div>
-              <p className="text-caption text-text-secondary mt-1 leading-relaxed">
-                Natural spoken conversation, human-like animated avatar, audio interruption & live transcripts.
-              </p>
+
+              <div className="flex items-center justify-between gap-4 pt-2 border-t border-border/70">
+                <div className="flex items-end gap-1 h-5" aria-hidden="true">
+                  {[42, 85, 60, 95, 52, 78, 46, 88].map((h, i) => (
+                    <span
+                      key={i}
+                      className={`w-1 rounded-sm animate-wave-bar ${
+                        i % 3 === 0 ? 'bg-cobalt' : i % 3 === 1 ? 'bg-cyan' : 'bg-lime-accent'
+                      }`}
+                      style={{ height: `${h}%`, animationDelay: `${i * 0.08}s` }}
+                    />
+                  ))}
+                </div>
+
+                <Link
+                  to="/ai-interview/live"
+                  className="px-5 py-2.5 rounded-md bg-gradient-to-r from-cobalt to-cyan text-white hover:opacity-95 text-body-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity shrink-0"
+                >
+                  <Mic className="w-4 h-4" />
+                  <span>Launch Voice Mode</span>
+                </Link>
+              </div>
             </div>
           </div>
-
-          <Link
-            to="/ai-interview/live"
-            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white text-body-sm font-bold flex items-center justify-center gap-2 shadow-soft transition-all active:scale-95 shrink-0"
-          >
-            <Mic className="w-4 h-4" />
-            <span>Launch Voice Mode</span>
-          </Link>
         </div>
       </div>
     </div>
