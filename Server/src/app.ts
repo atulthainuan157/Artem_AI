@@ -48,6 +48,8 @@ app.use(cors({
     const isVercel = /\.vercel\.app$/.test(normalizedOrigin);
     if (
       allowedOrigins.includes(normalizedOrigin) ||
+      (config.nodeEnv === 'development' && normalizedOrigin.startsWith('http://127.0.0.1:') &&
+        allowedOrigins.includes(normalizedOrigin.replace('http://127.0.0.1:', 'http://localhost:'))) ||
       isVercel ||
       (config.nodeEnv !== 'production' && /^http:\/\/localhost(:\d+)?$/.test(normalizedOrigin))
     ) {

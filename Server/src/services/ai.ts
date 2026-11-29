@@ -1045,19 +1045,39 @@ Return JSON in this exact structure:
 
     return {
       responseText: result.responseText?.trim() || "Thank you for sharing that. Let's move on to the next question.",
-      questionNumber: result.isFollowUp ? questionNumber : Math.min(questionNumber + 1, totalQuestions),
+      questionNumber: !candidateInput || result.isFollowUp ? questionNumber : Math.min(questionNumber + 1, totalQuestions),
       totalQuestions,
       isFollowUp: !!result.isFollowUp,
-      isFinalQuestion: isFinal || !!result.isFinalQuestion,
+      isFinalQuestion: Boolean(candidateInput) && (isFinal || !!result.isFinalQuestion),
     };
   } catch (error) {
     console.error('[AI] Voice turn generation fallback:', error);
+    const opening: Record<string, string> = {
+      Technical: 'Walk me through a technical problem you solved. What constraints shaped your approach?',
+      Behavioral: 'Tell me about a disagreement on your team. How did you resolve it?',
+      HR: 'What interests you about this role, and how does it connect to your experience?',
+      'System Design': 'How would you design a notification service? Start with the requirements you would clarify.',
+      'Resume Based': 'Choose a project from your résumé. What did you personally contribute?',
+      'Company Specific': 'Which team or product are you preparing for, and what challenges do you expect in this role?',
+    };
+    const prompts = [
+      opening[type] || `Which project best illustrates your experience as a ${targetRole}?`,
+      'Which alternatives did you consider, and why did you choose this approach?',
+      'What was the biggest risk, and how did you address it?',
+      'How did you measure whether the outcome met your goal?',
+      'What would you change if you had to make that decision again?',
+      'Describe a time the requirements changed. How did you adapt?',
+      'How did you communicate the trade-offs to someone outside your team?',
+      'What did you learn that you would bring to your next role?',
+    ];
+    const finished = Boolean(candidateInput) && questionNumber >= totalQuestions;
+    const next = candidateInput ? Math.min(questionNumber + 1, totalQuestions) : 1;
     return {
-      responseText: "Thank you for your answer. Could you elaborate on how you would handle this in a production environment?",
-      questionNumber,
+      responseText: finished ? 'Thank you for completing the interview. Your answers have been saved.' : prompts[next - 1],
+      questionNumber: next,
       totalQuestions,
-      isFollowUp: true,
-      isFinalQuestion: false,
+      isFollowUp: false,
+      isFinalQuestion: finished,
     };
   }
 }
@@ -1065,6 +1085,7 @@ Return JSON in this exact structure:
 /* ── Voice Interview: Structured Evaluation ──────────────────────── */
 
 export interface VoiceEvaluationResult {
+  source?: 'ai' | 'practice-estimate';
   overallScore: number;
   technicalCorrectness: { score: number; feedback: string };
   relevance: { score: number; feedback: string };
@@ -1094,7 +1115,7 @@ export async function evaluateVoiceInterview(params: {
   const { type, difficulty, targetRole, transcript } = params;
 
   const candidateTurns = transcript.filter((t) => t.speaker === 'candidate' && t.text && t.text.trim().length > 0);
-  const interviewerTurns = transcript.filter((t) => (t.speaker === 'interviewer' || t.speaker === 'system') && t.text && t.text.trim().length > 0);
+  const interviewerTurns = transcript.filter((t) => t.speaker === 'interviewer' && t.text && t.text.trim().length > 0);
   const candidateWordCount = candidateTurns.reduce((sum, t) => sum + t.text.trim().split(/\s+/).length, 0);
 
   if (candidateTurns.length === 0 || candidateWordCount < 5) {
@@ -1175,6 +1196,7 @@ Return JSON in this exact structure:
 
     return {
       ...report,
+      source: 'ai',
       overallScore: resolvedScore,
       evaluatedAt: new Date(),
     };
@@ -1201,6 +1223,7 @@ Return JSON in this exact structure:
     const candidateWordCount = candidateTurns.reduce((sum, t) => sum + t.text.split(/\s+/).length, 0);
     const estimatedScore = Math.min(85, Math.max(50, Math.round(50 + candidateWordCount / 10)));
     return {
+      source: 'practice-estimate',
       overallScore: estimatedScore,
       technicalCorrectness: { score: estimatedScore, feedback: 'Evaluated based on recorded candidate turns.' },
       relevance: { score: estimatedScore, feedback: 'Candidate maintained conversational flow with interviewer.' },

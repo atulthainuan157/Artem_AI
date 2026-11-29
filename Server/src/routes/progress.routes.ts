@@ -44,7 +44,11 @@ router.get('/analytics', authenticate, async (req: AuthRequest, res: Response) =
             _id: null, 
             count: { $sum: 1 },
             avgScore: { $avg: "$score" },
-            totalQuestionsAnswered: { $sum: { $size: { $ifNull: ["$questions", []] } } },
+            totalQuestionsAnswered: { $sum: { $cond: [
+              { $eq: ['$mode', 'voice'] },
+              { $size: { $filter: { input: { $ifNull: ['$transcript', []] }, as: 'turn', cond: { $eq: ['$turn.speaker', 'candidate'] } } } },
+              { $size: { $ifNull: ['$answers', []] } },
+            ] } },
           }
         }
       ]),
@@ -56,7 +60,7 @@ router.get('/analytics', authenticate, async (req: AuthRequest, res: Response) =
       Interview.find({ userId: req.userId, status: 'completed', score: { $gt: 1 } })
         .sort({ createdAt: -1 })
         .limit(10)
-        .select('type difficulty score createdAt questions'),
+        .select('type difficulty score createdAt mode answers.questionIndex transcript.speaker'),
     ]);
 
     const interviewCount = interviewStats[0]?.count || 0;
@@ -159,7 +163,7 @@ router.get('/analytics', authenticate, async (req: AuthRequest, res: Response) =
           difficulty: i.difficulty,
           score: i.score,
           createdAt: i.createdAt,
-          questionsCount: i.questions?.length || 0,
+          questionsCount: i.mode === 'voice' ? i.transcript?.filter((turn) => turn.speaker === 'candidate').length || 0 : i.answers?.length || 0,
         })),
       },
     });

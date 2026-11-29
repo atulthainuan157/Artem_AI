@@ -93,14 +93,22 @@ router.post('/:id/practice', authenticate, async (req: AuthRequest, res: Respons
     }
 
     // Evaluate answer with AI service
-    const evaluation = await aiService.evaluateAnswer({
-      question: `${question.title}\n${question.description}`,
-      answer: answer.trim(),
-      expectedPoints: question.answer ? [question.answer] : ['Key conceptual accuracy and reasoning'],
-      type: question.category || 'Technical',
-      difficulty: question.difficulty || 'Intermediate',
-      targetRole: 'Software Engineer',
-    });
+    let evaluation;
+    try {
+      evaluation = await aiService.evaluateAnswer({
+        question: `${question.title}\n${question.description}`,
+        answer: answer.trim(),
+        expectedPoints: question.answer ? [question.answer] : ['Key conceptual accuracy and reasoning'],
+        type: question.category || 'Technical',
+        difficulty: question.difficulty || 'Intermediate',
+        targetRole: 'Software Engineer',
+      });
+    } catch {
+      return res.status(503).json({
+        success: false,
+        error: { code: 'EVALUATION_UNAVAILABLE', message: 'AI grading is currently unavailable. You can review your answer and retry.' },
+      });
+    }
 
     // Update Progress for user and topic
     const topic = question.topic || question.category || 'General';
