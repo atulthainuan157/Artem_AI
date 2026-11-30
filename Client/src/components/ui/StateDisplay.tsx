@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { applyTilt3D, resetTilt3D } from '@/lib/tilt3d';
 import { Inbox, AlertTriangle, RefreshCw } from 'lucide-react';
 import Button from './Button';
 
@@ -123,15 +124,20 @@ const ScoreCard: React.FC<ScoreCardProps> = ({
   className,
 }) => {
   const s = scoreAccentStyles[accent];
+  const hasTilt = Boolean(className?.includes('interactive-lift'));
   return (
-    <div className={cn('card-base p-5 relative overflow-hidden', className)}>
+    <div
+      className={cn(hasTilt ? 'card-interactive' : 'card-base', 'p-5 relative overflow-hidden', className)}
+      onPointerMove={(e) => { if (hasTilt) applyTilt3D(e, 4.5); }}
+      onPointerLeave={(e) => { if (hasTilt) resetTilt3D(e.currentTarget); }}
+    >
       <div className={cn('absolute top-0 inset-x-0 h-[2px]', s.bar)} />
       <div className="flex items-start justify-between mb-2">
         <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-secondary">
           {label}
         </span>
         {icon && (
-          <span className={cn('w-7 h-7 rounded-md border flex items-center justify-center shrink-0', s.iconBox)}>
+          <span className={cn('badge-3d w-7 h-7 rounded-md border flex items-center justify-center shrink-0', s.iconBox)}>
             {icon}
           </span>
         )}

@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { applyTilt3D, resetTilt3D } from '@/lib/tilt3d';
 
 interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'default' | 'ai' | 'interactive' | 'flat';
@@ -7,7 +8,7 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, variant = 'default', padding = 'md', children, ...props }, ref) => {
+  ({ className, variant = 'default', padding = 'md', children, onPointerMove, onPointerLeave, ...props }, ref) => {
     const variants = {
       default:
         'card-base transition-colors duration-150 hover:border-border-strong',
@@ -24,10 +25,20 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       lg: 'p-6',
     };
 
+    const hasTilt = variant === 'interactive' || Boolean(className?.includes('interactive-lift'));
+
     return (
       <div
         ref={ref}
         className={cn(variants[variant], paddings[padding], className)}
+        onPointerMove={(e) => {
+          if (hasTilt) applyTilt3D(e, 4.5);
+          onPointerMove?.(e);
+        }}
+        onPointerLeave={(e) => {
+          if (hasTilt) resetTilt3D(e.currentTarget);
+          onPointerLeave?.(e);
+        }}
         {...props}
       >
         {children}

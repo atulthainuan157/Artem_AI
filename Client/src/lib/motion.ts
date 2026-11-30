@@ -140,19 +140,22 @@ export const staggerContainer = (staggerChildren = 0.05, delayChildren = 0): Var
 export const routeTransition: Variants = {
   initial: {
     opacity: 0,
-    y: isReducedMotion() ? 0 : 8,
+    y: isReducedMotion() ? 0 : 10,
+    scale: isReducedMotion() ? 1 : 0.985,
   },
   animate: {
     opacity: 1,
     y: 0,
+    scale: 1,
     transition: {
-      duration: 0.22,
+      duration: 0.24,
       ease: [0.16, 1, 0.3, 1],
     },
   },
   exit: {
     opacity: 0,
-    y: isReducedMotion() ? 0 : -8,
+    y: isReducedMotion() ? 0 : -6,
+    scale: isReducedMotion() ? 1 : 0.992,
     transition: {
       duration: 0.16,
       ease: [0.4, 0, 1, 1],

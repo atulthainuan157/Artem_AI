@@ -4,12 +4,13 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { staggerContainer, fadeUp } from '@/lib/motion';
 import api from '@/lib/api';
+import { fetchAllQuestions, type BankQuestionItem } from '@/lib/questions';
 import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/Card';
 import Input from '@/components/ui/Input';
 import { DifficultyBadge, Badge } from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
-import { EmptyState, LoadingState } from '@/components/ui/StateDisplay';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StateDisplay';
 import { useToast } from '@/components/ui/Toast';
 import {
   Search,
@@ -35,19 +36,7 @@ import {
   EyeOff,
 } from 'lucide-react';
 
-interface QuestionItem {
-  _id: string;
-  title: string;
-  description: string;
-  category: string;
-  topic: string;
-  difficulty: 'Easy' | 'Medium' | 'Hard';
-  answer?: string;
-  tags?: string[];
-  company?: string;
-  bookmarked?: boolean;
-  completed?: boolean;
-}
+type QuestionItem = BankQuestionItem;
 
 const subjectMetadata: Record<
   string,
@@ -71,6 +60,14 @@ const subjectMetadata: Record<
   DBMS: {
     icon: <Database className="h-5 w-5" />,
     desc: 'ACID transactions, relational indexing, SQL vs NoSQL, normalization, and concurrency control.',
+    topBar: 'bg-gradient-to-r from-emerald to-lime-accent',
+    iconBox: 'bg-emerald/15 text-emerald border-emerald/35',
+    badgeCls: 'border-emerald/35 text-emerald bg-emerald/10',
+    answerBorder: 'border-l-emerald',
+  },
+  'Database Management': {
+    icon: <Database className="h-5 w-5" />,
+    desc: 'ACID transactions, relational indexing, SQL queries, normalization, and concurrency control.',
     topBar: 'bg-gradient-to-r from-emerald to-lime-accent',
     iconBox: 'bg-emerald/15 text-emerald border-emerald/35',
     badgeCls: 'border-emerald/35 text-emerald bg-emerald/10',
@@ -162,12 +159,9 @@ const QuestionBank: React.FC = () => {
     }
   }, [localState]);
 
-  const { data: questionsData, isLoading } = useQuery({
+  const { data: questionsData, isLoading, isError, refetch } = useQuery({
     queryKey: ['questions', 'all'],
-    queryFn: async () => {
-      const res = await api.get('/questions', { params: { limit: '500' } });
-      return res.data;
-    },
+    queryFn: fetchAllQuestions,
   });
 
   const { data: userStateData } = useQuery({
@@ -301,50 +295,306 @@ const QuestionBank: React.FC = () => {
     return <LoadingState text="Loading question bank & reference answers..." />;
   }
 
-  // ------------------------------------------------------------------
-  // View 1: Subject Question & Answer Repository
-  // ------------------------------------------------------------------
-  if (selectedSubject || searchQuery.trim() || activeTabFilter !== 'all') {
-    const meta = getSubjectMeta(selectedSubject || 'All Subjects');
-
+  if (isError) {
     return (
-      <div className="space-y-6 animate-fade-in">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-2">
+      <ErrorState
+        title="Could not load Question Bank"
+        message="Unable to fetch the interview questions and answers right now."
+        onRetry={() => refetch()}
+      />
+    );
+  }
+
+  const resetAllFilters = () => {
+    setSearchParams({});
+    setSearchQuery('');
+    setDifficultyFilter('');
+    setActiveTabFilter('all');
+  };
+
+  const hasNarrowingFilter = Boolean(searchQuery.trim() || difficultyFilter || activeTabFilter !== 'all');
+  const selectedMeta = getSubjectMeta(selectedSubject || 'All Subjects');
+  const practiceCategoryParam = selectedSubject ? `?category=${encodeURIComponent(selectedSubject)}` : '';
+
+  const renderFilterBar = () => (
+    <Card padding="sm" className="space-y-3">
+      <div className="flex flex-col md:flex-row gap-3">
+        <div className="flex-1">
+          <Input
+            placeholder={
+              selectedSubject
+                ? `Search ${selectedSubject} questions, answers, or concepts...`
+                : 'Search all questions and answers across subjects...'
+            }
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            leftIcon={<Search className="h-4 w-4 text-text-muted" />}
+          />
+        </div>
+
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {['', 'Easy', 'Medium', 'Hard'].map((diff) => (
+            <button
+              key={diff || 'All'}
+              type="button"
+              onClick={() => setDifficultyFilter(diff)}
+              className={cn(
+                'btn-3d px-3 py-1.5 rounded-md text-caption font-medium border transition-colors',
+                difficultyFilter === diff
+                  ? 'btn-3d-primary bg-cobalt text-white border-cobalt'
+                  : 'btn-3d-secondary bg-surface-soft text-text-secondary border-border hover:text-text-primary',
+              )}
+            >
+              {diff || 'All Levels'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-border/70">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {[
+            { id: 'all' as const, label: `All Q&A (${selectedSubject ? rawQuestions.filter((q) => (q.category || '').toLowerCase() === selectedSubject.toLowerCase()).length : rawQuestions.length})` },
+            { id: 'bookmarked' as const, label: `Bookmarked (${rawQuestions.filter((q) => (!selectedSubject || (q.category || '').toLowerCase() === selectedSubject.toLowerCase()) && q.bookmarked).length})` },
+            { id: 'completed' as const, label: 'Reviewed' },
+            { id: 'uncompleted' as const, label: 'Unreviewed' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTabFilter(tab.id)}
+              className={cn(
+                'px-2.5 py-1 rounded text-caption font-mono transition-colors',
+                activeTabFilter === tab.id
+                  ? 'bg-cyan/15 text-cyan border border-cyan/35'
+                  : 'text-text-muted hover:text-text-primary border border-transparent',
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <span className="font-mono text-caption text-text-muted">
+          Showing {filteredQuestions.length} question{filteredQuestions.length === 1 ? '' : 's'}
+        </span>
+      </div>
+    </Card>
+  );
+
+  const renderQuestionList = () =>
+    filteredQuestions.length > 0 ? (
+      <div className="space-y-4">
+        {filteredQuestions.map((q, idx) => {
+          const qMeta = getSubjectMeta(q.category);
+          const open = isAnswerOpen(q._id);
+
+          return (
+            <Card key={q._id} padding="none" className="overflow-hidden relative">
+              <div className={cn('h-[2px] w-full', qMeta.topBar)} />
+              <div className="p-5 sm:p-6 space-y-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-mono text-xs text-text-muted">
+                      Q{String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <DifficultyBadge difficulty={q.difficulty} />
+                    <span className={cn('badge-3d px-2 py-0.5 rounded text-[11px] font-medium border', qMeta.badgeCls)}>
+                      {q.category}
+                    </span>
+                    {q.topic && <Badge variant="outline" size="sm">{q.topic}</Badge>}
+                    {q.company && (
+                      <Badge variant="outline" size="sm">
+                        <Building2 className="h-3 w-3 mr-1" />
+                        {q.company}
+                      </Badge>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={(e) => toggleBookmark(q._id, e)}
+                      className={cn(
+                        'p-1.5 rounded-md border transition-colors',
+                        q.bookmarked
+                          ? 'bg-amber-accent/15 text-amber-accent border-amber-accent/35'
+                          : 'border-border text-text-muted hover:text-text-primary',
+                      )}
+                      title={q.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
+                      aria-label="Toggle bookmark"
+                    >
+                      {q.bookmarked ? (
+                        <BookmarkCheck className="h-4 w-4" />
+                      ) : (
+                        <Bookmark className="h-4 w-4" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => toggleComplete(q._id, e)}
+                      className={cn(
+                        'p-1.5 rounded-md border transition-colors',
+                        q.completed
+                          ? 'bg-emerald/15 text-emerald border-emerald/35'
+                          : 'border-border text-text-muted hover:text-emerald',
+                      )}
+                      title={q.completed ? 'Reviewed' : 'Mark as reviewed'}
+                      aria-label="Toggle reviewed status"
+                    >
+                      {q.completed ? (
+                        <CheckCircle className="h-4 w-4" />
+                      ) : (
+                        <Circle className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <h2 className="font-display text-heading-3 font-bold text-text-primary mb-1.5">
+                    {q.title}
+                  </h2>
+                  <p className="text-body-sm text-text-secondary leading-relaxed">
+                    {q.description}
+                  </p>
+                </div>
+
+                <div className="pt-2 border-t border-border/70 flex items-center justify-between gap-4">
+                  <button
+                    type="button"
+                    onClick={() => toggleAnswer(q._id)}
+                    className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-[0.08em] font-semibold text-cyan hover:underline"
+                  >
+                    {open ? (
+                      <>
+                        <ChevronUp className="h-3.5 w-3.5" />
+                        <span>Hide Answer</span>
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="h-3.5 w-3.5" />
+                        <span>Show Reference Answer</span>
+                      </>
+                    )}
+                  </button>
+
+                  <Link
+                    to={`/practice?category=${encodeURIComponent(q.category)}`}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-amber-accent hover:underline"
+                  >
+                    <span>Try writing your own answer</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </Link>
+                </div>
+
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden"
+                    >
+                      <div
+                        className={cn(
+                          'p-4 rounded-md bg-surface-soft border border-border border-l-2 space-y-2',
+                          qMeta.answerBorder,
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-lime-accent font-semibold">
+                            Reference Answer
+                          </span>
+                          {q.tags && q.tags.length > 0 && (
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {q.tags.slice(0, 3).map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] font-mono text-text-muted"
+                                >
+                                  #{tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <p className="text-body-sm text-text-primary leading-relaxed whitespace-pre-line">
+                          {q.answer?.trim() ||
+                            'Focus on defining the core mechanism cleanly, walking through trade-offs and edge cases, and backing it with a concrete real-world example.'}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+    ) : (
+      <EmptyState
+        icon={<BookOpen className="h-6 w-6 text-cyan" />}
+        title={rawQuestions.length === 0 ? 'No Question Bank Entries Yet' : 'No matching questions found'}
+        description={
+          rawQuestions.length === 0
+            ? 'Seeded interview questions and reference answers will appear here.'
+            : 'Adjust your search query, difficulty filter, or view status.'
+        }
+        action={
+          rawQuestions.length > 0
+            ? { label: 'Reset Filters', onClick: resetAllFilters }
+            : undefined
+        }
+      />
+    );
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-2">
+          {selectedSubject ? (
             <button
               type="button"
-              onClick={() => {
-                setSearchParams({});
-                setSearchQuery('');
-                setDifficultyFilter('');
-                setActiveTabFilter('all');
-              }}
+              onClick={resetAllFilters}
               className="inline-flex items-center gap-1.5 text-body-sm font-medium text-text-secondary hover:text-cyan transition-colors"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>All Subjects</span>
             </button>
+          ) : (
+            <p className="landing-mono-label text-teal flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-cyan" />
+              <span>STUDY Q&amp;A REPOSITORY</span>
+            </p>
+          )}
 
-            <div className="flex items-center gap-3">
-              <div className={cn('w-10 h-10 rounded-md border flex items-center justify-center shrink-0', meta.iconBox)}>
-                {meta.icon}
+          <div className="flex items-center gap-3">
+            {selectedSubject && (
+              <div className={cn('w-10 h-10 rounded-md border flex items-center justify-center shrink-0', selectedMeta.iconBox)}>
+                {selectedMeta.icon}
               </div>
-              <div>
-                <h1 className="font-display text-heading-1 text-text-primary">
-                  {selectedSubject || 'Filtered'}{' '}
-                  <span className="font-editorial-serif text-gradient-cobalt-cyan font-normal text-[1.12em]">
-                    Q&amp;A.
-                  </span>
-                </h1>
-                <p className="text-body-sm text-text-secondary">
-                  Browse interview questions paired with complete model answers and key concepts
-                </p>
-              </div>
+            )}
+            <div>
+              <h1 className="font-display text-heading-1 text-text-primary">
+                {selectedSubject ? selectedSubject : 'Question'}{' '}
+                <span className="font-editorial-serif text-gradient-cobalt-cyan font-normal text-[1.12em]">
+                  {selectedSubject ? 'Q&A.' : 'Bank.'}
+                </span>
+              </h1>
+              <p className="text-body-sm text-text-secondary mt-0.5">
+                {selectedSubject
+                  ? 'Browse interview questions paired with complete model answers and key concepts'
+                  : 'Review all curated interview questions paired with model answers across engineering subjects'}
+              </p>
             </div>
           </div>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {rawQuestions.length > 0 && (selectedSubject || hasNarrowingFilter) && (
             <Button
               type="button"
               variant="secondary"
@@ -354,371 +604,92 @@ const QuestionBank: React.FC = () => {
             >
               {showAllAnswers ? 'Hide All Answers' : 'Show All Answers'}
             </Button>
+          )}
 
-            {selectedSubject && (
-              <Link to={`/practice?category=${encodeURIComponent(selectedSubject)}`}>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  className="bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white border-0 hover:opacity-95"
-                  leftIcon={<PenLine className="h-3.5 w-3.5" />}
-                >
-                  Write &amp; Evaluate in Practice
-                </Button>
-              </Link>
-            )}
-          </div>
+          <Link to={`/practice${practiceCategoryParam}`}>
+            <Button
+              variant="primary"
+              size={selectedSubject ? 'sm' : 'md'}
+              className="bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white border-0 font-semibold hover:opacity-95"
+              leftIcon={<PenLine className={cn('h-4 w-4', !selectedSubject && 'text-lime-accent')} />}
+            >
+              {selectedSubject ? 'Write & Evaluate in Practice' : 'Open AI Writing Practice'}
+            </Button>
+          </Link>
         </div>
+      </div>
 
-        {/* Filters */}
-        <Card padding="sm" className="space-y-3">
-          <div className="flex flex-col md:flex-row gap-3">
-            <div className="flex-1">
-              <Input
-                placeholder="Search questions, answers, or concepts..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                leftIcon={<Search className="h-4 w-4 text-text-muted" />}
-              />
-            </div>
+      {/* Filters */}
+      {renderFilterBar()}
 
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {['', 'Easy', 'Medium', 'Hard'].map((diff) => (
-                <button
-                  key={diff || 'All'}
-                  type="button"
-                  onClick={() => setDifficultyFilter(diff)}
-                  className={cn(
-                    'px-3 py-1.5 rounded-md text-caption font-medium border transition-colors',
-                    difficultyFilter === diff
-                      ? 'bg-cobalt text-white border-cobalt'
-                      : 'bg-surface-soft text-text-secondary border-border hover:text-text-primary',
-                  )}
-                >
-                  {diff || 'All Levels'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-border/70">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {[
-                { id: 'all' as const, label: 'All Q&A' },
-                { id: 'bookmarked' as const, label: 'Bookmarked' },
-                { id: 'completed' as const, label: 'Reviewed' },
-                { id: 'uncompleted' as const, label: 'Unreviewed' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTabFilter(tab.id)}
-                  className={cn(
-                    'px-2.5 py-1 rounded text-caption font-mono transition-colors',
-                    activeTabFilter === tab.id
-                      ? 'bg-cyan/15 text-cyan border border-cyan/35'
-                      : 'text-text-muted hover:text-text-primary',
-                  )}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
+      {/* Subject Directory Cards on top-level Question Bank view when browsing all */}
+      {!selectedSubject && !hasNarrowingFilter && subjects.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-heading-3 font-semibold text-text-primary">
+              Browse by Subject
+            </h2>
             <span className="font-mono text-caption text-text-muted">
-              Showing {filteredQuestions.length} question{filteredQuestions.length === 1 ? '' : 's'}
+              {subjects.length} subjects
             </span>
           </div>
-        </Card>
-
-        {/* Question + Answer Cards */}
-        {filteredQuestions.length > 0 ? (
-          <div className="space-y-4">
-            {filteredQuestions.map((q, idx) => {
-              const qMeta = getSubjectMeta(q.category);
-              const open = isAnswerOpen(q._id);
-
+          <motion.div
+            variants={staggerContainer(0.05)}
+            initial="initial"
+            animate="animate"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+          >
+            {subjects.map((sub) => {
+              const meta = getSubjectMeta(sub.name);
               return (
-                <Card key={q._id} padding="none" className="overflow-hidden relative">
-                  <div className={cn('h-[2px] w-full', qMeta.topBar)} />
-                  <div className="p-5 sm:p-6 space-y-4">
-                    {/* Meta row */}
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-xs text-text-muted">
-                          Q{String(idx + 1).padStart(2, '0')}
-                        </span>
-                        <DifficultyBadge difficulty={q.difficulty} />
-                        <span className={cn('px-2 py-0.5 rounded text-[11px] font-medium border', qMeta.badgeCls)}>
-                          {q.category}
-                        </span>
-                        {q.topic && <Badge variant="outline" size="sm">{q.topic}</Badge>}
-                        {q.company && (
-                          <Badge variant="outline" size="sm">
-                            <Building2 className="h-3 w-3 mr-1" />
-                            {q.company}
-                          </Badge>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={(e) => toggleBookmark(q._id, e)}
-                          className={cn(
-                            'p-1.5 rounded-md border transition-colors',
-                            q.bookmarked
-                              ? 'bg-amber-accent/15 text-amber-accent border-amber-accent/35'
-                              : 'border-border text-text-muted hover:text-text-primary',
-                          )}
-                          title={q.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
-                          aria-label="Toggle bookmark"
-                        >
-                          {q.bookmarked ? (
-                            <BookmarkCheck className="h-4 w-4" />
-                          ) : (
-                            <Bookmark className="h-4 w-4" />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => toggleComplete(q._id, e)}
-                          className={cn(
-                            'p-1.5 rounded-md border transition-colors',
-                            q.completed
-                              ? 'bg-emerald/15 text-emerald border-emerald/35'
-                              : 'border-border text-text-muted hover:text-emerald',
-                          )}
-                          title={q.completed ? 'Reviewed' : 'Mark as reviewed'}
-                          aria-label="Toggle reviewed status"
-                        >
-                          {q.completed ? (
-                            <CheckCircle className="h-4 w-4" />
-                          ) : (
-                            <Circle className="h-4 w-4" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Question Title & Prompt */}
-                    <div>
-                      <h2 className="font-display text-heading-3 font-bold text-text-primary mb-1.5">
-                        {q.title}
-                      </h2>
-                      <p className="text-body-sm text-text-secondary leading-relaxed">
-                        {q.description}
-                      </p>
-                    </div>
-
-                    {/* Toggle Answer */}
-                    <div className="pt-2 border-t border-border/70 flex items-center justify-between gap-4">
-                      <button
-                        type="button"
-                        onClick={() => toggleAnswer(q._id)}
-                        className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-[0.08em] font-semibold text-cyan hover:underline"
-                      >
-                        {open ? (
-                          <>
-                            <ChevronUp className="h-3.5 w-3.5" />
-                            <span>Hide Answer</span>
-                          </>
-                        ) : (
-                          <>
-                            <ChevronDown className="h-3.5 w-3.5" />
-                            <span>Show Reference Answer</span>
-                          </>
-                        )}
-                      </button>
-
-                      <Link
-                        to={`/practice?category=${encodeURIComponent(q.category)}`}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-amber-accent hover:underline"
-                      >
-                        <span>Try writing your own answer</span>
-                        <ArrowRight className="h-3 w-3" />
-                      </Link>
-                    </div>
-
-                    {/* Answer Box */}
-                    <AnimatePresence initial={false}>
-                      {open && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="overflow-hidden"
-                        >
-                          <div
-                            className={cn(
-                              'p-4 rounded-md bg-surface-soft border border-border border-l-2 space-y-2',
-                              qMeta.answerBorder,
-                            )}
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-lime-accent font-semibold">
-                                Reference Answer
-                              </span>
-                              {q.tags && q.tags.length > 0 && (
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  {q.tags.slice(0, 3).map((tag) => (
-                                    <span
-                                      key={tag}
-                                      className="px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] font-mono text-text-muted"
-                                    >
-                                      #{tag}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
+                <motion.div key={sub.name} variants={fadeUp} className="h-full">
+                  <button
+                    type="button"
+                    onClick={() => setSearchParams({ subject: sub.name })}
+                    className="w-full h-full text-left group block"
+                  >
+                    <Card variant="interactive" padding="none" className="h-full overflow-hidden interactive-lift">
+                      <div className={cn('h-[3px] w-full', meta.topBar)} />
+                      <div className="p-5 flex flex-col justify-between h-full gap-4">
+                        <div>
+                          <div className="flex items-start justify-between mb-3.5">
+                            <div className={cn('w-11 h-11 rounded-md border flex items-center justify-center', meta.iconBox)}>
+                              {meta.icon}
                             </div>
-                            <p className="text-body-sm text-text-primary leading-relaxed whitespace-pre-line">
-                              {q.answer?.trim() ||
-                                'Focus on defining the core mechanism cleanly, walking through trade-offs and edge cases, and backing it with a concrete real-world example.'}
-                            </p>
+                            <span className={cn('badge-3d px-2 py-0.5 rounded text-[11px] font-mono border', meta.badgeCls)}>
+                              {sub.total} Q&amp;A
+                            </span>
                           </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                </Card>
+
+                          <h3 className="font-display text-heading-3 font-bold text-text-primary mb-1 group-hover:text-accent transition-colors">
+                            {sub.name}
+                          </h3>
+                          <p className="text-body-sm text-text-secondary leading-relaxed">
+                            {meta.desc}
+                          </p>
+                        </div>
+
+                        <div className="pt-3 border-t border-border/70 flex items-center justify-between text-xs">
+                          <span className="font-mono text-text-muted">
+                            {sub.completed}/{sub.total} reviewed
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-semibold text-cyan group-hover:translate-x-0.5 transition-transform">
+                            <span>Read Q&amp;As</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+                      </div>
+                    </Card>
+                  </button>
+                </motion.div>
               );
             })}
-          </div>
-        ) : (
-          <EmptyState
-            icon={<BookOpen className="h-6 w-6 text-cyan" />}
-            title="No matching questions found"
-            description="Adjust your search query, difficulty filter, or view status."
-            action={{
-              label: 'Reset Filters',
-              onClick: () => {
-                setSearchQuery('');
-                setDifficultyFilter('');
-                setActiveTabFilter('all');
-              },
-            }}
-          />
-        )}
-      </div>
-    );
-  }
-
-  // ------------------------------------------------------------------
-  // View 2: Subject Directory Overview (/questions)
-  // ------------------------------------------------------------------
-  return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="landing-mono-label text-teal mb-2 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-cyan" />
-            <span>STUDY Q&amp;A REPOSITORY</span>
-          </p>
-          <h1 className="font-display text-heading-1 text-text-primary">
-            Question{' '}
-            <span className="font-editorial-serif text-gradient-cobalt-cyan font-normal text-[1.12em]">
-              Bank.
-            </span>
-          </h1>
-          <p className="text-body text-text-secondary mt-1">
-            Review curated interview questions paired with model answers across engineering subjects
-          </p>
+          </motion.div>
         </div>
-
-        <Link to="/practice" className="shrink-0">
-          <Button
-            variant="primary"
-            className="bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white border-0 font-semibold hover:opacity-95"
-            leftIcon={<PenLine className="h-4 w-4 text-lime-accent" />}
-          >
-            Open AI Writing Practice
-          </Button>
-        </Link>
-      </div>
-
-      {/* Quick Global Search & Bookmarks Shortcut */}
-      <Card padding="sm" className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-        <div className="flex-1">
-          <Input
-            placeholder="Search all questions and answers across subjects..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            leftIcon={<Search className="h-4 w-4 text-text-muted" />}
-          />
-        </div>
-        <button
-          type="button"
-          onClick={() => setActiveTabFilter('bookmarked')}
-          className="px-3.5 py-2 rounded-md border border-amber-accent/35 bg-amber-accent/10 text-amber-accent text-xs font-mono uppercase tracking-[0.06em] font-semibold hover:bg-amber-accent/20 transition-colors inline-flex items-center justify-center gap-1.5"
-        >
-          <BookmarkCheck className="h-4 w-4" />
-          <span>Bookmarked ({rawQuestions.filter((q) => q.bookmarked).length})</span>
-        </button>
-      </Card>
-
-      {/* Subject Grid */}
-      {subjects.length > 0 ? (
-        <motion.div
-          variants={staggerContainer(0.05)}
-          initial="initial"
-          animate="animate"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
-        >
-          {subjects.map((sub) => {
-            const meta = getSubjectMeta(sub.name);
-            return (
-              <motion.button
-                key={sub.name}
-                variants={fadeUp}
-                type="button"
-                onClick={() => setSearchParams({ subject: sub.name })}
-                className="text-left group h-full"
-              >
-                <Card variant="interactive" padding="none" className="h-full overflow-hidden interactive-lift">
-                  <div className={cn('h-[3px] w-full', meta.topBar)} />
-                  <div className="p-5 flex flex-col justify-between h-full gap-4">
-                    <div>
-                      <div className="flex items-start justify-between mb-3.5">
-                        <div className={cn('w-11 h-11 rounded-md border flex items-center justify-center', meta.iconBox)}>
-                          {meta.icon}
-                        </div>
-                        <span className={cn('px-2 py-0.5 rounded text-[11px] font-mono border', meta.badgeCls)}>
-                          {sub.total} Q&amp;A
-                        </span>
-                      </div>
-
-                      <h3 className="font-display text-heading-3 font-bold text-text-primary mb-1 group-hover:text-accent transition-colors">
-                        {sub.name}
-                      </h3>
-                      <p className="text-body-sm text-text-secondary leading-relaxed">
-                        {meta.desc}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-border/70 flex items-center justify-between text-xs">
-                      <span className="font-mono text-text-muted">
-                        {sub.completed}/{sub.total} reviewed
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-semibold text-cyan group-hover:translate-x-0.5 transition-transform">
-                        <span>Read Q&amp;As</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </span>
-                    </div>
-                  </div>
-                </Card>
-              </motion.button>
-            );
-          })}
-        </motion.div>
-      ) : (
-        <EmptyState
-          icon={<Database className="h-6 w-6 text-cyan" />}
-          title="No Question Bank Entries Yet"
-          description="Seeded interview questions and reference answers will appear here."
-        />
       )}
+
+      {/* Question & Reference Answer List when browsing a subject or active search/filter */}
+      {(selectedSubject || hasNarrowingFilter || subjects.length === 0) && renderQuestionList()}
     </div>
   );
 };

@@ -44,7 +44,7 @@ const Badge: React.FC<BadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center font-medium rounded-md whitespace-nowrap transition-colors select-none',
+        'badge-3d inline-flex items-center font-medium rounded-md whitespace-nowrap transition-colors select-none',
         variants[variant],
         sizes[size],
         className,

@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { staggerContainer, fadeUp } from '@/lib/motion';
 import api from '@/lib/api';
+import { fetchAllQuestions } from '@/lib/questions';
 import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
@@ -104,6 +105,7 @@ const categoryConfig: Record<string, { icon: string; color: string }> = {
   'Web Development': { icon: 'globe', color: 'cyan' },
   'System Design': { icon: 'layers', color: 'sky' },
   DBMS: { icon: 'database', color: 'success' },
+  'Database Management': { icon: 'database', color: 'success' },
   OOP: { icon: 'cpu', color: 'warning' },
   HR: { icon: 'users', color: 'info' },
   'Computer Networks': { icon: 'layers', color: 'cyan' },
@@ -140,10 +142,7 @@ const Practice: React.FC = () => {
 
   const { data: questionsData, isLoading } = useQuery({
     queryKey: ['questions', 'all'],
-    queryFn: async () => {
-      const res = await api.get('/questions?limit=500');
-      return res.data;
-    },
+    queryFn: fetchAllQuestions,
   });
 
   const { data: progressData } = useQuery({
@@ -209,9 +208,10 @@ const Practice: React.FC = () => {
     if (q.topic) entry.topics.add(q.topic);
   }
 
-  const allCategoryNames = Array.from(
-    new Set([...DEFAULT_CATEGORIES.map((c) => c.name), ...Array.from(categoryMap.keys())]),
-  );
+  const allCategoryNames =
+    categoryMap.size > 0
+      ? Array.from(categoryMap.keys())
+      : DEFAULT_CATEGORIES.map((c) => c.name);
 
   const categories = allCategoryNames.map((name) => {
     const dynamicData = categoryMap.get(name);
@@ -238,15 +238,15 @@ const Practice: React.FC = () => {
 
   const categoryQuestions = selectedCategory
     ? questions.filter((q) => {
-        const matchesCat = (q.category || '').toLowerCase() === selectedCategory.toLowerCase();
-        const matchesDiff = !difficultyFilter || q.difficulty === difficultyFilter;
-        const matchesSearch =
-          !searchQuery.trim() ||
-          q.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          q.topic?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          q.description?.toLowerCase().includes(searchQuery.toLowerCase());
-        return matchesCat && matchesDiff && matchesSearch;
-      })
+      const matchesCat = (q.category || '').toLowerCase() === selectedCategory.toLowerCase();
+      const matchesDiff = !difficultyFilter || q.difficulty === difficultyFilter;
+      const matchesSearch =
+        !searchQuery.trim() ||
+        q.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        q.topic?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        q.description?.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesCat && matchesDiff && matchesSearch;
+    })
     : [];
 
   const safeIndex =
@@ -713,46 +713,46 @@ const Practice: React.FC = () => {
             <motion.div key={cat.id} variants={fadeUp}>
               <Link to={`/practice?category=${encodeURIComponent(cat.name)}`} className="block h-full">
                 <Card variant="interactive" padding="none" className="group relative overflow-hidden h-full interactive-lift">
-                <div className={cn('h-[3px] w-full', topBarMap[cat.color] || topBarMap.primary)} />
-                <div className="p-5">
-                  <div className="flex items-start justify-between mb-4">
-                    <div
-                      className={cn(
-                        'w-11 h-11 rounded-md flex items-center justify-center',
-                        colorMap[cat.color] || colorMap.primary,
-                      )}
-                    >
-                      {iconMap[cat.icon]}
+                  <div className={cn('h-[3px] w-full', topBarMap[cat.color] || topBarMap.primary)} />
+                  <div className="p-5">
+                    <div className="flex items-start justify-between mb-4">
+                      <div
+                        className={cn(
+                          'w-11 h-11 rounded-md flex items-center justify-center',
+                          colorMap[cat.color] || colorMap.primary,
+                        )}
+                      >
+                        {iconMap[cat.icon]}
+                      </div>
+                      <ChevronRight className="h-4 w-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition-all" />
                     </div>
-                    <ChevronRight className="h-4 w-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 transition-all" />
+                    <h3 className="font-display text-heading-3 text-text-primary mb-1 group-hover:text-accent transition-colors">
+                      {cat.name}
+                    </h3>
+                    <p className="text-body-sm text-text-secondary mb-4">
+                      <span className="font-mono font-semibold text-text-primary">{cat.completed}</span> of{' '}
+                      <span className="font-mono">{cat.totalQuestions}</span> completed
+                    </p>
+                    <ProgressBar
+                      value={cat.completed}
+                      max={cat.totalQuestions}
+                      size="sm"
+                      color={cssColorMap[cat.color] || 'var(--cobalt)'}
+                    />
+                    <div className="flex flex-wrap gap-1.5 mt-4">
+                      {cat.topics.slice(0, 4).map((topic) => (
+                        <Badge key={topic} variant="outline" size="sm">
+                          {topic}
+                        </Badge>
+                      ))}
+                      {cat.topics.length > 4 && (
+                        <Badge variant="outline" size="sm">
+                          +{cat.topics.length - 4}
+                        </Badge>
+                      )}
+                    </div>
                   </div>
-                  <h3 className="font-display text-heading-3 text-text-primary mb-1 group-hover:text-accent transition-colors">
-                    {cat.name}
-                  </h3>
-                  <p className="text-body-sm text-text-secondary mb-4">
-                    <span className="font-mono font-semibold text-text-primary">{cat.completed}</span> of{' '}
-                    <span className="font-mono">{cat.totalQuestions}</span> completed
-                  </p>
-                  <ProgressBar
-                    value={cat.completed}
-                    max={cat.totalQuestions}
-                    size="sm"
-                    color={cssColorMap[cat.color] || 'var(--cobalt)'}
-                  />
-                  <div className="flex flex-wrap gap-1.5 mt-4">
-                    {cat.topics.slice(0, 4).map((topic) => (
-                      <Badge key={topic} variant="outline" size="sm">
-                        {topic}
-                      </Badge>
-                    ))}
-                    {cat.topics.length > 4 && (
-                      <Badge variant="outline" size="sm">
-                        +{cat.topics.length - 4}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              </Card>
+                </Card>
               </Link>
             </motion.div>
           ))

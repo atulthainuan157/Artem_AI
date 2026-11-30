@@ -166,7 +166,7 @@ const AIInterview: React.FC = () => {
 
                 <Link
                   to="/ai-interview/live"
-                  className="px-5 py-2.5 rounded-md bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white hover:opacity-95 text-body-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity shrink-0"
+                  className="btn-3d btn-3d-primary px-5 py-2.5 rounded-md bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white hover:opacity-95 text-body-sm font-semibold inline-flex items-center justify-center gap-2 shrink-0"
                 >
                   <Mic className="w-4 h-4" />
                   <span>Launch Voice Mode</span>

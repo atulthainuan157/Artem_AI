@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useThemeStore } from '@/stores/themeStore';
 import { fadeUp, staggerContainer, transitions } from '@/lib/motion';
+import { applyTilt3D, resetTilt3D } from '@/lib/tilt3d';
 
 /* ------------------------------------------------------------------ */
 /* Brand Mark: [A] Artem.                                             */
@@ -28,7 +29,7 @@ import { fadeUp, staggerContainer, transitions } from '@/lib/motion';
 export const ArtemWordmark: React.FC<{ size?: 'sm' | 'md' }> = ({ size = 'md' }) => (
   <span className="inline-flex items-center gap-2.5 select-none">
     <span
-      className={`inline-flex items-center justify-center rounded-md bg-gradient-to-br from-cobalt to-[#0E5CE6] text-white font-display font-bold tracking-tight ${
+      className={`btn-3d btn-3d-primary inline-flex items-center justify-center rounded-md bg-gradient-to-br from-cobalt to-[#0E5CE6] text-white font-display font-bold tracking-tight ${
         size === 'sm' ? 'w-6 h-6 text-xs' : 'w-7 h-7 text-sm'
       }`}
     >
@@ -446,7 +447,7 @@ const Navbar: React.FC = () => {
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="w-9 h-9 rounded-md border border-border-strong bg-surface hover:bg-surface-hover hover:border-cyan text-amber-accent inline-flex items-center justify-center transition-colors"
+            className="btn-3d btn-3d-secondary w-9 h-9 rounded-md border border-border-strong bg-surface hover:bg-surface-hover hover:border-cyan text-amber-accent inline-flex items-center justify-center"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-accent" />}
           </button>
@@ -460,7 +461,7 @@ const Navbar: React.FC = () => {
 
           <Link
             to="/register"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white font-semibold text-[13px] hover:opacity-95 transition-opacity"
+            className="btn-3d btn-3d-primary inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white font-semibold text-[13px] hover:opacity-95"
           >
             <span>Start practicing</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -472,7 +473,7 @@ const Navbar: React.FC = () => {
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="w-9 h-9 rounded-md border border-border-strong bg-surface text-amber-accent inline-flex items-center justify-center transition-colors"
+            className="btn-3d btn-3d-secondary w-9 h-9 rounded-md border border-border-strong bg-surface text-amber-accent inline-flex items-center justify-center"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-accent" />}
           </button>
@@ -480,7 +481,7 @@ const Navbar: React.FC = () => {
             type="button"
             onClick={() => setOpen((prev) => !prev)}
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="w-9 h-9 rounded-md border border-border-strong bg-surface text-text-primary inline-flex items-center justify-center"
+            className="btn-3d btn-3d-secondary w-9 h-9 rounded-md border border-border-strong bg-surface text-text-primary inline-flex items-center justify-center"
           >
             {open ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -610,7 +611,7 @@ export const LandingPage: React.FC = () => {
                 <div className="pt-2 flex flex-wrap items-center gap-6">
                   <Link
                     to="/register"
-                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-md bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white font-semibold text-sm hover:opacity-95 transition-opacity interactive-lift"
+                    className="btn-3d btn-3d-primary inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-md bg-gradient-to-r from-cobalt to-[#0E5CE6] text-white font-semibold text-sm hover:opacity-95"
                   >
                     <Sparkles className="w-4 h-4 text-[#D4F379]" />
                     <span>Start practicing</span>
@@ -634,13 +635,18 @@ export const LandingPage: React.FC = () => {
                 transition={{ ...transitions.smooth, delay: 0.08 }}
                 className="lg:col-span-6 lg:pl-4"
               >
-                <div className="relative">
-                  <div
-                    className={`absolute inset-0 rounded-md transform -rotate-[1.6deg] translate-x-2.5 -translate-y-2.5 transition-colors duration-300 pointer-events-none ${activeSample.offsetBg}`}
-                    aria-hidden="true"
-                  />
+                <div
+                  className="hero-stage-3d"
+                  onPointerMove={(e) => applyTilt3D(e, 4.5)}
+                  onPointerLeave={(e) => resetTilt3D(e.currentTarget)}
+                >
+                  <div className="hero-stage-3d-inner relative">
+                    <div
+                      className={`hero-backplate-3d absolute inset-0 rounded-md pointer-events-none ${activeSample.offsetBg}`}
+                      aria-hidden="true"
+                    />
 
-                  <div className="relative bg-surface border border-border-strong rounded-md overflow-hidden shadow-card">
+                    <div className="hero-card-3d bg-surface border border-border-strong rounded-md overflow-hidden">
                     {/* Card Header with Interactive Workspace Tabs */}
                     <div className="px-4 sm:px-5 py-3 bg-surface-soft border-b border-border flex items-center justify-between gap-3 flex-wrap">
                       <div className="flex items-center gap-1.5">
@@ -716,6 +722,7 @@ export const LandingPage: React.FC = () => {
                       <span>{activeSample.actionLabel}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </Link>
+                    </div>
                   </div>
                 </div>
 
@@ -810,7 +817,9 @@ export const LandingPage: React.FC = () => {
                 <motion.div key={mod.kicker} variants={fadeUp}>
                   <Link
                     to={mod.to}
-                    className="group block h-full rounded-md bg-surface border border-border-strong overflow-hidden hover:border-cyan transition-colors interactive-lift"
+                    onPointerMove={(e) => applyTilt3D(e, 4.5)}
+                    onPointerLeave={(e) => resetTilt3D(e.currentTarget)}
+                    className="group block h-full card-interactive border-border-strong hover:border-cyan"
                   >
                     <div className={`h-[3px] w-full ${mod.barCls}`} />
                     <div className="aspect-video w-full overflow-hidden bg-[#161614] border-b border-border">
@@ -1073,7 +1082,7 @@ export const LandingPage: React.FC = () => {
 
             <Link
               to="/register"
-              className="inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-md bg-[#D4F379] text-[#111110] hover:bg-white font-semibold text-sm transition-colors shrink-0 self-start sm:self-auto"
+              className="btn-3d btn-3d-lime inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-md bg-[#D4F379] text-[#111110] hover:bg-white font-semibold text-sm shrink-0 self-start sm:self-auto"
             >
               <span>Start practicing</span>
               <ArrowUpRight className="w-4 h-4" />

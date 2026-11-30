@@ -12,7 +12,7 @@ interface AuthLayoutProps {
 
 const AuthBrandMark: React.FC = () => (
   <Link to="/" className="inline-flex items-center gap-2.5 w-fit select-none" aria-label="Artem home">
-    <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-lime-accent to-emerald text-background font-display text-sm font-bold tracking-tight">
+    <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-lime-accent to-emerald text-background font-display text-sm font-bold tracking-tight shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_2.5px_0_rgba(0,0,0,0.4)]">
       A
     </span>
     <span className="font-syne text-lg font-bold tracking-tight text-text-primary">
@@ -56,13 +56,13 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
             </p>
 
             <div className="mt-7 flex flex-wrap gap-2">
-              <span className="landing-mono-label px-2.5 py-1.5 rounded bg-cobalt/15 text-accent border border-cobalt/35">
+              <span className="badge-3d landing-mono-label px-2.5 py-1.5 rounded bg-cobalt/15 text-accent border border-cobalt/35">
                 VOICE &amp; TEXT
               </span>
-              <span className="landing-mono-label px-2.5 py-1.5 rounded bg-cyan/15 text-cyan border border-cyan/35">
+              <span className="badge-3d landing-mono-label px-2.5 py-1.5 rounded bg-cyan/15 text-cyan border border-cyan/35">
                 CODING ARENA
               </span>
-              <span className="landing-mono-label px-2.5 py-1.5 rounded bg-amber-accent/15 text-amber-accent border border-amber-accent/35">
+              <span className="badge-3d landing-mono-label px-2.5 py-1.5 rounded bg-amber-accent/15 text-amber-accent border border-amber-accent/35">
                 RESUME AUDIT
               </span>
             </div>
@@ -90,7 +90,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
                 onClick={toggleTheme}
                 aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
                 title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="w-9 h-9 rounded-md border border-border-strong bg-surface hover:bg-surface-hover hover:border-cyan text-amber-accent inline-flex items-center justify-center transition-colors"
+                className="btn-3d btn-3d-secondary w-9 h-9 rounded-md border border-border-strong bg-surface hover:bg-surface-hover hover:border-cyan text-amber-accent inline-flex items-center justify-center"
               >
                 {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-accent" />}
               </button>

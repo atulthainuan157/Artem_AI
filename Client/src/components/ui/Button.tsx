@@ -14,17 +14,17 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', isLoading, leftIcon, rightIcon, children, disabled, ...props }, ref) => {
     const variants = {
       primary:
-        'bg-cobalt text-white hover:bg-primary-hover active:bg-primary-hover border border-cobalt',
+        'btn-3d btn-3d-primary bg-cobalt text-white hover:bg-primary-hover active:bg-primary-hover border border-cobalt',
       secondary:
-        'bg-surface-soft border border-border-strong text-text-primary hover:bg-surface-hover',
+        'btn-3d btn-3d-secondary bg-surface-soft border border-border-strong text-text-primary hover:bg-surface-hover',
       ghost:
-        'text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-transparent',
+        'btn-3d text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-transparent active:translate-y-0.5',
       danger:
-        'bg-[#DC2626] hover:bg-[#B91C1C] active:bg-[#991B1B] text-white border border-[#DC2626] shadow-soft',
+        'btn-3d btn-3d-danger bg-[#DC2626] hover:bg-[#B91C1C] active:bg-[#991B1B] text-white border border-[#DC2626]',
       gradient:
-        'bg-text-primary text-background hover:opacity-90 border border-text-primary font-semibold',
+        'btn-3d btn-3d-gradient bg-text-primary text-background hover:opacity-95 border border-text-primary font-semibold',
       outline:
-        'bg-transparent border border-border-strong text-text-primary hover:bg-surface-hover hover:border-text-primary/50',
+        'btn-3d btn-3d-secondary bg-transparent border border-border-strong text-text-primary hover:bg-surface-hover hover:border-text-primary/50',
     };
 
     const sizes = {
@@ -37,10 +37,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          'inline-flex items-center justify-center font-medium transition-all duration-200 ease-spring',
-          'hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]',
+          'inline-flex items-center justify-center font-medium',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-          'disabled:opacity-65 disabled:cursor-not-allowed disabled:pointer-events-none disabled:transform-none select-none',
+          'disabled:opacity-65 disabled:cursor-not-allowed disabled:pointer-events-none select-none',
           sizes[size],
           variants[variant],
           className,

@@ -8,8 +8,8 @@ const router = Router();
 // GET /api/questions — List questions with filtering and optional user state
 router.get('/', optionalAuthenticate, async (req: AuthRequest, res: Response) => {
   try {
-    const page = parseInt(req.query.page as string) || 1;
-    const limit = Math.min(parseInt(req.query.limit as string) || 20, 100);
+    const page = Math.max(parseInt(req.query.page as string) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit as string) || 20, 1), 500);
     const skip = (page - 1) * limit;
 
     const filter: Record<string, any> = {};

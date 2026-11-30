@@ -45,7 +45,7 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, size = 
       />
       <div
         className={cn(
-          'relative w-full bg-surface-elevated border border-border-strong rounded-xl shadow-modal animate-scale-in',
+          'relative w-full bg-surface-elevated border border-border-strong rounded-xl modal-3d-surface',
           sizes[size],
           className,
         )}
@@ -92,15 +92,15 @@ const Dialog: React.FC<DialogProps> = ({
       <div className="flex justify-end gap-3">
         <button
           onClick={onClose}
-          className="h-10 px-4 text-body font-medium text-text-secondary bg-surface border border-border rounded-lg hover:bg-surface-soft transition-colors"
+          className="btn-3d btn-3d-secondary h-10 px-4 text-body font-medium text-text-secondary bg-surface border border-border rounded-lg hover:bg-surface-soft"
         >
           {cancelText}
         </button>
         <button
           onClick={() => { onConfirm(); onClose(); }}
           className={cn(
-            'h-10 px-4 text-body font-medium rounded-lg transition-colors text-white',
-            variant === 'danger' ? 'bg-[#DC2626] hover:bg-[#B91C1C]' : 'bg-primary hover:bg-primary-hover',
+            'btn-3d h-10 px-4 text-body font-medium rounded-lg text-white',
+            variant === 'danger' ? 'btn-3d-danger bg-[#DC2626] hover:bg-[#B91C1C]' : 'btn-3d-primary bg-primary hover:bg-primary-hover',
           )}
         >
           {confirmText}

@@ -56,7 +56,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
           <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-cobalt via-cyan to-lime-accent" />
           {!isCollapsed && (
             <Link to="/dashboard" className="flex items-center gap-2.5 select-none">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-cobalt to-[#0E5CE6] text-white font-display text-sm font-bold tracking-tight">
+              <span className="btn-3d-primary inline-flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-cobalt to-[#0E5CE6] text-white font-display text-sm font-bold tracking-tight">
                 A
               </span>
               <span className="font-syne text-lg font-bold tracking-tight text-text-primary">
@@ -66,7 +66,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
           )}
           {isCollapsed && (
             <Link to="/dashboard" className="flex items-center justify-center select-none" aria-label="Artem Dashboard">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-cobalt to-[#0E5CE6] text-white font-display text-sm font-bold tracking-tight">
+              <span className="btn-3d-primary inline-flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-cobalt to-[#0E5CE6] text-white font-display text-sm font-bold tracking-tight">
                 A
               </span>
             </Link>
@@ -103,7 +103,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, isCollapsed, onColl
                       'flex items-center gap-3 px-3 py-2.5 rounded-md text-body font-medium transition-colors duration-150 relative group border',
                       isCollapsed && 'justify-center px-0',
                       isActive
-                        ? item.activeCls
+                        ? cn(item.activeCls, 'shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.35),0_8px_16px_-6px_rgba(0,0,0,0.45)]')
                         : 'border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-hover hover:border-border/60',
                     )}
                     title={isCollapsed ? item.label : undefined}

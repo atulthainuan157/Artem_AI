@@ -53,7 +53,7 @@ const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className }) => 
               <motion.span
                 layoutId={`tab-indicator-${layoutGroupId}`}
                 transition={transitions.spring}
-                className="absolute bottom-0 inset-x-0 h-[2px] bg-gradient-to-r from-cobalt via-cyan to-lime-accent"
+                className="absolute bottom-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-cobalt via-cyan to-lime-accent shadow-[0_0_10px_rgba(41,66,255,0.5)]"
               />
             )}
           </button>
@@ -88,7 +88,7 @@ const Dropdown: React.FC<DropdownProps> = ({ options, value, onChange, label, pl
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full h-10 px-3 bg-surface border border-border rounded-lg text-body text-text-primary transition-colors duration-200 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary appearance-none cursor-pointer"
+        className="input-3d-well w-full h-10 px-3 bg-surface border border-border rounded-lg text-body text-text-primary transition-all duration-200 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary appearance-none cursor-pointer"
         style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`,
           backgroundRepeat: 'no-repeat',

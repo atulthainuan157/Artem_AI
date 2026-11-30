@@ -271,7 +271,7 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
           {/* Quick Search Bar */}
           <button
             onClick={() => setIsSearchOpen(true)}
-            className="flex items-center justify-between gap-3 sm:min-w-[220px] px-3 py-1.5 rounded-md text-text-muted hover:text-text-primary bg-surface-soft hover:bg-surface-hover border border-border hover:border-border-strong transition-colors"
+            className="btn-3d btn-3d-secondary flex items-center justify-between gap-3 sm:min-w-[220px] px-3 py-1.5 rounded-md text-text-muted hover:text-text-primary bg-surface-soft hover:bg-surface-hover border border-border hover:border-border-strong"
             aria-label="Search website"
           >
             <span className="flex items-center gap-2">
@@ -288,7 +288,7 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
           {/* Theme toggle */}
           <button
             onClick={toggleTheme}
-            className="w-9 h-9 rounded-md border border-border bg-surface-soft hover:bg-surface-hover text-text-secondary hover:text-text-primary inline-flex items-center justify-center transition-colors tooltip-trigger"
+            className="btn-3d btn-3d-secondary w-9 h-9 rounded-md border border-border bg-surface-soft hover:bg-surface-hover text-text-secondary hover:text-text-primary inline-flex items-center justify-center tooltip-trigger"
             data-tooltip={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
           >
@@ -303,7 +303,7 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
           <div className="relative" ref={notifRef}>
             <button
               onClick={() => setIsNotifOpen((prev) => !prev)}
-              className="relative w-9 h-9 rounded-md border border-border bg-surface-soft hover:bg-surface-hover text-text-secondary hover:text-text-primary inline-flex items-center justify-center transition-colors tooltip-trigger"
+              className="btn-3d btn-3d-secondary relative w-9 h-9 rounded-md border border-border bg-surface-soft hover:bg-surface-hover text-text-secondary hover:text-text-primary inline-flex items-center justify-center tooltip-trigger"
               data-tooltip="Notifications"
               aria-label="Notifications"
             >
@@ -317,7 +317,7 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
 
             {/* Notifications Dropdown Panel */}
             {isNotifOpen && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-surface-elevated border border-border-strong shadow-modal z-50 overflow-hidden animate-scale-in">
+              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-surface-elevated border border-border-strong modal-3d-surface z-50 overflow-hidden">
                 <div className="p-3.5 border-b border-border flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-body-sm text-text-primary">

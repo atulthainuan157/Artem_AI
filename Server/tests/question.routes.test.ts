@@ -62,6 +62,23 @@ describe('Question Routes', () => {
     expect(res.body.pagination.total).toBe(2);
   });
 
+  it('GET /api/questions - should support fetching above 100 questions when limit allows', async () => {
+    const docs = Array.from({ length: 105 }, (_, i) => ({
+      title: `Question ${i + 1}`,
+      description: `Description ${i + 1}`,
+      category: 'DSA',
+      topic: 'Arrays',
+      difficulty: 'Easy',
+    }));
+    await Question.insertMany(docs);
+
+    const res = await request(app).get('/api/questions?page=1&limit=500');
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toHaveLength(105);
+    expect(res.body.pagination.total).toBe(105);
+  });
+
   it('GET /api/questions - should filter by category', async () => {
     await Question.create([
       { title: 'Q1', description: 'Desc 1', category: 'Frontend', topic: 'React', difficulty: 'Easy' },
