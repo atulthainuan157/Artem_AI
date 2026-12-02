@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -14,6 +14,7 @@ import { Badge, DifficultyBadge, AIBadge } from '@/components/ui/Badge';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import EmptyState from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
+import { usePrepGoalStore } from '@/stores/prepGoalStore';
 import {
   Code2,
   Globe,
@@ -34,6 +35,10 @@ import {
   Award,
   Check,
   AlertCircle,
+  Clock,
+  Play,
+  Pause,
+  Lightbulb,
 } from 'lucide-react';
 
 interface QuestionItem {
@@ -132,12 +137,45 @@ const Practice: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [practiceAnswer, setPracticeAnswer] = useState('');
   const [practiceEvaluation, setPracticeEvaluation] = useState<PracticeEvaluation | null>(null);
+  const [showHint, setShowHint] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [isTimerRunning, setIsTimerRunning] = useState(false);
+  const [draftsById, setDraftsById] = useState<Record<string, string>>(() => {
+    try {
+      if (typeof localStorage === 'undefined') return {};
+      const raw = localStorage.getItem('artem_practice_drafts');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+  const recordPrepActivity = usePrepGoalStore((s) => s.recordActivity);
+
+  useEffect(() => {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('artem_practice_drafts', JSON.stringify(draftsById));
+      }
+    } catch {
+      // Ignore storage quota or sandbox restrictions
+    }
+  }, [draftsById]);
+
+  useEffect(() => {
+    if (!isTimerRunning) return undefined;
+    const id = window.setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [isTimerRunning]);
 
   // Reset stepper & editor when switching categories
   useEffect(() => {
     setActiveIndex(0);
-    setPracticeAnswer('');
     setPracticeEvaluation(null);
+    setShowHint(false);
+    setElapsedSeconds(0);
+    setIsTimerRunning(false);
   }, [selectedCategory]);
 
   const { data: questionsData, isLoading } = useQuery({
@@ -159,7 +197,9 @@ const Practice: React.FC = () => {
       return res.data;
     },
     onSuccess: (data) => {
+      setIsTimerRunning(false);
       setPracticeEvaluation(data.data.evaluation);
+      recordPrepActivity(1);
       queryClient.invalidateQueries({ queryKey: ['questions'] });
       queryClient.invalidateQueries({ queryKey: ['question-user-state'] });
       queryClient.invalidateQueries({ queryKey: ['progress'] });
@@ -253,10 +293,43 @@ const Practice: React.FC = () => {
     categoryQuestions.length > 0 ? Math.min(activeIndex, categoryQuestions.length - 1) : 0;
   const currentQuestion = categoryQuestions[safeIndex] || null;
 
+  const draftsRef = useRef(draftsById);
+  draftsRef.current = draftsById;
+  const currentQuestionId = currentQuestion?._id;
+
+  useEffect(() => {
+    setPracticeAnswer(currentQuestionId ? draftsRef.current[currentQuestionId] || '' : '');
+  }, [currentQuestionId]);
+
+  const handleAnswerChange = (nextText: string) => {
+    setPracticeAnswer(nextText);
+    if (!isTimerRunning && nextText.trim().length > 0 && elapsedSeconds === 0) {
+      setIsTimerRunning(true);
+    }
+    if (currentQuestion) {
+      setDraftsById((prev) => {
+        if (!nextText) {
+          const copy = { ...prev };
+          delete copy[currentQuestion._id];
+          return copy;
+        }
+        return { ...prev, [currentQuestion._id]: nextText };
+      });
+    }
+  };
+
   const selectQuestionByIndex = (idx: number) => {
     setActiveIndex(idx);
-    setPracticeAnswer('');
     setPracticeEvaluation(null);
+    setShowHint(false);
+    setElapsedSeconds(0);
+    setIsTimerRunning(false);
+  };
+
+  const formatTimer = (secs: number) => {
+    const mins = Math.floor(secs / 60);
+    const rem = secs % 60;
+    return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   };
 
   const handleSubmitPractice = (e: React.FormEvent) => {
@@ -446,13 +519,84 @@ const Practice: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Question Prompt */}
+                  {/* Question Prompt + Stopwatch + Hint Toggle */}
                   <div>
-                    <h2 className="font-display text-heading-2 font-bold text-text-primary mb-2">
-                      {currentQuestion.title}
-                    </h2>
-                    <div className="p-4 rounded-md bg-surface-soft border border-border text-body-sm text-text-secondary leading-relaxed">
-                      {currentQuestion.description}
+                    <div className="flex items-center justify-between gap-3 flex-wrap mb-2.5">
+                      <h2 className="font-display text-heading-2 font-bold text-text-primary">
+                        {currentQuestion.title}
+                      </h2>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-soft border border-border font-mono text-xs text-text-primary">
+                          <Clock className={cn('w-3.5 h-3.5', isTimerRunning ? 'text-emerald animate-pulse' : 'text-cyan')} />
+                          <span>{formatTimer(elapsedSeconds)}</span>
+                          <span className="text-[10px] text-text-muted ml-1">
+                            {elapsedSeconds === 0 ? 'Target 1-2m' : elapsedSeconds <= 120 ? 'Ideal Pace' : 'Deep Dive'}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setIsTimerRunning((prev) => !prev)}
+                          className="btn-3d btn-3d-secondary p-1.5 rounded-md border border-border bg-surface-soft text-text-secondary hover:text-text-primary"
+                          aria-label={isTimerRunning ? 'Pause timer' : 'Start timer'}
+                          title={isTimerRunning ? 'Pause answer timer' : 'Start answer timer'}
+                        >
+                          {isTimerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsTimerRunning(false);
+                            setElapsedSeconds(0);
+                          }}
+                          className="btn-3d btn-3d-secondary p-1.5 rounded-md border border-border bg-surface-soft text-text-secondary hover:text-text-primary"
+                          aria-label="Reset timer"
+                          title="Reset answer timer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="p-4 rounded-md bg-surface-soft border border-border text-body-sm text-text-secondary leading-relaxed space-y-3">
+                      <p>{currentQuestion.description}</p>
+
+                      <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => setShowHint((prev) => !prev)}
+                          className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-accent hover:underline font-semibold"
+                        >
+                          <Lightbulb className="w-3.5 h-3.5" />
+                          <span>{showHint ? 'Hide Guiding Concepts' : 'Show Guiding Concepts'}</span>
+                        </button>
+                        <span className="font-mono text-[10px] text-text-muted">
+                          Press Ctrl+Enter to submit answer
+                        </span>
+                      </div>
+
+                      {showHint && (
+                        <div className="p-3 rounded-md bg-surface border border-amber-accent/35 text-xs text-text-secondary space-y-2 animate-fade-in">
+                          <p className="font-semibold text-amber-accent uppercase font-mono text-[10px] tracking-wider">
+                            Rubric Focus Areas
+                          </p>
+                          <p>
+                            {currentQuestion.category === 'HR'
+                              ? 'Structure cleanly with Situation, Task, your direct Action, and measurable Result.'
+                              : 'Define the core mechanism clearly, compare at least two engineering trade-offs, and cite a concrete example or complexity bound.'}
+                          </p>
+                          {currentQuestion.tags && currentQuestion.tags.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 pt-0.5">
+                              {currentQuestion.tags.map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="px-1.5 py-0.5 rounded bg-surface-soft border border-border font-mono text-[10px] text-cyan"
+                                >
+                                  #{tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -465,25 +609,37 @@ const Practice: React.FC = () => {
                       >
                         Your Written Answer
                       </label>
-                      <span className="font-mono text-[11px] text-text-muted">
-                        {practiceAnswer.trim() ? `${practiceAnswer.trim().split(/\s+/).length} words` : '0 words'}
-                      </span>
+                      <div className="flex items-center gap-3 font-mono text-[11px] text-text-muted">
+                        {practiceAnswer && <span className="text-emerald">Draft auto-saved</span>}
+                        <span>
+                          {practiceAnswer.trim() ? `${practiceAnswer.trim().split(/\s+/).length} words` : '0 words'}
+                        </span>
+                      </div>
                     </div>
 
                     <textarea
                       id="practice-answer-box"
                       rows={7}
                       value={practiceAnswer}
-                      onChange={(e) => setPracticeAnswer(e.target.value)}
+                      onChange={(e) => handleAnswerChange(e.target.value)}
+                      onKeyDown={(e) => {
+                        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && practiceAnswer.trim() && !practiceMutation.isPending) {
+                          e.preventDefault();
+                          practiceMutation.mutate({
+                            questionId: currentQuestion._id,
+                            answer: practiceAnswer.trim(),
+                          });
+                        }
+                      }}
                       placeholder="Write your clear technical explanation here. Explain the core concept, trade-offs, edge cases, or STAR example..."
-                      className="w-full px-4 py-3 rounded-md bg-background border border-border-strong text-text-primary placeholder:text-text-muted focus:outline-none focus:border-cyan focus:ring-1 focus:ring-cyan/30 text-body-sm leading-relaxed resize-y"
+                      className="input-3d-well w-full px-4 py-3 rounded-md bg-background border border-border-strong text-text-primary placeholder:text-text-muted focus:outline-none focus:border-cyan focus:ring-1 focus:ring-cyan/30 text-body-sm leading-relaxed resize-y"
                     />
 
                     <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
                       <button
                         type="button"
                         onClick={() => {
-                          setPracticeAnswer('');
+                          handleAnswerChange('');
                           setPracticeEvaluation(null);
                         }}
                         disabled={!practiceAnswer && !practiceEvaluation}

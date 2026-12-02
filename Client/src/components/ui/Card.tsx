@@ -12,7 +12,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     const variants = {
       default:
         'card-base transition-colors duration-150 hover:border-border-strong',
-      ai: 'card-ai ai-glow rounded-md',
+      ai: 'card-ai card-4d-rim ai-glow rounded-md',
       interactive:
         'card-interactive transition-colors duration-150 hover:border-border-strong',
       flat: 'bg-surface-soft border border-border rounded-md',

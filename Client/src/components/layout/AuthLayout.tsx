@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Sun, Moon } from 'lucide-react';
 import { useThemeStore } from '@/stores/themeStore';
+import SpatialScene4D from '@/components/ui/SpatialScene4D';
 
 interface AuthLayoutProps {
   title: React.ReactNode;
@@ -79,8 +80,9 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
         </aside>
 
         {/* Right Form Column */}
-        <main className="relative flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-16 bg-background">
-          <div className="w-full max-w-[380px] mx-auto">
+        <main className="relative flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-16 bg-background overflow-hidden">
+          <SpatialScene4D variant="ambient" className="absolute inset-0 z-0 opacity-85" />
+          <div className="w-full max-w-[380px] mx-auto relative z-10">
             <div className="flex items-center justify-between lg:justify-end mb-8 lg:mb-4">
               <div className="lg:hidden">
                 <AuthBrandMark />

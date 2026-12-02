@@ -10,14 +10,29 @@ interface ThemeState {
 
 function getInitialTheme(): Theme {
   if (typeof window === 'undefined') return 'dark';
-  const stored = localStorage.getItem('artem-theme') as Theme | null;
-  if (stored === 'light' || stored === 'dark') return stored;
+  try {
+    if (typeof localStorage === 'undefined' || typeof localStorage.getItem !== 'function') {
+      return 'dark';
+    }
+    const stored = localStorage.getItem('artem-theme') as Theme | null;
+    if (stored === 'light' || stored === 'dark') return stored;
+  } catch {
+    return 'dark';
+  }
   return 'dark';
 }
 
 function applyTheme(theme: Theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem('artem-theme', theme);
+  if (typeof document !== 'undefined') {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+  try {
+    if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
+      localStorage.setItem('artem-theme', theme);
+    }
+  } catch {
+    // Ignore storage write errors in restricted environments
+  }
 }
 
 export const useThemeStore = create<ThemeState>((set) => {

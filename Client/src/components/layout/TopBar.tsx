@@ -23,6 +23,7 @@ import {
   CheckCircle2,
   Sliders,
   ExternalLink,
+  Layers,
 } from 'lucide-react';
 
 interface TopBarProps {
@@ -95,6 +96,14 @@ const SEARCH_ITEMS: SearchItem[] = [
     path: '/questions',
     icon: <Database className="w-4 h-4 text-teal" />,
     desc: 'Browse interview questions and model answers across CS & HR subjects',
+  },
+  {
+    id: 'flashcards-3d',
+    title: '3D Flashcards Study Deck',
+    category: 'Actions',
+    path: '/questions?mode=flashcards',
+    icon: <Layers className="w-4 h-4 text-cyan" />,
+    desc: 'Interactive 3D flip flashcards across CS, System Design, DBMS, and HR',
   },
   {
     id: 'progress',
@@ -181,6 +190,7 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
   // Search Modal state
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Notifications Popover state
@@ -208,11 +218,16 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
   // Auto-focus search input when opened
   useEffect(() => {
     if (isSearchOpen) {
+      setSelectedIndex(0);
       setTimeout(() => searchInputRef.current?.focus(), 50);
     } else {
       setSearchQuery('');
     }
   }, [isSearchOpen]);
+
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [searchQuery]);
 
   // Click outside to close notifications
   useEffect(() => {
@@ -227,16 +242,37 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isNotifOpen]);
 
-  const handleSelectSearchItem = (path: string) => {
+  const handleSelectSearchItem = (item: { id: string; path: string }) => {
     setIsSearchOpen(false);
-    navigate(path);
+    if (item.id === 'theme-toggle') {
+      toggleTheme();
+      return;
+    }
+    navigate(item.path);
   };
 
   const handleMarkAllRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
-  const filteredItems = SEARCH_ITEMS.filter((item) => {
+  const handleDismissNotif = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  };
+
+  const commandItems: SearchItem[] = [
+    ...SEARCH_ITEMS,
+    {
+      id: 'theme-toggle',
+      title: `Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Theme`,
+      category: 'Actions',
+      path: '#theme',
+      icon: theme === 'dark' ? <Sun className="w-4 h-4 text-amber-accent" /> : <Moon className="w-4 h-4 text-accent" />,
+      desc: 'Toggle high-contrast editorial light and dark themes',
+    },
+  ];
+
+  const filteredItems = commandItems.filter((item) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
     return (
@@ -245,6 +281,21 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
       item.category.toLowerCase().includes(q)
     );
   });
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (filteredItems.length === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSelectedIndex((prev) => (prev + 1) % filteredItems.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSelectedIndex((prev) => (prev - 1 + filteredItems.length) % filteredItems.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const activeItem = filteredItems[Math.min(selectedIndex, filteredItems.length - 1)];
+      if (activeItem) handleSelectSearchItem(activeItem);
+    }
+  };
 
   return (
     <>
@@ -369,8 +420,21 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
                           {notif.time}
                         </span>
                       </div>
+                      <button
+                        type="button"
+                        onClick={(e) => handleDismissNotif(notif.id, e)}
+                        className="p-1 rounded text-text-muted hover:text-text-primary hover:bg-surface-soft shrink-0"
+                        aria-label={`Dismiss ${notif.title}`}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   ))}
+                  {notifications.length === 0 && (
+                    <div className="py-8 text-center text-caption text-text-muted">
+                      All caught up.
+                    </div>
+                  )}
                 </div>
 
                 <div className="p-2.5 bg-surface-soft border-t border-border text-center">
@@ -433,7 +497,8 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search modules, practice topics, coding problems..."
+                onKeyDown={handleSearchKeyDown}
+                placeholder="Search modules, flashcards, topics, or actions..."
                 className="w-full bg-transparent text-text-primary text-body placeholder:text-text-muted focus:outline-none"
               />
               {searchQuery && (
@@ -452,11 +517,17 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, title }) => {
             {/* Filtered Search Results */}
             <div className="max-h-96 overflow-y-auto p-2 space-y-1">
               {filteredItems.length > 0 ? (
-                filteredItems.map((item) => (
+                filteredItems.map((item, idx) => (
                   <button
                     key={item.id}
-                    onClick={() => handleSelectSearchItem(item.path)}
-                    className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-hover text-left transition-all duration-150 group"
+                    onClick={() => handleSelectSearchItem(item)}
+                    onMouseEnter={() => setSelectedIndex(idx)}
+                    className={cn(
+                      'w-full flex items-center justify-between p-3 rounded-xl text-left transition-all duration-150 group border',
+                      idx === selectedIndex
+                        ? 'bg-surface-hover border-cobalt/40 shadow-soft'
+                        : 'border-transparent hover:bg-surface-hover',
+                    )}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="p-2 rounded-lg bg-surface-soft border border-border text-text-muted group-hover:text-primary shrink-0 transition-colors">

@@ -12,7 +12,7 @@ import { Tabs } from '@/components/ui/Tabs';
 import { Modal } from '@/components/ui/Modal';
 import {
   TrendingUp, TrendingDown, Minus, Target, BookOpen, Code2, MessageSquare, Brain,
-  Sparkles, Info, ChevronRight, HelpCircle, AlertCircle,
+  Sparkles, Info, ChevronRight, HelpCircle, AlertCircle, Download,
 } from 'lucide-react';
 import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar, XAxis, YAxis,
@@ -115,6 +115,37 @@ const Progress: React.FC = () => {
     { id: 'interviews', label: 'Interviews', icon: <MessageSquare className="h-4 w-4" /> },
   ];
 
+  const handleExportReport = () => {
+    const topicsSection = (analytics.topicPerformance || [])
+      .map((tp: any) => `- **${tp.topic}**: ${tp.correct}/${tp.attempted} (${tp.score}%)`)
+      .join('\n');
+
+    const markdown = [
+      '# Artem AI Interview Readiness Report',
+      `Generated: ${new Date().toLocaleString()}`,
+      '',
+      '## Key Metrics',
+      `- **Job Readiness**: ${hasInterviews ? `${readinessScore}%` : 'Not scored yet'}`,
+      `- **Mock Interviews Completed**: ${analytics.interviewsCompleted || 0}`,
+      `- **Interview Average Score**: ${hasInterviews ? `${analytics.averageInterviewScore}/100` : 'N/A'}`,
+      `- **Coding Problems Solved**: ${analytics.codingProblemsSolved || 0}`,
+      `- **Preparation Progress**: ${prepProgress}%`,
+      '',
+      '## Topic Mastery',
+      topicsSection || 'No topic mastery metrics recorded yet.',
+    ].join('\n');
+
+    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `artem-progress-report-${new Date().toISOString().slice(0, 10)}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   if (isLoading) {
     return <LoadingState text="Loading progress analytics..." />;
   }
@@ -137,13 +168,24 @@ const Progress: React.FC = () => {
             Track your multi-factor improvement across mock interviews, coding, and readiness
           </p>
         </div>
-        <button
-          onClick={() => setShowReadinessModal(true)}
-          className="self-start sm:self-auto text-caption font-medium text-cyan hover:underline flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-cyan/15 border border-cyan/30 transition-colors"
-        >
-          <Info className="h-3.5 w-3.5" />
-          <span>How readiness is calculated</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={handleExportReport}
+            leftIcon={<Download className="h-3.5 w-3.5 text-lime-accent" />}
+          >
+            Export Report
+          </Button>
+          <button
+            onClick={() => setShowReadinessModal(true)}
+            className="btn-3d btn-3d-secondary text-caption font-medium text-cyan hover:underline flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-cyan/15 border border-cyan/30 transition-colors"
+          >
+            <Info className="h-3.5 w-3.5" />
+            <span>How readiness is calculated</span>
+          </button>
+        </div>
       </div>
 
       {/* Overall Readiness + Key Metrics */}

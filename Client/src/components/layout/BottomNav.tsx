@@ -40,8 +40,8 @@ export const BottomNav: React.FC = () => {
             >
               <div
                 className={cn(
-                  'p-1 rounded-md transition-colors',
-                  isActive ? item.activeBg : 'bg-transparent',
+                  'p-1 rounded-md transition-all duration-150 active:translate-y-0.5',
+                  isActive ? cn(item.activeBg, 'badge-3d border border-border-strong') : 'bg-transparent border border-transparent',
                 )}
               >
                 <Icon className={cn('h-4.5 w-4.5', isActive && item.activeTxt)} />

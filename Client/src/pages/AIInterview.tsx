@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Mic } from 'lucide-react';
+import { applyTilt3D, resetTilt3D } from '@/lib/tilt3d';
 
 // Floating ambient particles for cosmic background
 const FloatingParticles: React.FC = () => (
@@ -23,14 +24,14 @@ const FloatingParticles: React.FC = () => (
   </div>
 );
 
-// Animated AI Orb
+// Animated 3D Gyroscopic AI Orb
 const AIOrb: React.FC<{ size?: 'sm' | 'md' | 'lg'; pulsing?: boolean }> = ({
   size = 'lg',
   pulsing = true,
 }) => {
-  const s = { sm: 48, md: 80, lg: 120 }[size];
+  const s = { sm: 48, md: 80, lg: 132 }[size];
   return (
-    <div className="relative group mx-auto" style={{ width: s, height: s }}>
+    <div className="orb-stage-3d relative group mx-auto" style={{ width: s, height: s }}>
       {pulsing && (
         <>
           <div
@@ -44,17 +45,23 @@ const AIOrb: React.FC<{ size?: 'sm' | 'md' | 'lg'; pulsing?: boolean }> = ({
             className="absolute rounded-full"
             style={{
               inset: '-25%',
-              background: 'radial-gradient(circle, rgba(6,182,212,0.1) 0%, transparent 60%)',
+              background: 'radial-gradient(circle, rgba(34,211,238,0.12) 0%, transparent 62%)',
               animation: 'pulseSoft 4s ease-in-out infinite',
             }}
           />
         </>
       )}
       <div
-        className="absolute inset-0 rounded-full"
+        className="orb-ring-3d-1 absolute -inset-3 rounded-full border-2 border-cyan/50 shadow-[0_0_20px_rgba(34,211,238,0.28)] pointer-events-none"
+      />
+      <div
+        className="orb-ring-3d-2 absolute -inset-2 rounded-full border-2 border-cobalt/65 shadow-[0_0_22px_rgba(41,66,255,0.35)] pointer-events-none"
+      />
+      <div
+        className="absolute inset-1 rounded-full"
         style={{
           background:
-            'conic-gradient(from 180deg at 50% 50%, #2942FF 0deg, #5B73FF 120deg, #D4F379 240deg, #2942FF 360deg)',
+            'conic-gradient(from 180deg at 50% 50%, #2942FF 0deg, #22D3EE 120deg, #D4F379 240deg, #2942FF 360deg)',
           filter: `blur(${s * 0.08}px)`,
           animation: 'spin 6s linear infinite',
         }}
@@ -62,17 +69,18 @@ const AIOrb: React.FC<{ size?: 'sm' | 'md' | 'lg'; pulsing?: boolean }> = ({
       <div
         className="absolute rounded-full"
         style={{
-          inset: '12%',
+          inset: '14%',
           background:
-            'radial-gradient(circle at 35% 35%, rgba(242,241,236,0.18) 0%, transparent 60%), radial-gradient(circle, #111110 0%, #181816 100%)',
+            'radial-gradient(circle at 35% 35%, rgba(242,241,236,0.22) 0%, transparent 60%), radial-gradient(circle, #111110 0%, #181816 100%)',
+          boxShadow: 'inset 0 2px 10px rgba(255,255,255,0.15), 0 12px 28px rgba(0,0,0,0.45)',
         }}
       />
       <div
         className="absolute rounded-full"
         style={{
-          inset: '20%',
+          inset: '22%',
           background:
-            'radial-gradient(circle at 40% 30%, rgba(41,66,255,0.65) 0%, rgba(91,115,255,0.28) 45%, transparent 70%)',
+            'radial-gradient(circle at 40% 30%, rgba(41,66,255,0.65) 0%, rgba(34,211,238,0.3) 45%, transparent 70%)',
           animation: 'pulseSoft 3s ease-in-out infinite',
         }}
       />
@@ -120,7 +128,11 @@ const AIInterview: React.FC = () => {
         </div>
 
         {/* Real-Time Voice AI Interviewer Card */}
-        <div className="w-full max-w-2xl rounded-md bg-surface border border-cyan/35 hover:border-cyan transition-colors overflow-hidden mt-1 interactive-lift text-left">
+        <div
+          onPointerMove={(e) => applyTilt3D(e, 3.5)}
+          onPointerLeave={(e) => resetTilt3D(e.currentTarget)}
+          className="w-full max-w-2xl card-interactive card-4d-rim border-cyan/35 hover:border-cyan mt-1 text-left"
+        >
           <div className="h-[3px] w-full bg-gradient-to-r from-cobalt via-cyan to-lime-accent" />
           <div className="grid grid-cols-1 sm:grid-cols-12 items-stretch">
             <div className="sm:col-span-4 bg-[#161614] border-b sm:border-b-0 sm:border-r border-border overflow-hidden min-h-[140px]">

@@ -111,7 +111,10 @@ describe('QuestionBank page', () => {
     expect(screen.getByText('Use a hash map paired with a doubly linked list.')).toBeInTheDocument();
     expect(screen.queryByText('TCP vs UDP')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /All Subjects/i }));
+    fireEvent.click(screen.getByRole('button', { name: /3D Flashcards/i }));
+    expect(await screen.findByText('Card 1 / 1')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^All Subjects$/i }));
 
     expect(await screen.findByText('Browse by Subject')).toBeInTheDocument();
     expect(screen.getByText('Database Management')).toBeInTheDocument();

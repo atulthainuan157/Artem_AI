@@ -21,6 +21,7 @@ import {
 import { useThemeStore } from '@/stores/themeStore';
 import { fadeUp, staggerContainer, transitions } from '@/lib/motion';
 import { applyTilt3D, resetTilt3D } from '@/lib/tilt3d';
+import SpatialScene4D from '@/components/ui/SpatialScene4D';
 
 /* ------------------------------------------------------------------ */
 /* Brand Mark: [A] Artem.                                             */
@@ -565,8 +566,9 @@ export const LandingPage: React.FC = () => {
 
       <main className="pt-16">
         {/* ==================== HERO ==================== */}
-        <section className="pt-12 sm:pt-20 pb-14 sm:pb-20">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="relative pt-12 sm:pt-20 pb-14 sm:pb-20 overflow-hidden">
+          <SpatialScene4D variant="hero" className="absolute inset-0 z-0" />
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
               {/* Left Column */}
               <motion.div
@@ -646,7 +648,7 @@ export const LandingPage: React.FC = () => {
                       aria-hidden="true"
                     />
 
-                    <div className="hero-card-3d bg-surface border border-border-strong rounded-md overflow-hidden">
+                    <div className="hero-card-3d card-4d-rim bg-surface border border-border-strong rounded-md overflow-hidden">
                     {/* Card Header with Interactive Workspace Tabs */}
                     <div className="px-4 sm:px-5 py-3 bg-surface-soft border-b border-border flex items-center justify-between gap-3 flex-wrap">
                       <div className="flex items-center gap-1.5">
@@ -819,7 +821,7 @@ export const LandingPage: React.FC = () => {
                     to={mod.to}
                     onPointerMove={(e) => applyTilt3D(e, 4.5)}
                     onPointerLeave={(e) => resetTilt3D(e.currentTarget)}
-                    className="group block h-full card-interactive border-border-strong hover:border-cyan"
+                    className="group block h-full card-interactive card-4d-rim border-border-strong hover:border-cyan"
                   >
                     <div className={`h-[3px] w-full ${mod.barCls}`} />
                     <div className="aspect-video w-full overflow-hidden bg-[#161614] border-b border-border">
@@ -978,17 +980,13 @@ export const LandingPage: React.FC = () => {
               </h2>
             </div>
 
-            <div className="border-t border-b border-border grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
-              {WORKFLOW_STEPS.map((step, idx) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {WORKFLOW_STEPS.map((step) => (
                 <div
                   key={step.num}
-                  className={`py-10 ${
-                    idx === 0
-                      ? 'md:pr-8'
-                      : idx === 1
-                      ? 'md:px-8'
-                      : 'md:pl-8'
-                  }`}
+                  onPointerMove={(e) => applyTilt3D(e, 4)}
+                  onPointerLeave={(e) => resetTilt3D(e.currentTarget)}
+                  className="card-interactive card-4d-rim p-7 rounded-md"
                 >
                   <div className={`w-12 h-1 rounded-sm mb-5 ${step.barColor}`} />
                   <div className="font-display text-5xl sm:text-[3.5rem] font-bold tracking-[-0.04em] mb-5">

@@ -6,6 +6,7 @@ import { staggerContainer, fadeUp } from '@/lib/motion';
 import api from '@/lib/api';
 import { cn, getReadinessClass, formatTimeAgo } from '@/lib/utils';
 import { useAuthStore } from '@/stores/authStore';
+import { DailyStudyWidget } from '@/components/dashboard/DailyStudyWidget';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import { AIBadge, Badge } from '@/components/ui/Badge';
@@ -462,6 +463,9 @@ const Dashboard: React.FC = () => {
           </Link>
         </div>
       </Card>
+
+      {/* Daily Focus Goal & 7-Day Activity Tracker */}
+      <DailyStudyWidget />
 
       {/* Bottom Section: Activity + Topic Progress */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

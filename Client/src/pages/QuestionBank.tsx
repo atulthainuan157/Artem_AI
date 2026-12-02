@@ -12,6 +12,8 @@ import { DifficultyBadge, Badge } from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StateDisplay';
 import { useToast } from '@/components/ui/Toast';
+import FlashcardDeck3D from '@/components/question/FlashcardDeck3D';
+import { usePrepGoalStore } from '@/stores/prepGoalStore';
 import {
   Search,
   Bookmark,
@@ -34,6 +36,7 @@ import {
   PenLine,
   Eye,
   EyeOff,
+  List,
 } from 'lucide-react';
 
 type QuestionItem = BankQuestionItem;
@@ -131,7 +134,9 @@ const QuestionBank: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const selectedSubject = searchParams.get('subject') || searchParams.get('category') || '';
+  const initialMode = searchParams.get('mode') === 'flashcards' ? 'flashcards' : 'list';
 
+  const [viewMode, setViewMode] = useState<'list' | 'flashcards'>(initialMode);
   const [searchQuery, setSearchQuery] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState('');
   const [activeTabFilter, setActiveTabFilter] = useState<
@@ -139,6 +144,13 @@ const QuestionBank: React.FC = () => {
   >('all');
   const [expandedAnswerIds, setExpandedAnswerIds] = useState<Record<string, boolean>>({});
   const [showAllAnswers, setShowAllAnswers] = useState(true);
+  const recordPrepActivity = usePrepGoalStore((s) => s.recordActivity);
+
+  useEffect(() => {
+    if (searchParams.get('mode') === 'flashcards') {
+      setViewMode('flashcards');
+    }
+  }, [searchParams]);
 
   const [localState, setLocalState] = useState<
     Record<string, { bookmarked?: boolean; completed?: boolean }>
@@ -231,10 +243,12 @@ const QuestionBank: React.FC = () => {
 
   const toggleComplete = (id: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
+    const nextCompleted = !localState[id]?.completed;
     setLocalState((prev) => ({
       ...prev,
       [id]: { ...prev[id], completed: !prev[id]?.completed },
     }));
+    if (nextCompleted) recordPrepActivity(1);
     toggleCompletedMutation.mutate(id);
   };
 
@@ -307,12 +321,14 @@ const QuestionBank: React.FC = () => {
 
   const resetAllFilters = () => {
     setSearchParams({});
+    setViewMode('list');
     setSearchQuery('');
     setDifficultyFilter('');
     setActiveTabFilter('all');
   };
 
   const hasNarrowingFilter = Boolean(searchQuery.trim() || difficultyFilter || activeTabFilter !== 'all');
+  const isShowingDeckOrQuestions = Boolean(selectedSubject || hasNarrowingFilter || viewMode === 'flashcards' || subjects.length === 0);
   const selectedMeta = getSubjectMeta(selectedSubject || 'All Subjects');
   const practiceCategoryParam = selectedSubject ? `?category=${encodeURIComponent(selectedSubject)}` : '';
 
@@ -379,6 +395,44 @@ const QuestionBank: React.FC = () => {
           Showing {filteredQuestions.length} question{filteredQuestions.length === 1 ? '' : 's'}
         </span>
       </div>
+
+      {(selectedSubject || hasNarrowingFilter || viewMode === 'flashcards') && subjects.length > 0 && (
+        <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-border/50">
+          <button
+            type="button"
+            onClick={() => setSearchParams(viewMode === 'flashcards' ? { mode: 'flashcards' } : {})}
+            className={cn(
+              'px-2.5 py-1 rounded text-[11px] font-mono border transition-colors',
+              !selectedSubject
+                ? 'bg-cobalt/15 text-accent border-cobalt/35 font-semibold'
+                : 'bg-surface-soft text-text-muted border-border hover:text-text-primary',
+            )}
+          >
+            All Subjects ({rawQuestions.length})
+          </button>
+          {subjects.map((sub) => (
+            <button
+              key={sub.name}
+              type="button"
+              onClick={() =>
+                setSearchParams(
+                  viewMode === 'flashcards'
+                    ? { subject: sub.name, mode: 'flashcards' }
+                    : { subject: sub.name },
+                )
+              }
+              className={cn(
+                'px-2.5 py-1 rounded text-[11px] font-mono border transition-colors',
+                selectedSubject.toLowerCase() === sub.name.toLowerCase()
+                  ? 'bg-cyan/15 text-cyan border-cyan/35 font-semibold'
+                  : 'bg-surface-soft text-text-muted border-border hover:text-text-primary',
+              )}
+            >
+              {sub.name} ({sub.total})
+            </button>
+          ))}
+        </div>
+      )}
     </Card>
   );
 
@@ -594,7 +648,38 @@ const QuestionBank: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {rawQuestions.length > 0 && (selectedSubject || hasNarrowingFilter) && (
+          {rawQuestions.length > 0 && (
+            <div className="inline-flex items-center rounded-md bg-surface-soft border border-border p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode('list')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-caption font-medium transition-colors',
+                  viewMode === 'list'
+                    ? 'bg-surface text-text-primary shadow-soft border border-border'
+                    : 'text-text-muted hover:text-text-primary',
+                )}
+              >
+                <List className="w-3.5 h-3.5" />
+                <span>{selectedSubject || hasNarrowingFilter ? 'List' : 'Subjects'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('flashcards')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-caption font-medium transition-colors',
+                  viewMode === 'flashcards'
+                    ? 'bg-cobalt text-white shadow-soft'
+                    : 'text-text-muted hover:text-text-primary',
+                )}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>3D Flashcards</span>
+              </button>
+            </div>
+          )}
+
+          {rawQuestions.length > 0 && (selectedSubject || hasNarrowingFilter) && viewMode === 'list' && (
             <Button
               type="button"
               variant="secondary"
@@ -622,8 +707,8 @@ const QuestionBank: React.FC = () => {
       {/* Filters */}
       {renderFilterBar()}
 
-      {/* Subject Directory Cards on top-level Question Bank view when browsing all */}
-      {!selectedSubject && !hasNarrowingFilter && subjects.length > 0 && (
+      {/* Subject Directory Cards on top-level Question Bank view when browsing subjects */}
+      {!selectedSubject && !hasNarrowingFilter && viewMode === 'list' && subjects.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-heading-3 font-semibold text-text-primary">
@@ -688,8 +773,23 @@ const QuestionBank: React.FC = () => {
         </div>
       )}
 
-      {/* Question & Reference Answer List when browsing a subject or active search/filter */}
-      {(selectedSubject || hasNarrowingFilter || subjects.length === 0) && renderQuestionList()}
+      {/* 3D Flashcards Deck OR Question & Reference Answer List */}
+      {isShowingDeckOrQuestions &&
+        (viewMode === 'flashcards' ? (
+          filteredQuestions.length > 0 ? (
+            <FlashcardDeck3D
+              questions={filteredQuestions}
+              onToggleBookmark={toggleBookmark}
+              onToggleComplete={toggleComplete}
+              getBadgeCls={(cat) => getSubjectMeta(cat).badgeCls}
+              getAnswerBorder={(cat) => getSubjectMeta(cat).answerBorder}
+            />
+          ) : (
+            renderQuestionList()
+          )
+        ) : (
+          renderQuestionList()
+        ))}
     </div>
   );
 };

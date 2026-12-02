@@ -116,6 +116,29 @@ export const scaleIn: Variants = {
 };
 
 /**
+ * 3D Perspective Card/Section entrance variant (fade + 14px rise + subtle Z scale/tilt)
+ */
+export const spatial3DEnter: Variants = {
+  initial: {
+    opacity: 0,
+    y: isReducedMotion() ? 0 : 14,
+    scale: isReducedMotion() ? 1 : 0.965,
+  },
+  animate: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: transitions.spring,
+  },
+  exit: {
+    opacity: 0,
+    y: isReducedMotion() ? 0 : -8,
+    scale: isReducedMotion() ? 1 : 0.98,
+    transition: transitions.exit,
+  },
+};
+
+/**
  * Container that staggers child variants
  */
 export const staggerContainer = (staggerChildren = 0.05, delayChildren = 0): Variants => ({
